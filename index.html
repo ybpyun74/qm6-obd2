@@ -802,12 +802,14 @@ window.addEventListener('unhandledrejection', function (e) {
     var n = 0; // 0 safe, 1 warn, 2 danger
     var parts = [];
     if (data.coolant != null) {
-      if (data.coolant >= 108) { n = Math.max(n, 2); parts.push('냉각수 ' + Math.round(data.coolant) + '°C 과열'); }
-      else if (data.coolant >= 102) { n = Math.max(n, 1); parts.push('냉각수 ' + Math.round(data.coolant) + '°C'); }
+      var coolR = Math.round(data.coolant);
+      if (coolR >= 108) { n = Math.max(n, 2); parts.push('냉각수 ' + coolR + '°C 과열'); }
+      else if (coolR >= 102) { n = Math.max(n, 1); parts.push('냉각수 ' + coolR + '°C'); }
     }
     if (data.volt != null) {
-      if (data.volt < 11.2) { n = Math.max(n, 2); parts.push('전압 ' + data.volt.toFixed(1) + 'V 위험'); }
-      else if (data.volt < 11.8) { n = Math.max(n, 1); parts.push('전압 ' + data.volt.toFixed(1) + 'V'); }
+      var voltR = Math.round(data.volt * 10) / 10;
+      if (voltR < 11.2) { n = Math.max(n, 2); parts.push('전압 ' + voltR.toFixed(1) + 'V 위험'); }
+      else if (voltR <= 11.8) { n = Math.max(n, 1); parts.push('전압 ' + voltR.toFixed(1) + 'V'); }
     }
     if (dtc.length > 0) { n = Math.max(n, 1); parts.push('고장코드 ' + dtc.length + '건'); }
     return { level: n === 2 ? 'danger' : n === 1 ? 'warn' : 'safe', reason: parts.join(' · '), dtcCount: dtc.length };
@@ -952,9 +954,11 @@ window.addEventListener('unhandledrejection', function (e) {
     cCard.classList.toggle('nodata', cool == null);
     var csub = '연결 대기';
     if (cool != null) {
-      if (cool >= 108) { cCard.classList.add('danger'); csub = '위험 · 108°C↑ 즉시 정차'; }
-      else if (cool >= 102) { cCard.classList.add('warn'); csub = '주의 · 102°C↑'; }
-      else if (cool < 70) { csub = '데워지는 중'; }
+      var coolR = Math.round(cool);
+      if (coolR >= 108) { cCard.classList.add('danger'); csub = '위험 · 108°C↑ 즉시 정차'; }
+      else if (coolR >= 102) { cCard.classList.add('warn'); csub = '주의 · 102°C↑'; }
+      else if (coolR < 70) { csub = '데워지는 중'; }
+      else if (coolR > 98) { csub = '조금 높음 · 주의 기준 102°C↑'; }
       else { csub = '적정 (85~98°C)'; }
     }
     $('v1CoolSub').textContent = csub;
@@ -967,8 +971,9 @@ window.addEventListener('unhandledrejection', function (e) {
     vCard.classList.toggle('nodata', v == null);
     var vsub = '연결 대기';
     if (v != null) {
-      if (v < 11.2) { vCard.classList.add('danger'); vsub = '위험 · 배터리 점검'; }
-      else if (v < 11.8) { vCard.classList.add('warn'); vsub = '주의 · 11.8V↓'; }
+      var vR = Math.round(v * 10) / 10;
+      if (vR < 11.2) { vCard.classList.add('danger'); vsub = '위험 · 배터리 점검'; }
+      else if (vR <= 11.8) { vCard.classList.add('warn'); vsub = '주의 · 11.8V↓'; }
       else { vsub = '충전 정상'; }
     }
     $('v1VoltSub').textContent = vsub;
@@ -1018,12 +1023,14 @@ window.addEventListener('unhandledrejection', function (e) {
     var cool = data.coolant;
     var eCool = $('v2Cool');
     eCool.textContent = cool != null ? Math.round(cool) + '°C' : '--';
-    eCool.className = 'sv ' + (cool == null ? 'dim' : (cool >= 108 ? 'red' : cool >= 102 ? 'amber' : 'green'));
+    var coolR2 = cool != null ? Math.round(cool) : null;
+    eCool.className = 'sv ' + (cool == null ? 'dim' : (coolR2 >= 108 ? 'red' : coolR2 >= 102 ? 'amber' : 'green'));
 
     var v = data.volt;
     var eVolt = $('v2Volt');
     eVolt.textContent = v != null ? v.toFixed(1) + 'V' : '--';
-    eVolt.className = 'sv ' + (v == null ? 'dim' : (v < 11.2 ? 'red' : v < 11.8 ? 'amber' : 'blue'));
+    var vR2 = v != null ? Math.round(v * 10) / 10 : null;
+    eVolt.className = 'sv ' + (v == null ? 'dim' : (vR2 < 11.2 ? 'red' : vR2 <= 11.8 ? 'amber' : 'blue'));
 
     var codes = data.dtc || [];
     var eDtc = $('v2Dtc');
