@@ -1163,6 +1163,8 @@ window.addEventListener('unhandledrejection', function (e) {
       if (state.obd.demoBle) disconnectBle(true);
       state.roll = 0; state.pitch = 0;
     }
+    if (state.demo) updateSensorHint(false);
+    else checkSensorAvailability();
     syncDemoUI();
     syncSoundButtons();
     updateObdBadges();
@@ -1198,6 +1200,7 @@ window.addEventListener('unhandledrejection', function (e) {
     if (!silent) closeMenu();
     if (state.mode === '2') {
       requestSensors();
+      if (state.demo) updateSensorHint(false);
       setTimeout(checkSensorAvailability, 1600);
     }
     renderAll();
@@ -1312,8 +1315,9 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
   function checkSensorAvailability() {
-    if (state.demo) { updateSensorHint(false); return; }
-    if (!state.hasOrientation && !state.hasMotion) updateSensorHint(true);
+    if (state.hasOrientation || state.hasMotion) { updateSensorHint(false); return; }
+    if (state.demo || state.mode !== '2') return;
+    updateSensorHint(true);
   }
   function requestSensors() {
     try {
