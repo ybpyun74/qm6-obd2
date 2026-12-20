@@ -1,7 +1,7 @@
 {
   "name": "QM6 OBD2 · 수평계 HUD",
   "short_name": "QM6 OBD2",
-  "description": "QM6 LPe 전용 OBD2 풀 HUD · 오프로드 수평계 · BLE UUID 진단 (인포카 IO180-OH)",
+  "description": "QM6 LPe 전용 OBD2 HUD 4모드 · 오프로드 QM6 SUV 수평계 · 고속도로 크루즈 · 엔진·컨디션 그래프 · 세팅(스캐너·DTC·CVT 테스트)",
   "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",
