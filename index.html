@@ -319,7 +319,7 @@ body[data-mode="settings"] #viewSettings { display: flex; }
 .btn.demo-on { border-color: var(--amber); color: #fde68a; background: rgba(251, 191, 36, .12); }
 .menu-note { margin: 9px 0 11px; font-size: 11.5px; color: #8ea0b5; line-height: 1.6; background: #0a1119; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
 .menu-note strong { color: #dbe7f3; }
-.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px); background: rgba(15, 23, 35, .96); border: 1.5px solid var(--cyan); color: #e2f1ff; border-radius: 999px; padding: 9px 18px; font-size: 13px; font-weight: 700; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: 92vw; text-align: center; }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: rgba(15, 23, 35, .96); border: 1.5px solid var(--cyan); color: #e2f1ff; border-radius: 999px; padding: 9px 18px; font-size: 13px; font-weight: 700; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: 92vw; text-align: center; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .rotate-hint { display: none; }
 
@@ -395,10 +395,11 @@ body[data-mode="3"] .app { background: radial-gradient(1200px 620px at 50% -12%,
 /* ============================================================
    SETTINGS VIEW
    ============================================================ */
-#viewSettings { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+#viewSettings { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 64px; }
 .set-header { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 5; background: rgba(6, 9, 14, .96); padding: 2px 0 4px; }
 .set-header .left { display: flex; justify-content: flex-start; }
-.set-title { font-size: clamp(14px, 2.3vh, 20px); font-weight: 800; text-align: center; white-space: nowrap; }
+.set-title { font-size: clamp(14px, 2.3vh, 20px); font-weight: 800; text-align: center; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.set-title .t-short { display: none; }
 .set-grid { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .set-card { background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%); border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 13px 11px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .set-card h2 { margin: 0; font-size: clamp(12.5px, 1.95vh, 17px); font-weight: 800; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -495,6 +496,21 @@ body[data-mode="3"] .app { background: radial-gradient(1200px 620px at 50% -12%,
   .ruler-card { min-height: 200px; }
   .v3-right { grid-template-rows: auto 280px auto; }
   .services { min-height: 220px; }
+}
+
+/* ---------- narrow phones (360~420px) : 세팅 화면 글자 잘림 · 토스트 겹침 방지 ---------- */
+@media (max-width: 600px) {
+  .set-header { grid-template-columns: auto 1fr auto; gap: 6px; }
+  .set-header .left .btn { font-size: 12px; padding: 6px 9px; }
+  .set-title { font-size: 17px; max-width: 100%; }
+  .set-title .t-long { display: none; }
+  .set-title .t-short { display: inline; }
+  .set-card h2 { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
+  .set-row { flex-wrap: wrap; }
+  .set-row.conn-row .set-conn { flex: 1 1 100%; justify-content: center; white-space: nowrap; overflow: visible; }
+  .set-note { flex-direction: column; gap: 3px; }
+  #viewSettings { padding-bottom: 96px; }
+  .toast { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-size: 12.5px; }
 }
 </style>
 </head>
@@ -889,7 +905,7 @@ window.addEventListener('unhandledrejection', function (e) {
       <div class="left">
         <button class="btn" id="setBackBtn">← 돌아가기</button>
       </div>
-      <div class="set-title">세팅 · 스캐너 · 고장코드 · 반전 스위치</div>
+      <div class="set-title"><span class="t-long">세팅 · 스캐너 · 고장코드 · 반전 스위치</span><span class="t-short">⚙ 세팅</span></div>
       <div></div>
     </header>
 
@@ -897,7 +913,7 @@ window.addEventListener('unhandledrejection', function (e) {
       <!-- 1. OBD2 스캐너 설정 -->
       <section class="set-card c1">
         <h2>1. OBD2 스캐너 설정</h2>
-        <div class="set-row">
+        <div class="set-row conn-row">
           <span class="set-conn" id="setConnBadge"><span class="dot"></span><span id="setConnText">연결 안 됨</span></span>
           <button class="btn blue" id="setRescanBtn">다시 스캔</button>
           <button class="btn danger" id="setDisconnectBtn" disabled>연결 끊기</button>
@@ -1055,7 +1071,7 @@ window.addEventListener('unhandledrejection', function (e) {
     <div class="menu-note">
       · 실제 OBD2 연결과 기울기 센서는 <strong>삼성 인터넷 또는 크롬</strong>에서 열어야 동작합니다(HTTPS). 피클 앱 내부 웹뷰는 블루투스·기울기 센서를 막습니다.<br>
       · <strong>데모</strong>는 차에 타지 않아도 1~4모드 게이지·신호등·RPM·경사각·CVT 그래프 움직임을 확인하는 가상 값이며, 앱을 새로 열면 자동으로 꺼집니다(운전 중 오인 방지).<br>
-      · 수평계 방향 반전(앞뒤/좌우)과 CVT 후보는 자동 저장됩니다.<br>
+      · 수평계 방향 반전(앞뒤/좌우)과 CVT 세션·후보는 자동 저장됩니다.<br>
       · 서버를 쓰지 않아 <strong>사용량 0%</strong> · 설정(모드·소리·0점·반전)은 이 기기에만 저장됩니다.
     </div>
 
@@ -1082,6 +1098,7 @@ window.addEventListener('unhandledrejection', function (e) {
   var STORE_INV_PITCH = 'qm6_obd2_inv_pitch_v1';
   var STORE_INV_ROLL = 'qm6_obd2_inv_roll_v1';
   var STORE_CVT_CAND = 'qm6_obd2_cvt_cand_v1';
+  var STORE_CVT_SESSION = 'qm6_obd2_cvt_session_v1';
   var HIST_MAX = 180;
 
   // ---------- BLE candidate UUIDs ----------
@@ -1136,10 +1153,17 @@ window.addEventListener('unhandledrejection', function (e) {
       unsupported: new Set(), failCount: new Map(), logOnceKeys: new Set(),
       logLines: [], serviceDump: '', manualDisconnect: false, cvtLock: false
     },
-    cvt: {
-      candidate: (function () { var c = localStorage.getItem(STORE_CVT_CAND); return (c === 'cand1' || c === 'cand2') ? c : null; })(),
-      testing: false, disabled: false, failCount: 0, lastQuery: 0, last: null
-    },
+    cvt: (function () {
+      var sess = null, cand = null;
+      try {
+        var s = localStorage.getItem(STORE_CVT_SESSION) || '';
+        var parts = s.split('|');
+        if (parts.length === 2 && /^[ABC]$/.test(parts[0]) && /^cand[1-4]$/.test(parts[1])) { sess = parts[0]; cand = parts[1]; }
+        var c = localStorage.getItem(STORE_CVT_CAND) || '';
+        if (!cand && /^cand[1-4]$/.test(c)) cand = c;
+      } catch (_) {}
+      return { session: sess, candidate: cand, testing: false, disabled: false, failCount: 0, lastQuery: 0, last: null };
+    })(),
     trip: { sec: 0, dist: 0, fuelL: 0 },
     tripLastTs: 0,
     history: [], lastSampleTs: 0,
@@ -1698,12 +1722,13 @@ window.addEventListener('unhandledrejection', function (e) {
     var cvtCls = 'c-dim', cvtCol = '#475569';
     if (cvt != null && isFinite(cvt)) {
       el2.textContent = Math.round(cvt) + '°C';
-      sub2.textContent = '적정 50~89 · 주의 90~99 · 위험 100°C↑';
+      var cvtState;
+      if (cvt < 50) { cvtCls = 'c-blue'; cvtCol = '#38bdf8'; cvtState = '저온 · 예열 중 (<50°C)'; }
+      else if (cvt < 90) { cvtCls = 'c-green'; cvtCol = '#34d399'; cvtState = '적정 (50~89°C)'; }
+      else if (cvt < 100) { cvtCls = 'c-amber'; cvtCol = '#fbbf24'; cvtState = '주의 (90~99°C)'; }
+      else { cvtCls = 'c-red'; cvtCol = '#f87171'; cvtState = '위험 (100°C↑)'; }
+      sub2.textContent = cvtState + ' · 적정 50~89 · 주의 90~99 · 위험 100↑';
       sub2.className = 'g-sub';
-      if (cvt < 50) { cvtCls = 'c-blue'; cvtCol = '#38bdf8'; }
-      else if (cvt < 90) { cvtCls = 'c-green'; cvtCol = '#34d399'; }
-      else if (cvt < 100) { cvtCls = 'c-amber'; cvtCol = '#fbbf24'; }
-      else { cvtCls = 'c-red'; cvtCol = '#f87171'; }
     } else {
       el2.textContent = '--';
       sub2.textContent = '미측정 · 세팅에서 테스트';
@@ -2455,7 +2480,7 @@ window.addEventListener('unhandledrejection', function (e) {
         }
       }
       // CVT 미션오일 온도 자동 조회 (5초 간격 · 성공한 후보만)
-      if (state.obd.connected && !state.demo && state.obd.pollGen === gen && state.cvt.candidate && !state.cvt.disabled && !state.obd.cvtLock && Date.now() - state.cvt.lastQuery >= 5000) {
+      if (state.obd.connected && !state.demo && state.obd.pollGen === gen && state.cvt.candidate && state.cvt.session && !state.cvt.disabled && !state.obd.cvtLock && Date.now() - state.cvt.lastQuery >= 5000) {
         await queryCvtAuto(gen);
       }
       cycle++;
@@ -2494,7 +2519,90 @@ window.addEventListener('unhandledrejection', function (e) {
     }
     return null;
   }
-  function saveCvtCandidate(cand) {
+  // 후보 3: 22 22 05 → 62 22 05 XX → XX - 40 (°C)
+  function parseCvtCand3(raw, cmd) {
+    var ex = extractBytes(raw, cmd || '22 22 05');
+    var b = ex.bytes;
+    for (var i = 0; i + 3 < b.length; i++) {
+      if (b[i] === 0x62 && b[i + 1] === 0x22 && b[i + 2] === 0x05) {
+        var t = b[i + 3] - 40;
+        if (t > -45 && t < 200) return t;
+      }
+    }
+    return null;
+  }
+  // 후보 4: 22 21 01 → 62 21 01 ... · 보수적 파싱(0~150°C만 인정), 해석이 둘 다 가능하면 모호 → 원시 HEX 공유
+  function parseCvtCand4(raw, cmd) {
+    var ex = extractBytes(raw, cmd || '22 21 01');
+    var b = ex.bytes;
+    for (var i = 0; i + 3 < b.length; i++) {
+      if (b[i] === 0x62 && b[i + 1] === 0x21 && b[i + 2] === 0x01) {
+        var d = b.slice(i + 3);
+        if (!d.length) return null;
+        var t1 = d[0] - 40;
+        var ok1 = (t1 >= 0 && t1 <= 150);
+        var t2 = null;
+        if (d.length >= 2) {
+          var w = (d[0] << 8) | d[1];
+          if (w / 100 >= 0 && w / 100 <= 150) t2 = w / 100;
+          else if (w / 10 >= 0 && w / 10 <= 150) t2 = w / 10;
+        }
+        if (ok1 && t2 == null) return t1;
+        if (!ok1 && t2 != null) return t2;
+        if (ok1 && t2 != null) {
+          var hexD = '';
+          for (var k = 0; k < d.length; k++) hexD += toHex2(d[k]);
+          return { ambiguous: true, hex: hexD };
+        }
+        return null;
+      }
+    }
+    return null;
+  }
+  function parseCvtCandidate(id, raw) {
+    if (id === 'cand1') return parseCvtCand1(raw, '22 11 0C');
+    if (id === 'cand2') return parseCvtCand2(raw, '21 03');
+    if (id === 'cand3') return parseCvtCand3(raw, '22 22 05');
+    if (id === 'cand4') return parseCvtCand4(raw, '22 21 01');
+    return null;
+  }
+  // ---------- CVT 진단 세션·후보 정의 (7E1 → 7E9 → 세션 → PID) ----------
+  var CVT_SESSIONS = [
+    { id: 'A', cmd: '10 C0', sub: 0xC0, label: '세션 A (10 C0 · 르노/닛산 진단)' },
+    { id: 'B', cmd: '10 03', sub: 0x03, label: '세션 B (10 03 · UDS 확장)' },
+    { id: 'C', cmd: '10 81', sub: 0x81, label: '세션 C (10 81 · KWP 대체)' }
+  ];
+  var CVT_CANDS = [
+    { id: 'cand1', cmd: '22 11 0C', label: '후보 1 (22 11 0C)' },
+    { id: 'cand2', cmd: '21 03', label: '후보 2 (21 03)' },
+    { id: 'cand3', cmd: '22 22 05', label: '후보 3 (22 22 05)' },
+    { id: 'cand4', cmd: '22 21 01', label: '후보 4 (22 21 01)' }
+  ];
+  function cvtSessionInfo(id) { for (var i = 0; i < CVT_SESSIONS.length; i++) if (CVT_SESSIONS[i].id === id) return CVT_SESSIONS[i]; return null; }
+  function cvtCandInfo(id) { for (var i = 0; i < CVT_CANDS.length; i++) if (CVT_CANDS[i].id === id) return CVT_CANDS[i]; return null; }
+  function toHex2(n) { return Math.max(0, Math.min(255, Math.round(n))).toString(16).toUpperCase().padStart(2, '0'); }
+  // 7F SID NRC → { sid, nrc } | null
+  function cvtNegative(raw, cmd) {
+    var b = extractBytes(raw, cmd).bytes;
+    for (var i = 0; i + 2 < b.length; i++) {
+      if (b[i] === 0x7F) return { sid: b[i + 1], nrc: b[i + 2] };
+    }
+    return null;
+  }
+  function cvtNrcText(nrc) {
+    var m = { 0x11: '서비스 미지원', 0x12: '하위기능 미지원', 0x13: '길이 오류', 0x22: '조건 불충족', 0x31: '요청 범위 초과', 0x7F: '현재 세션에서 서비스 미지원' };
+    return m[nrc] || ('NRC ' + toHex2(nrc));
+  }
+  // 세션 긍정 응답: 50 <sub> (SID 0x10 + 0x40)
+  function parseSessionPositive(raw, cmd, sub) {
+    var b = extractBytes(raw, cmd).bytes;
+    for (var i = 0; i < b.length; i++) {
+      if (b[i] === 0x50 && (i + 1 >= b.length || b[i + 1] === sub)) return true;
+    }
+    return false;
+  }
+  function saveCvtChoice(sess, cand) {
+    try { localStorage.setItem(STORE_CVT_SESSION, sess + '|' + cand); } catch (_) {}
     try { localStorage.setItem(STORE_CVT_CAND, cand); } catch (_) {}
   }
   function setCvtResult(text, kind) {
@@ -2522,39 +2630,83 @@ window.addEventListener('unhandledrejection', function (e) {
     var n = 0;
     while (state.obd.cvtLock && n < 80) { await sleep(60); n++; }
   }
+  // 진단 세션 오픈(로그 기록): A(10 C0) → B(10 03) → C(10 81)
+  async function openCvtSessionLogged() {
+    for (var i = 0; i < CVT_SESSIONS.length; i++) {
+      var s = CVT_SESSIONS[i];
+      try {
+        var raw = await cvtRaw(s.cmd, 1800);
+        var neg = cvtNegative(raw, s.cmd);
+        if (neg) {
+          addLog('SYS', s.label + ' → 부정 응답 (7F ' + toHex2(neg.sid) + ' ' + toHex2(neg.nrc) + ' ' + cvtNrcText(neg.nrc) + ') · 다음 세션');
+          continue;
+        }
+        if (parseSessionPositive(raw, s.cmd, s.sub)) {
+          addLog('SYS', '✅ ' + s.label + ' 긍정 응답 확인 → 세션 채택');
+          return s.id;
+        }
+        if (s.id === 'C') {
+          addLog('SYS', s.label + ' 긍정 응답 미확인 → KWP 대체 세션으로 PID 시도');
+          return s.id;
+        }
+        addLog('SYS', s.label + ' 응답에 50 없음 · 다음 세션');
+      } catch (e) {
+        addLog('ERR', s.label + ' 실패: ' + (e && e.message ? e.message : e));
+        if (s.id === 'C') {
+          addLog('SYS', s.label + ' 무응답(긍정 응답 생략 가능) → 대체 세션으로 PID 시도');
+          return s.id;
+        }
+      }
+    }
+    return null;
+  }
+  // 기본 헤더 복원: 세션 종료(짧은 타임아웃 10 01) → ATSH 7DF → ATAR
+  // (빈 ATCRA 명령이 ELM '?' 오류를 내던 버그 제거)
   async function restoreDefaultHeader(quiet) {
     var run = async function (cmd, t) {
       if (quiet) { return sendElm(cmd, t); }
       return cvtRaw(cmd, t);
     };
+    try { await run('10 01', 600); } catch (_) {}
     try { await run('ATSH 7DF', 1400); } catch (_) {}
-    try {
-      var rca = await run('ATCRA', 1400);
-      if (!/OK/i.test(cleanResp(rca, 'ATCRA'))) {
-        try { await run('ATAR', 1400); } catch (__) {}
-      }
-    } catch (_) {
-      try { await run('ATAR', 1400); } catch (__) {}
-    }
+    try { await run('ATAR', 1400); } catch (_) {}
   }
   async function queryCvtAuto(gen) {
     if (!state.obd.connected || state.demo || state.obd.cvtLock) return;
-    var cand = state.cvt.candidate;
-    if (!cand) return;
+    var sessId = state.cvt.session, candId = state.cvt.candidate;
+    var sInfo = cvtSessionInfo(sessId), cInfo = cvtCandInfo(candId);
+    if (!sInfo || !cInfo) return;
     state.obd.cvtLock = true;
     state.cvt.lastQuery = Date.now();
     var ok = false;
     try {
+      await sendElm('ATH0', 900);
       await sendElm('ATSH 7E1', 1200);
       await sendElm('ATCRA 7E9', 1200);
-      var cmd = cand === 'cand2' ? '21 03' : '22 11 0C';
-      var raw = await sendElm(cmd, 1700);
-      var t = cand === 'cand2' ? parseCvtCand2(raw, cmd) : parseCvtCand1(raw, cmd);
-      if (t != null) {
-        state.live.cvt = t;
-        state.cvt.last = { ok: true, temp: t, cand: cand, at: Date.now() };
-        state.cvt.failCount = 0;
-        ok = true;
+      // 성공한 세션 명령으로 세션 유지/재오픈
+      var sRaw = await sendElm(sInfo.cmd, 1500);
+      var sNeg = cvtNegative(sRaw, sInfo.cmd);
+      if (sNeg) {
+        logOnce('cvt_sess_fail_' + sessId, 'CVT 세션 재오픈 실패 (7F ' + toHex2(sNeg.sid) + ' ' + toHex2(sNeg.nrc) + ') · 5초마다 재시도');
+      } else {
+        var raw = await sendElm(cInfo.cmd, 1700);
+        var neg = cvtNegative(raw, cInfo.cmd);
+        if (neg && neg.nrc === 0x7F) {
+          // 7Fxx7F = 현재 세션에서 미지원 → 세션 재오픈 후 1회 재시도
+          logOnce('cvt_sess_retry', 'CVT 응답 7F..7F (세션 만료) → 세션 재오픈 후 1회 재시도');
+          await sendElm(sInfo.cmd, 1500);
+          raw = await sendElm(cInfo.cmd, 1700);
+          neg = cvtNegative(raw, cInfo.cmd);
+        }
+        if (!neg) {
+          var p = parseCvtCandidate(candId, raw);
+          if (typeof p === 'number' && isFinite(p)) {
+            state.live.cvt = p;
+            state.cvt.last = { ok: true, temp: p, cand: candId, session: sessId, at: Date.now() };
+            state.cvt.failCount = 0;
+            ok = true;
+          }
+        }
       }
     } catch (_) { /* 아래에서 실패 횟수 누적 */ }
     try { await restoreDefaultHeader(true); } catch (_) {}
@@ -2576,22 +2728,25 @@ window.addEventListener('unhandledrejection', function (e) {
     updateCvtButtons();
     try {
       if (state.demo) {
-        setCvtResult('테스트 중… (데모 · 7E1 → 7E9 22 11 0C)', 'dim');
-        addLog('SYS', '🧪 CVT 온도 테스트 (데모) · ATSH 7E1 → ATCRA 7E9 → 22 11 0C');
-        addLog('TX', 'ATSH 7E1'); addLog('RX', 'OK'); await sleep(60);
-        addLog('TX', 'ATCRA 7E9'); addLog('RX', 'OK'); await sleep(60);
+        setCvtResult('테스트 중… (데모 · 7E1 → 7E9 → 10 C0 → 22 11 0C)', 'dim');
+        addLog('SYS', '🧪 CVT 온도 테스트 (데모) · ATSH 7E1 → ATCRA 7E9 → 10 C0 → 22 11 0C → 후보 1');
+        addLog('TX', 'ATSH 7E1'); addLog('RX', 'OK'); await sleep(50);
+        addLog('TX', 'ATCRA 7E9'); addLog('RX', 'OK'); await sleep(50);
+        addLog('TX', '10 C0'); addLog('RX', '50 C0'); await sleep(50);
         addLog('TX', '22 11 0C');
         var demoCvt = state.demoData.cvt != null ? state.demoData.cvt : 25;
-        var hx = Math.round(clamp(demoCvt + 40, 0, 255)).toString(16).toUpperCase().padStart(2, '0');
+        var hx = toHex2(clamp(Math.round(demoCvt + 40), 0, 255));
         addLog('RX', '62 11 0C ' + hx);
-        await sleep(60);
+        await sleep(50);
+        addLog('TX', '10 01'); addLog('RX', '50 01'); await sleep(40);
         addLog('TX', 'ATSH 7DF'); addLog('RX', 'OK'); await sleep(40);
-        addLog('TX', 'ATCRA'); addLog('RX', 'OK');
+        addLog('TX', 'ATAR'); addLog('RX', 'OK');
+        state.cvt.session = 'A';
         state.cvt.candidate = 'cand1';
         state.cvt.disabled = false; state.cvt.failCount = 0; state.cvt.lastQuery = 0;
-        state.cvt.last = { ok: true, temp: demoCvt, cand: 'cand1', at: Date.now() };
-        saveCvtCandidate('cand1');
-        setCvtResult('✅ CVT 미션오일 온도 ' + demoCvt.toFixed(1) + '°C · 후보 1 (22 11 0C · 데모)', '');
+        state.cvt.last = { ok: true, temp: demoCvt, cand: 'cand1', session: 'A', at: Date.now() };
+        saveCvtChoice('A', 'cand1');
+        setCvtResult('✅ CVT 미션오일 온도 ' + demoCvt.toFixed(1) + '°C · 세션 A (10 C0) · 후보 1 (22 11 0C · 데모)', '');
         toast('CVT 온도 테스트 성공 (데모) · ' + demoCvt.toFixed(1) + '°C');
         return;
       }
@@ -2601,46 +2756,73 @@ window.addEventListener('unhandledrejection', function (e) {
         toast('먼저 OBD를 연결해 주세요');
         return;
       }
-      setCvtResult('테스트 중… (ATSH 7E1 → ATCRA 7E9 → 후보 1·2 확인)', 'dim');
+      setCvtResult('테스트 중… (7E1 → 7E9 → 진단 세션 → 후보 1~4 확인)', 'dim');
       await waitCvtUnlock();
       state.obd.cvtLock = true;
       await sleep(120);
-      var okTemp = null, okCand = null;
+      var okTemp = null, okCand = null, okSess = null, ambHex = null;
       try {
-        addLog('SYS', 'CVT 온도 테스트 시작 (7E1 → 7E9)');
+        addLog('SYS', 'CVT 온도 테스트 시작 (ATSH 7E1 → ATCRA 7E9 → 진단 세션 오픈)');
         await cvtRaw('ATH0', 1200);
         await cvtRaw('ATSH 7E1', 1200);
         await cvtRaw('ATCRA 7E9', 1200);
-        var raw1 = await cvtRaw('22 11 0C', 1800);
-        var t1 = parseCvtCand1(raw1, '22 11 0C');
-        if (t1 != null) { okTemp = t1; okCand = 'cand1'; }
-        else {
-          var raw2 = await cvtRaw('21 03', 2000);
-          var t2 = parseCvtCand2(raw2, '21 03');
-          if (t2 != null) { okTemp = t2; okCand = 'cand2'; }
+        okSess = await openCvtSessionLogged();
+        if (okSess) {
+          for (var ci = 0; ci < CVT_CANDS.length && okTemp == null; ci++) {
+            var c = CVT_CANDS[ci];
+            try {
+              var raw = await cvtRaw(c.cmd, 2200);
+              var neg = cvtNegative(raw, c.cmd);
+              if (neg) {
+                addLog('SYS', c.label + ' → 부정 응답 (7F ' + toHex2(neg.sid) + ' ' + toHex2(neg.nrc) + ' ' + cvtNrcText(neg.nrc) + ') · 다음 후보');
+                continue;
+              }
+              var p = parseCvtCandidate(c.id, raw);
+              if (p && typeof p === 'object' && p.ambiguous) {
+                ambHex = p.hex;
+                addLog('SYS', c.label + ' 응답 모호(1바이트/2바이트 해석 모두 가능) → 원시 HEX ' + p.hex + ' · 로그 공유 필요');
+                continue;
+              }
+              if (typeof p === 'number' && isFinite(p)) { okTemp = p; okCand = c.id; }
+              else addLog('SYS', c.label + ' 응답 해석 불가(형식 불일치) · 다음 후보');
+            } catch (e) {
+              addLog('ERR', c.label + ' 실패: ' + (e && e.message ? e.message : e));
+            }
+          }
+        } else {
+          addLog('ERR', '진단 세션 오픈 실패: 10 C0 · 10 03 · 10 81 모두 부정 응답');
         }
       } catch (e) {
         addLog('ERR', 'CVT 테스트 오류: ' + (e && e.message ? e.message : e));
       } finally {
-        // 끝나면 반드시 기본 헤더(ATSH 7DF / ATCRA)로 복원
+        // 끝나면 반드시 기본 헤더(10 01 → ATSH 7DF → ATAR)로 복원
         await restoreDefaultHeader();
         state.obd.cvtLock = false;
       }
       if (okTemp != null) {
+        state.cvt.session = okSess;
         state.cvt.candidate = okCand;
         state.cvt.disabled = false; state.cvt.failCount = 0; state.cvt.lastQuery = 0;
         state.live.cvt = okTemp;
-        state.cvt.last = { ok: true, temp: okTemp, cand: okCand, at: Date.now() };
-        saveCvtCandidate(okCand);
-        var label = okCand === 'cand1' ? '후보 1 (22 11 0C)' : '후보 2 (21 03)';
+        state.cvt.last = { ok: true, temp: okTemp, cand: okCand, session: okSess, at: Date.now() };
+        saveCvtChoice(okSess, okCand);
+        var label = cvtSessionInfo(okSess).label + ' · ' + cvtCandInfo(okCand).label;
         setCvtResult('✅ CVT 미션오일 온도 ' + okTemp.toFixed(1) + '°C · ' + label + ' · 5초마다 자동 조회', '');
-        addLog('SYS', 'CVT 온도 테스트 성공: ' + okTemp.toFixed(1) + '°C · ' + label + ' → 기본 헤더(ATSH 7DF / ATCRA) 복원 완료');
+        addLog('SYS', 'CVT 온도 테스트 성공: ' + okTemp.toFixed(1) + '°C · ' + label + ' → 기본 헤더(ATSH 7DF / ATAR) 복원 완료');
         toast('CVT 온도 ' + okTemp.toFixed(1) + '°C · 자동 조회 시작');
       } else {
         state.cvt.last = { ok: false, at: Date.now() };
-        setCvtResult('응답 없음 — 로그 복사로 공유해 주세요', 'warn');
-        addLog('ERR', 'CVT 온도 테스트 실패: 후보 1·2 모두 응답 없음 · 기본 헤더 복원 완료');
-        toast('CVT 응답 없음 · 로그 복사로 공유해 주세요');
+        if (!okSess) {
+          setCvtResult('진단 세션 실패(10 C0·10 03·10 81 모두 거부) — 로그 복사로 공유해 주세요', 'warn');
+          toast('CVT 진단 세션 실패 · 로그 복사로 공유해 주세요');
+        } else if (ambHex) {
+          setCvtResult('후보 4 응답이 모호함 — 원시 HEX ' + ambHex + ' · 로그 복사로 공유해 주세요', 'warn');
+          toast('CVT 응답 모호 · 로그 복사로 공유해 주세요');
+        } else {
+          setCvtResult('CVT 온도 응답 없음 — 로그 복사로 공유해 주세요', 'warn');
+          toast('CVT 응답 없음 · 로그 복사로 공유해 주세요');
+        }
+        addLog('ERR', 'CVT 온도 테스트 실패: 후보 1~4 모두 유효한 응답 없음 · 기본 헤더 복원 완료');
       }
     } finally {
       state.cvt.testing = false;
@@ -2852,10 +3034,16 @@ window.addEventListener('unhandledrejection', function (e) {
     function hex4(n) { return Math.max(0, Math.min(65535, Math.round(n))).toString(16).toUpperCase().padStart(4, '0'); }
     if (c === 'ATZ' || c === 'ATI') return 'ELM327 v1.5 (데모)';
     if (c === 'ATE0' || c === 'ATL0' || c === 'ATS0' || c === 'ATSP0' || c === 'ATH0' || c === 'ATAR') return 'OK';
-    if (c === 'ATSH7E1' || c === 'ATCRA7E9' || c === 'ATSH7DF' || c === 'ATCRA') return 'OK';
+    if (c === 'ATSH7E1' || c === 'ATCRA7E9' || c === 'ATSH7DF') return 'OK';
+    if (c === '10C0') return '50 C0';
+    if (c === '1003') return '50 03';
+    if (c === '1081') return '7F 10 12';
+    if (c === '1001') return '50 01';
     if (c === 'ATRV') return (d.volt != null ? d.volt : 14.2).toFixed(1) + 'V';
     if (c === '22110C') return '62 11 0C ' + hex2((d.cvt != null ? d.cvt : 25) + 40);
     if (c === '2103') return 'NO DATA';
+    if (c === '222205') return 'NO DATA';
+    if (c === '222101') return 'NO DATA';
     if (c === '010C') return '41 0C ' + hex4((d.rpm || 0) * 4);
     if (c === '010D') return '41 0D ' + hex2(d.speed || 0);
     if (c === '0105') return '41 05 ' + hex2((d.coolant || 0) + 40);
@@ -3222,8 +3410,8 @@ window.addEventListener('unhandledrejection', function (e) {
     updateCvtButtons();
     checkBleSupport();
     updateObdBadges();
-    var savedLabel = state.cvt.candidate === 'cand1' ? '후보 1 (22 11 0C)' : state.cvt.candidate === 'cand2' ? '후보 2 (21 03)' : null;
-    if (savedLabel) setCvtResult('저장된 CVT 후보: ' + savedLabel + ' · 연결되면 5초마다 자동 조회', 'dim');
+    var si0 = cvtSessionInfo(state.cvt.session), ci0 = cvtCandInfo(state.cvt.candidate);
+    if (si0 && ci0) setCvtResult('저장된 CVT 설정: ' + si0.label + ' · ' + ci0.label + ' · 연결되면 5초마다 자동 조회', 'dim');
     else setCvtResult('CVT 온도 테스트를 눌러 미션오일 온도를 확인하세요', 'dim');
     renderAll();
     setInterval(renderAll, 100);
