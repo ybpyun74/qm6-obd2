@@ -1,0 +1,2239 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06090e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>QM6 OBD2 · 수평계 HUD</title>
+<style>
+:root {
+  --bg: #06090e;
+  --panel: #0d141f;
+  --line: #1c2a3d;
+  --line2: #2a3a52;
+  --text: #eef3f7;
+  --muted: #8ea0b5;
+  --dim: #64748b;
+  --cyan: #38bdf8;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --purple: #a78bfa;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font-family: inherit; }
+.app {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background:
+    radial-gradient(1200px 620px at 50% -12%, #0f1d2e 0%, rgba(6, 9, 14, 0) 60%),
+    var(--bg);
+}
+.view { display: none; flex: 1 1 auto; min-height: 0; width: 100%; flex-direction: column; gap: 8px; }
+body[data-mode="1"] #view1,
+body[data-mode="2"] #view2,
+body[data-mode="3"] #view3 { display: flex; }
+
+/* ---------- shared controls ---------- */
+.btn {
+  appearance: none;
+  border: 1px solid var(--line2);
+  background: #0d141e;
+  color: #dbe7f3;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.btn:active { transform: translateY(1px); background: #152030; }
+.btn.primary { background: linear-gradient(180deg, #0ea5e9, #0284c7); border-color: #38bdf8; color: #04121c; font-weight: 800; }
+.btn.danger { border-color: rgba(239, 68, 68, .8); color: #fca5a5; background: #1d1012; }
+.btn.sm { padding: 4px 8px; font-size: 11px; border-radius: 8px; margin-left: 4px; }
+.btn:disabled { opacity: .42; cursor: default; }
+.btn.mode-open { font-size: 14px; font-weight: 800; }
+.sound-btn.on { border-color: rgba(52, 211, 153, .55); color: #a7f3d0; }
+.obd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1.5px solid var(--line2);
+  background: #0d141e;
+  color: #cbd5e1;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.obd-badge .dot { width: 10px; height: 10px; border-radius: 50%; background: #64748b; flex: none; }
+.obd-badge.connected { border-color: rgba(52, 211, 153, .7); background: rgba(16, 185, 129, .12); color: #d1fae5; }
+.obd-badge.connected .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.obd-badge.connecting { border-color: rgba(251, 191, 36, .7); color: #fde68a; }
+.obd-badge.connecting .dot { background: var(--amber); animation: blink .5s infinite alternate; }
+.obd-badge.demo { border-color: rgba(251, 191, 36, .8); background: rgba(251, 191, 36, .12); color: #fde68a; }
+.obd-badge.demo .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+/* ---------- 3-lamp traffic light ---------- */
+.lights {
+  display: inline-flex;
+  gap: 9px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid #243247;
+  background: #0a1119;
+  align-items: center;
+}
+.lamp { width: 15px; height: 15px; border-radius: 50%; border: 1px solid #2f3e52; background: #1a2432; display: block; }
+.lamp.g { background: #123326; border-color: #1f513e; }
+.lamp.y { background: #33270e; border-color: #59440f; }
+.lamp.r { background: #35151a; border-color: #5c2026; }
+.lamp.g.on { background: #22c55e; border-color: #86efac; box-shadow: 0 0 12px rgba(34, 197, 94, .85); }
+.lamp.y.on { background: var(--amber); border-color: #fde68a; box-shadow: 0 0 12px rgba(251, 191, 36, .85); animation: blink .55s infinite alternate; }
+.lamp.r.on { background: #ef4444; border-color: #fca5a5; box-shadow: 0 0 12px rgba(239, 68, 68, .9); animation: blink .42s infinite alternate; }
+@keyframes blink { from { opacity: 1; } to { opacity: .32; } }
+
+/* ============================================================
+   MODE 1 — OBD2 전용 풀 HUD
+   ============================================================ */
+.v1-top { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.v1-top .left, .v1-top .right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.v1-top .right { justify-content: flex-end; }
+.lights-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.lights-text { font-size: 11px; font-weight: 700; color: #94a3b8; letter-spacing: .2px; white-space: nowrap; }
+.lights-text.safe { color: var(--green); }
+.lights-text.warn { color: var(--amber); }
+.lights-text.danger { color: var(--red); }
+
+.v1-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1.02fr 1.08fr .98fr; gap: 10px; }
+.card {
+  background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  position: relative;
+}
+
+.rpm-card { overflow: hidden; min-height: 0; }
+.rpm-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rpm-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); z-index: 2; text-align: center; pointer-events: none; width: 70%; }
+.rpm-num { font-size: clamp(32px, min(5.4vw, 10.2vh), 66px); font-weight: 800; letter-spacing: -1.5px; line-height: 1; }
+.rpm-unit { margin-top: 5px; font-size: clamp(10px, 1.5vh, 14px); font-weight: 800; color: var(--cyan); letter-spacing: 2px; }
+.rpm-foot { position: absolute; left: 15px; right: 15px; bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end; font-size: clamp(9px, 1.35vh, 12px); font-weight: 700; color: #94a3b8; z-index: 2; pointer-events: none; }
+.rpm-foot .min { color: var(--red); }
+.rpm-foot .center-cap { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; color: #7d8ea3; font-weight: 600; }
+
+.v1-mid { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.speed-card { flex: 1.25 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-color: rgba(56, 189, 248, .55); box-shadow: inset 0 0 40px rgba(56, 189, 248, .06); }
+.speed-big { font-size: clamp(52px, min(12vw, 22vh), 132px); font-weight: 800; line-height: .92; letter-spacing: -3px; }
+.speed-big.dim-val { color: #334155; }
+.speed-sub { margin-top: 4px; font-size: clamp(10px, 1.6vh, 14px); font-weight: 800; color: var(--cyan); letter-spacing: 1.2px; }
+.v1-mid-row { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mini { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; min-height: 0; }
+.mini-label { font-size: clamp(10px, 1.6vh, 14px); color: #9fb0c3; font-weight: 700; }
+.mini-val { font-size: clamp(24px, min(4.4vw, 7.8vh), 46px); font-weight: 800; line-height: 1.05; margin: 2px 0; }
+.mini-sub { font-size: clamp(9px, 1.35vh, 12px); font-weight: 600; }
+.mini.cool-card { border-color: rgba(52, 211, 153, .45); }
+.mini.cool-card .mini-val, .mini.cool-card .mini-sub { color: var(--green); }
+.mini.cool-card.warn { border-color: rgba(251, 191, 36, .85); }
+.mini.cool-card.warn .mini-val, .mini.cool-card.warn .mini-sub { color: var(--amber); }
+.mini.cool-card.danger { border-color: rgba(248, 113, 113, .95); box-shadow: inset 0 0 28px rgba(248, 113, 113, .14); }
+.mini.cool-card.danger .mini-val, .mini.cool-card.danger .mini-sub { color: var(--red); }
+.mini.volt-card { border-color: rgba(56, 189, 248, .5); }
+.mini.volt-card .mini-val, .mini.volt-card .mini-sub { color: var(--cyan); }
+.mini.volt-card.warn { border-color: rgba(251, 191, 36, .85); }
+.mini.volt-card.warn .mini-val, .mini.volt-card.warn .mini-sub { color: var(--amber); }
+.mini.volt-card.danger { border-color: rgba(248, 113, 113, .95); box-shadow: inset 0 0 28px rgba(248, 113, 113, .14); }
+.mini.volt-card.danger .mini-val, .mini.volt-card.danger .mini-sub { color: var(--red); }
+.mini.nodata .mini-val, .mini.nodata .mini-sub { color: #475569 !important; }
+.mini.nodata .mini-sub { opacity: 1; }
+
+.v1-right { display: grid; grid-template-rows: repeat(4, 1fr); gap: 10px; min-height: 0; }
+.row-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; min-height: 0; }
+.row-label { font-size: clamp(12px, 1.85vh, 16px); font-weight: 700; color: #a9b9cb; }
+.row-sub { font-size: clamp(10px, 1.4vh, 12px); color: #6f8196; margin-top: 2px; font-weight: 600; white-space: nowrap; }
+.row-val { font-size: clamp(22px, min(3.4vw, 6.2vh), 36px); font-weight: 800; letter-spacing: -.5px; white-space: nowrap; }
+.row-val.cyan { color: var(--cyan); }
+.row-val.amber { color: var(--amber); }
+.row-val.purple { color: var(--purple); }
+.row-val.green { color: var(--green); }
+.row-card.nodata .row-val { color: #475569; }
+
+.v1-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0c131d; border: 1px solid var(--line); border-radius: 12px; padding: 7px 16px; font-size: clamp(9px, 1.5vh, 13px); color: #93a4b8; font-weight: 600; }
+.foot-mode { color: var(--amber); font-weight: 800; white-space: nowrap; }
+
+/* ============================================================
+   MODE 2 — 수평계 + OBD2 통합 HUD
+   ============================================================ */
+.v2-top { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.v2-top .left { display: flex; gap: 8px; align-items: center; }
+.v2-top .right { display: flex; justify-content: flex-end; }
+.v2-center { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.v2-speed-pill { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 16px; border-radius: 999px; border: 1.5px solid rgba(56, 189, 248, .75); background: rgba(9, 16, 26, .9); box-shadow: 0 0 18px rgba(56, 189, 248, .18); }
+.v2-speed-pill #v2Speed { font-size: clamp(20px, min(2.9vw, 4.4vh), 32px); font-weight: 800; line-height: 1.05; }
+.v2-speed-pill .unit { font-size: clamp(9px, 1.45vh, 13px); font-weight: 800; color: var(--cyan); letter-spacing: 1px; }
+.spec-badge { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--line2); background: #0d141e; color: #cbd5e1; border-radius: 10px; padding: 6px 12px; font-size: clamp(10px, 1.6vh, 13px); font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap; }
+.spec-badge .dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; flex: none; }
+.spec-badge.on { border-color: rgba(52, 211, 153, .6); color: #d1fae5; }
+.spec-badge.on .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.spec-badge.demo { border-color: rgba(251, 191, 36, .75); color: #fde68a; }
+.spec-badge.demo .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+.v2-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr minmax(108px, 15%) 1fr; gap: 10px; }
+.v2-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 6px 10px; border: 1.5px solid #22324a; border-radius: 18px; background: linear-gradient(180deg, #0d141f 0%, #090f17 100%); min-height: 0; transition: border-color .2s, box-shadow .2s; }
+.v2-card.safe { border-color: rgba(56, 189, 248, .35); }
+.v2-card.warn { border-color: rgba(251, 191, 36, .85); box-shadow: inset 0 0 30px rgba(251, 191, 36, .08); }
+.v2-card.danger { border-color: rgba(248, 113, 113, .95); box-shadow: inset 0 0 34px rgba(248, 113, 113, .16); }
+.v2-headline { flex: none; font-size: clamp(18px, min(3vw, 4.6vh), 34px); font-weight: 800; letter-spacing: -.5px; white-space: nowrap; line-height: 1.15; }
+.v2-headline.safe { color: var(--green); }
+.v2-headline.warn { color: var(--amber); }
+.v2-headline.danger { color: var(--red); }
+.v2-dial { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
+.v2-dial svg { height: 100%; width: 100%; max-width: 100%; max-height: 100%; }
+.v2-label { flex: none; font-size: clamp(9px, 1.55vh, 13px); font-weight: 800; letter-spacing: .6px; }
+.v2-label.safe { color: var(--green); }
+.v2-label.warn { color: var(--amber); }
+.v2-label.danger { color: var(--red); }
+.v2-bar { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column-reverse; gap: 3px; z-index: 2; }
+.v2-bar i { display: block; width: 12px; height: clamp(11px, 2.5vh, 20px); border-radius: 2.5px; background: #17222f; border: 1px solid #223247; }
+.v2-bar i.lit { background: currentColor; border-color: currentColor; box-shadow: 0 0 8px currentColor; }
+.v2-bar.safe { color: var(--green); }
+.v2-bar.warn { color: var(--amber); }
+.v2-bar.danger { color: var(--red); }
+.ruler-card { position: relative; border: 1.5px solid #1f2e44; border-radius: 18px; background: #0b121c; padding: 4px; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.ruler-card svg { width: 100%; height: 100%; max-height: 100%; }
+
+.v2-bottom { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.v2-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.strip-cell { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #0c131d; border: 1.5px solid #1e2d42; border-radius: 14px; padding: 7px 14px; min-width: 0; }
+.strip-cell .sl { font-size: clamp(10px, 1.55vh, 13px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
+.strip-cell .sv { font-size: clamp(16px, min(2.4vw, 3.8vh), 28px); font-weight: 800; white-space: nowrap; }
+.sv.cyan { color: var(--cyan); }
+.sv.green { color: var(--green); }
+.sv.blue { color: #60a5fa; }
+.sv.amber { color: var(--amber); }
+.sv.red { color: var(--red); }
+.sv.dim { color: #475569; }
+.v2-footnote { display: flex; justify-content: space-between; gap: 10px; font-size: clamp(8px, 1.35vh, 12px); color: #8294a8; font-weight: 600; padding: 0 4px; }
+.v2-footnote .foot-mode { color: var(--amber); }
+#v2FootLeft { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ============================================================
+   MODE 3 — BLE 진단 / UUID 스캐너
+   ============================================================ */
+.v3-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.v3-top .left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.v3-title { font-size: clamp(13px, 2vh, 18px); font-weight: 800; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v3-top .right { display: flex; align-items: center; gap: 8px; flex: none; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line2); background: #0d141e; color: #9fb0c3; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pill.on { border-color: rgba(52, 211, 153, .6); color: #a7f3d0; }
+.pill.err { border-color: rgba(248, 113, 113, .6); color: #fca5a5; }
+.v3-warn { flex: none; border: 1.5px solid rgba(251, 191, 36, .65); background: rgba(251, 191, 36, .08); color: #fde68a; border-radius: 12px; padding: 7px 12px; font-size: 12px; font-weight: 600; line-height: 1.45; }
+.v3-warn strong { color: #fff7d6; }
+.v3-warn[hidden] { display: none; }
+.v3-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: .95fr 1.15fr; gap: 10px; }
+.v3-card { background: #0c131d; border: 1.5px solid #1e2d42; border-radius: 14px; padding: 8px 11px; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.v3-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; color: #cbd5e1; margin-bottom: 5px; flex: none; }
+.v3-card-head .muted { color: #7d8ea3; font-weight: 600; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uuid-hint { flex: none; font-size: 10.5px; color: #6f8196; margin-bottom: 5px; font-weight: 600; }
+.services { overflow: hidden; }
+.services-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.5; -webkit-overflow-scrolling: touch; user-select: text; -webkit-user-select: text; }
+.services-list .empty { color: #7d8ea3; font-family: inherit; font-size: 12px; padding: 10px 4px; line-height: 1.6; }
+.svc { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; background: #0a1018; }
+.svc-uuid { color: var(--cyan); font-weight: 700; word-break: break-all; }
+.svc-tag { color: #94a3b8; }
+.ch { margin-top: 5px; padding-left: 8px; border-left: 2px solid #22324a; }
+.ch-uuid { color: #e2e8f0; word-break: break-all; }
+.prop { display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 5px; background: #142233; color: #93c5fd; font-size: 10px; font-weight: 700; }
+.prop.write { background: #2a2310; color: #fcd34d; }
+.prop.notify { background: #0f2f23; color: #6ee7b7; }
+.prop.read { background: #1a2440; color: #a5b4fc; }
+.role { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 5px; font-size: 10px; font-weight: 800; }
+.role.w { background: var(--amber); color: #1a1403; }
+.role.n { background: var(--green); color: #04150e; }
+.v3-right { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; min-height: 0; }
+.dtc-btns { display: flex; gap: 8px; margin-bottom: 5px; }
+.dtc-result { font-size: 12px; font-weight: 700; color: #cbd5e1; word-break: break-word; min-height: 16px; }
+.log-card { overflow: hidden; }
+.log { flex: 1 1 auto; min-height: 0; overflow-y: auto; background: #070c12; border: 1px solid #162033; border-radius: 9px; padding: 6px 9px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.5; user-select: text; -webkit-user-select: text; -webkit-overflow-scrolling: touch; }
+.log-line { white-space: pre-wrap; word-break: break-word; }
+.log-line.sys { color: #94a3b8; }
+.log-line.tx { color: var(--cyan); }
+.log-line.rx { color: #6ee7b7; }
+.log-line.err { color: var(--red); }
+.cmd-card form { display: flex; gap: 6px; }
+.cmd-card input { flex: 1 1 auto; min-width: 0; background: #070c12; color: #e2e8f0; border: 1.5px solid var(--line2); border-radius: 9px; padding: 8px 10px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; outline: none; user-select: text; -webkit-user-select: text; }
+.cmd-card input:focus { border-color: var(--cyan); }
+.quick-cmds { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.chip { appearance: none; border: 1px solid var(--line2); background: #0f1722; color: #cbd5e1; border-radius: 7px; padding: 3px 8px; font-size: 11px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.chip:active { background: #1b2a3e; }
+
+/* ============================================================
+   MENU OVERLAY
+   ============================================================ */
+.menu-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 12, .74); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 14px; }
+.menu-backdrop[hidden] { display: none; }
+.menu-sheet { width: min(560px, 96vw); max-height: 94vh; max-height: 94dvh; overflow-y: auto; background: #0d151f; border: 1.5px solid var(--line2); border-radius: 20px; padding: 15px 17px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+.menu-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+.menu-title { font-size: 18px; font-weight: 800; }
+.menu-sub { font-size: 12px; color: #9fb0c3; margin-top: 3px; font-weight: 600; }
+.menu-section-title { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #7d8ea3; margin: 11px 0 6px; }
+.mode-list { display: flex; flex-direction: column; gap: 7px; }
+.mode-option { display: flex; gap: 10px; align-items: center; text-align: left; width: 100%; background: #0a1119; border: 1.5px solid #22324a; border-radius: 12px; padding: 8px 11px; color: #dbe7f3; font-family: inherit; cursor: pointer; }
+.mode-option b { flex: none; width: 34px; height: 34px; border-radius: 9px; background: #132235; color: var(--cyan); display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.mode-option strong { display: block; font-size: 14px; }
+.mode-option small { display: block; font-size: 11px; color: #8798ab; margin-top: 1px; line-height: 1.35; }
+.mode-option.active { border-color: var(--cyan); background: rgba(56, 189, 248, .1); }
+.mode-option.active b { background: var(--cyan); color: #04121c; }
+.menu-row { display: flex; gap: 8px; }
+.btn.wide { flex: 1 1 0; padding: 10px; font-size: 13px; }
+.btn.demo-on { border-color: var(--amber); color: #fde68a; background: rgba(251, 191, 36, .12); }
+.menu-note { margin: 9px 0 11px; font-size: 11.5px; color: #8ea0b5; line-height: 1.6; background: #0a1119; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.menu-note strong { color: #dbe7f3; }
+.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px); background: rgba(15, 23, 35, .96); border: 1.5px solid var(--cyan); color: #e2f1ff; border-radius: 999px; padding: 9px 18px; font-size: 13px; font-weight: 700; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: 92vw; text-align: center; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.rotate-hint { display: none; }
+
+/* ---------- compact landscape heights ---------- */
+@media (max-height: 470px) {
+  .app { padding: 6px 8px; gap: 6px; }
+  .view { gap: 6px; }
+  .v1-main, .v2-main, .v3-main { gap: 7px; }
+  .v1-right, .v1-mid, .v1-mid-row, .v2-strip, .v3-right { gap: 6px; }
+  .card, .v2-card, .ruler-card, .strip-cell, .v3-card { border-radius: 12px; }
+  .row-card { padding: 5px 12px; }
+  .v1-foot { padding: 5px 12px; border-radius: 10px; }
+  .strip-cell { padding: 5px 11px; }
+  .btn, .obd-badge, .spec-badge { padding: 5px 10px; }
+  .lights { padding: 4px 11px; }
+  .v2-speed-pill { padding: 2px 13px; }
+  .v3-card { padding: 6px 9px; }
+  .menu-sheet { padding: 12px 14px; }
+}
+@media (max-height: 370px) {
+  .v2-footnote, .lights-text { display: none; }
+}
+
+/* ---------- portrait fallback (installed app forces landscape) ---------- */
+@media (orientation: portrait) and (max-width: 760px) {
+  body { overflow-y: auto; }
+  .app { height: auto; min-height: 100vh; min-height: 100dvh; }
+  .view { min-height: auto; }
+  .rotate-hint { display: block; flex: none; text-align: center; font-size: 12px; color: #fde68a; background: rgba(251, 191, 36, .1); border: 1px solid rgba(251, 191, 36, .4); border-radius: 10px; padding: 6px; font-weight: 700; }
+  .v1-top, .v2-top, .v3-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+  .v1-top .right { justify-content: flex-start; }
+  .v1-top .left, .v1-top .right { flex: 1 1 auto; }
+  .v1-main, .v2-main, .v3-main { grid-template-columns: 1fr; }
+  .rpm-card { min-height: 230px; }
+  .speed-card { min-height: 150px; padding: 10px 0; }
+  .mini { min-height: 84px; }
+  .row-card { min-height: 52px; }
+  .v2-card { min-height: 230px; }
+  .ruler-card { min-height: 200px; }
+  .v3-right { grid-template-rows: auto 280px auto; }
+  .services { min-height: 220px; }
+}
+</style>
+</head>
+<body data-mode="1">
+<script>
+// tiny error collector (used only to verify the deployed page has no JS errors)
+window.__obdErrors = [];
+window.addEventListener('error', function (e) {
+  try { window.__obdErrors.push(String((e && e.message) || (e && e.error) || 'error')); } catch (_) {}
+});
+window.addEventListener('unhandledrejection', function (e) {
+  try { window.__obdErrors.push('rejection: ' + String((e && e.reason) || 'unknown')); } catch (_) {}
+});
+</script>
+<div class="app" id="app">
+  <div class="rotate-hint">↻ 휴대폰을 가로로 눕히면 HUD가 꽉 차요</div>
+
+  <!-- ==================== VIEW 1 : OBD2 전용 풀 HUD ==================== -->
+  <section class="view" id="view1" aria-label="1안 OBD2 전용 풀 HUD">
+    <header class="v1-top">
+      <div class="left">
+        <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드</button>
+        <button class="obd-badge" id="v1ObdBadge" aria-label="OBD 연결 또는 끊기"><span class="dot"></span><span id="v1ObdBadgeText">OBD 연결</span></button>
+      </div>
+      <div class="lights-wrap">
+        <div class="lights" id="v1Lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
+        <div class="lights-text" id="v1LightsText">OBD 연결 대기</div>
+      </div>
+      <div class="right">
+        <button class="btn" id="v1DtcBtn">고장코드 0</button>
+        <button class="btn sound-btn" data-sound-toggle>🔊 소리 ON</button>
+      </div>
+    </header>
+
+    <main class="v1-main">
+      <!-- RPM arc gauge -->
+      <section class="card rpm-card" aria-label="RPM 게이지">
+        <svg class="rpm-svg" viewBox="0 0 260 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="rpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="60%" stop-color="#22d3ee"/>
+              <stop offset="100%" stop-color="#34d399"/>
+            </linearGradient>
+            <filter id="rpmGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.4" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <path id="rpmTrack" fill="none" stroke="#1b2635" stroke-width="20" stroke-linecap="round"/>
+          <path id="rpmRed" fill="none" stroke="#ef4444" stroke-width="20" stroke-linecap="round"/>
+          <path id="rpmVal" fill="none" stroke="url(#rpmGrad)" stroke-width="20" stroke-linecap="round" filter="url(#rpmGlow)"/>
+          <g id="rpmTicks" fill="none"></g>
+        </svg>
+        <div class="rpm-center">
+          <div class="rpm-num" id="v1Rpm">--</div>
+          <div class="rpm-unit">RPM</div>
+        </div>
+        <div class="rpm-foot">
+          <span>0</span>
+          <span class="center-cap">아이들 750 · 레드존 6,000</span>
+          <span class="min">8k</span>
+        </div>
+      </section>
+
+      <!-- Speed + coolant / voltage -->
+      <section class="v1-mid">
+        <div class="card speed-card">
+          <div class="speed-big dim-val" id="v1Speed">--</div>
+          <div class="speed-sub">KM/H · OBD 실속도</div>
+        </div>
+        <div class="v1-mid-row">
+          <div class="card mini cool-card nodata" id="v1CoolCard">
+            <div class="mini-label">냉각수 온도</div>
+            <div class="mini-val" id="v1Cool">--</div>
+            <div class="mini-sub" id="v1CoolSub">연결 대기</div>
+          </div>
+          <div class="card mini volt-card nodata" id="v1VoltCard">
+            <div class="mini-label">배터리 전압</div>
+            <div class="mini-val" id="v1Volt">--</div>
+            <div class="mini-sub" id="v1VoltSub">연결 대기</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right 4 rows -->
+      <section class="v1-right">
+        <div class="card row-card nodata" id="v1LoadCard">
+          <div><div class="row-label">엔진 부하</div><div class="row-sub" id="v1LoadSub">연결 대기</div></div>
+          <div class="row-val cyan" id="v1Load">--</div>
+        </div>
+        <div class="card row-card nodata" id="v1ThrCard">
+          <div><div class="row-label">스로틀 개도</div><div class="row-sub" id="v1ThrSub">연결 대기</div></div>
+          <div class="row-val amber" id="v1Thr">--</div>
+        </div>
+        <div class="card row-card nodata" id="v1IntakeCard">
+          <div><div class="row-label">흡기 온도</div><div class="row-sub" id="v1IntakeSub">연결 대기</div></div>
+          <div class="row-val purple" id="v1Intake">--</div>
+        </div>
+        <div class="card row-card nodata" id="v1FuelCard">
+          <div><div class="row-label">순간 연비</div><div class="row-sub" id="v1FuelSub">km/L (추정)</div></div>
+          <div class="row-val green" id="v1Fuel">--</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="v1-foot">
+      <span>경고 기준: 냉각수 102°C↑ 주의 / 108°C↑ 위험 · 전압 11.8V↓ 주의</span>
+      <span class="foot-mode">1안 · OBD2 전용 가로 계기판</span>
+    </footer>
+  </section>
+
+  <!-- ==================== VIEW 2 : 수평계 + OBD2 통합 HUD ==================== -->
+  <section class="view" id="view2" aria-label="2안 수평계 + OBD2 통합 HUD">
+    <header class="v2-top">
+      <div class="left">
+        <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드</button>
+        <button class="btn" id="v2ZeroBtn">0점</button>
+        <button class="btn sound-btn" data-sound-toggle>🔊 소리 ON</button>
+      </div>
+      <div class="v2-center">
+        <div class="v2-speed-pill"><span id="v2Speed">--</span><span class="unit">KM/H</span></div>
+        <div class="lights" id="v2Lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
+      </div>
+      <div class="right">
+        <button class="spec-badge" id="v2SpecBadge" aria-label="OBD2 연결 상태 · BLE 진단 열기"><span class="dot"></span><span id="v2SpecText">OBD2 · 접근19° 이탈26°</span></button>
+      </div>
+    </header>
+
+    <main class="v2-main">
+      <!-- ROLL -->
+      <section class="v2-card safe" id="v2RollCard">
+        <div class="v2-headline safe" id="v2RollText">00° 수평</div>
+        <div class="v2-bar safe" id="v2RollBar"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="v2-dial">
+          <svg viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <circle cx="110" cy="110" r="96" fill="#0a1018" stroke="#e2e8f0" stroke-opacity="0.85" stroke-width="3"/>
+            <g id="v2RollCar" transform="rotate(0 110 110)">
+              <rect x="74" y="72" width="72" height="58" rx="12" fill="#111a26" stroke="#e2e8f0" stroke-width="3"/>
+              <rect x="82" y="106" width="20" height="6" rx="2" fill="#ef4444"/>
+              <rect x="118" y="106" width="20" height="6" rx="2" fill="#ef4444"/>
+              <rect x="70" y="128" width="18" height="20" rx="4" fill="#e2e8f0"/>
+              <rect x="132" y="128" width="18" height="20" rx="4" fill="#e2e8f0"/>
+            </g>
+          </svg>
+        </div>
+        <div class="v2-label safe" id="v2RollLabel">ROLL · 안전</div>
+      </section>
+
+      <!-- Center vertical ruler -->
+      <section class="ruler-card" aria-label="앞뒤·좌우 경사 눈금">
+        <svg id="v2Ruler" viewBox="0 0 120 320" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      </section>
+
+      <!-- PITCH -->
+      <section class="v2-card safe" id="v2PitchCard">
+        <div class="v2-headline safe" id="v2PitchText">00° 수평</div>
+        <div class="v2-bar safe" id="v2PitchBar"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="v2-dial">
+          <svg viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <circle cx="110" cy="110" r="96" fill="#0a1018" stroke="#e2e8f0" stroke-opacity="0.85" stroke-width="3"/>
+            <g id="v2PitchCar" transform="rotate(0 110 110)">
+              <path d="M44 116 L54 94 L78 80 L126 80 L150 94 L170 98 Q176 102 176 112 L176 116 Z" fill="#111a26" stroke="#e2e8f0" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M86 86 L120 86 L138 96 L78 96 Z" fill="#0a1018" stroke="#64748b" stroke-width="1.5"/>
+              <circle cx="76" cy="118" r="15" fill="#0a1018" stroke="#e2e8f0" stroke-width="3.5"/>
+              <circle cx="76" cy="118" r="6" fill="#334155"/>
+              <circle cx="146" cy="118" r="15" fill="#0a1018" stroke="#e2e8f0" stroke-width="3.5"/>
+              <circle cx="146" cy="118" r="6" fill="#334155"/>
+            </g>
+          </svg>
+        </div>
+        <div class="v2-label safe" id="v2PitchLabel">PITCH · 안전</div>
+      </section>
+    </main>
+
+    <footer class="v2-bottom">
+      <div class="v2-strip">
+        <div class="strip-cell"><span class="sl">RPM</span><span class="sv dim" id="v2Rpm">--</span></div>
+        <div class="strip-cell"><span class="sl">냉각수</span><span class="sv dim" id="v2Cool">--</span></div>
+        <div class="strip-cell"><span class="sl">배터리</span><span class="sv dim" id="v2Volt">--</span></div>
+        <div class="strip-cell"><span class="sl">고장코드</span><span class="sv dim" id="v2Dtc">--</span></div>
+      </div>
+      <div class="v2-footnote">
+        <span id="v2FootLeft">※ 임도 주행 시 각도 + 엔진 과열·전압을 한 화면에서 동시 확인</span>
+        <span class="foot-mode">2안 · 수평계 + OBD2 통합 HUD</span>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ==================== VIEW 3 : BLE 진단 / UUID 스캐너 ==================== -->
+  <section class="view" id="view3" aria-label="3안 BLE 진단 UUID 스캐너">
+    <header class="v3-top">
+      <div class="left">
+        <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드</button>
+        <h1 class="v3-title">🔵 BLE 진단 · UUID 스캐너</h1>
+      </div>
+      <div class="right">
+        <span class="pill" id="v3BleStatus">BLE 대기</span>
+        <button class="btn primary" id="v3ConnectBtn">🔵 블루투스 스캔 &amp; 연결</button>
+        <button class="btn" id="v3DisconnectBtn" disabled>연결 끊기</button>
+      </div>
+    </header>
+
+    <div class="v3-warn" id="v3BrowserWarn" hidden>
+      ⚠️ 이 브라우저에서는 Web Bluetooth를 사용할 수 없어요 — <strong>삼성 인터넷 또는 크롬</strong>에서 열어 주세요.
+      (피클 앱 내부 웹뷰에서는 블루투스·기울기 센서가 차단됩니다. HTTPS 주소: <strong>https://ybpyun74.github.io/qm6-obd2/</strong>)
+    </div>
+
+    <main class="v3-main">
+      <section class="v3-card services">
+        <div class="v3-card-head">
+          <span>발견된 GATT 서비스 / 특성</span>
+          <span class="muted" id="v3DevName">연결된 기기 없음</span>
+        </div>
+        <div class="uuid-hint">후보 UUID: FFF0 · FFE0 · 18F0 · Nordic UART · E7810A71 · BEF8D6C9 외</div>
+        <div class="services-list" id="v3ServicesList">
+          <div class="empty">🔵 <b>블루투스 스캔 &amp; 연결</b>을 눌러 <b>IO180-OH</b> 같은 OBD2 BLE 어댑터를 선택하세요.<br>연결되면 모든 GATT Service UUID · Characteristic UUID · 속성(notify/write/read)이 여기에 표시됩니다.</div>
+        </div>
+      </section>
+
+      <div class="v3-right">
+        <section class="v3-card">
+          <div class="v3-card-head"><span>고장코드 (DTC)</span><span class="muted" id="v3DtcCount">읽기 전</span></div>
+          <div class="dtc-btns">
+            <button class="btn" id="v3ReadDtcBtn">고장코드 읽기 (03)</button>
+            <button class="btn danger" id="v3ClearDtcBtn">초기화 (04)</button>
+          </div>
+          <div class="dtc-result" id="v3DtcResult">아직 읽지 않았어요.</div>
+        </section>
+
+        <section class="v3-card log-card">
+          <div class="v3-card-head">
+            <span>실시간 수신 로그</span>
+            <span><button class="btn sm" id="v3CopyLogBtn">📋 로그 복사</button><button class="btn sm" id="v3ClearLogBtn">지우기</button></span>
+          </div>
+          <div class="log" id="v3Log"></div>
+        </section>
+
+        <section class="v3-card cmd-card">
+          <form id="v3CmdForm" autocomplete="off">
+            <input id="v3CmdInput" type="text" placeholder="AT 명령 또는 PID (예: ATZ, ATSP0, 010C, 010D, 0105, 0142)" autocomplete="off" spellcheck="false" enterkeyhint="send">
+            <button class="btn primary" type="submit">전송</button>
+          </form>
+          <div class="quick-cmds">
+            <button class="chip" data-cmd="ATZ">ATZ</button>
+            <button class="chip" data-cmd="ATI">ATI</button>
+            <button class="chip" data-cmd="ATSP0">ATSP0</button>
+            <button class="chip" data-cmd="010C">010C RPM</button>
+            <button class="chip" data-cmd="010D">010D 속도</button>
+            <button class="chip" data-cmd="0105">0105 냉각수</button>
+            <button class="chip" data-cmd="0142">0142 전압</button>
+            <button class="chip" data-cmd="03">03 DTC</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </section>
+</div>
+
+<!-- ==================== MENU ==================== -->
+<div class="menu-backdrop" id="menuBackdrop" hidden>
+  <div class="menu-sheet" role="dialog" aria-modal="true" aria-label="모드 메뉴">
+    <div class="menu-head">
+      <div>
+        <div class="menu-title">QM6 OBD2 · 수평계 HUD</div>
+        <div class="menu-sub" id="menuState">현재 1안 · 데모 OFF</div>
+      </div>
+      <button class="btn" id="menuCloseBtn" aria-label="메뉴 닫기">✕</button>
+    </div>
+
+    <div class="menu-section-title">화면 모드 (즉시 전환)</div>
+    <div class="mode-list">
+      <button class="mode-option active" data-set-mode="1">
+        <b>1안</b>
+        <span><strong>OBD2 전용 풀 HUD</strong><small>RPM 아크 게이지 · 실속도 · 냉각수·전압 · 엔진부하·스로틀·흡기·순간연비</small></span>
+      </button>
+      <button class="mode-option" data-set-mode="2">
+        <b>2안</b>
+        <span><strong>수평계 + OBD2 하단 4칸 통합 HUD</strong><small>ROLL·PITCH SUV 수평계 + RPM·냉각수·전압·고장코드 스트립</small></span>
+      </button>
+      <button class="mode-option" data-set-mode="3">
+        <b>3안</b>
+        <span><strong>BLE 진단 / UUID 스캐너</strong><small>IO180-OH GATT UUID 확인 · AT 명령 · 고장코드 읽기(03)/초기화(04)</small></span>
+      </button>
+    </div>
+
+    <div class="menu-section-title">시뮬레이션 · 소리</div>
+    <div class="menu-row">
+      <button class="btn wide" id="menuDemoBtn">🧪 데모 OFF → 켜기</button>
+      <button class="btn wide sound-btn" data-sound-toggle>🔊 소리 ON</button>
+    </div>
+
+    <div class="menu-note">
+      · 실제 OBD2 연결과 기울기 센서는 <strong>삼성 인터넷 또는 크롬</strong>에서 열어야 동작합니다(HTTPS). 피클 앱 내부 웹뷰는 블루투스·기울기 센서를 막습니다.<br>
+      · <strong>데모</strong>는 차에 타지 않아도 1안·2안 게이지·신호등·RPM·경사각 움직임을 확인하는 가상 값이며, 앱을 새로 열면 자동으로 꺼집니다(운전 중 오인 방지).<br>
+      · 서버를 쓰지 않아 <strong>사용량 0%</strong> · 설정(모드·소리·0점)은 이 기기에만 저장됩니다.
+    </div>
+
+    <button class="btn primary wide" id="menuCloseBtn2">닫기 · 계기판 보기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  var UNSUPPORTED = Symbol('unsupported');
+
+  var STORE_MODE = 'qm6_obd2_mode_v1';
+  var STORE_SOUND = 'qm6_obd2_sound_v1';
+  var STORE_CALIB = 'qm6_obd2_calib_v1';
+
+  // ---------- BLE candidate UUIDs ----------
+  var BLE_SERVICES = [
+    '0000fff0-0000-1000-8000-00805f9b34fb',
+    '0000ffe0-0000-1000-8000-00805f9b34fb',
+    '000018f0-0000-1000-8000-00805f9b34fb',
+    '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
+    'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+    'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f',
+    '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+    '0000ff00-0000-1000-8000-00805f9b34fb',
+    '0000ff10-0000-1000-8000-00805f9b34fb',
+    '0000ff20-0000-1000-8000-00805f9b34fb',
+    '0000ff30-0000-1000-8000-00805f9b34fb',
+    '0000ffe5-0000-1000-8000-00805f9b34fb',
+    '0000fff5-0000-1000-8000-00805f9b34fb'
+  ];
+  var SVC_PREF = {
+    '0000fff0-0000-1000-8000-00805f9b34fb': 30,
+    '0000ffe0-0000-1000-8000-00805f9b34fb': 28,
+    '0000ffe5-0000-1000-8000-00805f9b34fb': 26,
+    '000018f0-0000-1000-8000-00805f9b34fb': 24,
+    '6e400001-b5a3-f393-e0a9-e50e24dcca9e': 24,
+    'e7810a71-73ae-499d-8c15-faa9aef0c3f2': 22,
+    'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f': 20,
+    '49535343-fe7d-4ae5-8fa9-9fafd205e455': 18
+  };
+  var WRITE_CHAR_PREFS = ['0000fff2', '0000ffe1', '0000ffe9', '0000fff1', '0000ffe5', '6e400002', 'e7810a72', 'bef8d6c9', '49535343-8841'];
+  var NOTIFY_CHAR_PREFS = ['0000fff1', '0000ffe1', '0000ffe4', '0000ffe2', '0000ffe5', '6e400003', 'e7810a71', 'bef8d6c9', '49535343-aca3'];
+
+  // ---------- state ----------
+  var state = {
+    mode: localStorage.getItem(STORE_MODE) || '1',
+    soundOn: localStorage.getItem(STORE_SOUND) !== '0',
+    demo: false,
+    demoTimer: null,
+    demoT: 0,
+    demoData: { rpm: null, speed: null, coolant: null, volt: null, load: null, throttle: null, intake: null, ambient: null, maf: null, fuel: null, dtc: [] },
+    demoCalibRoll: 0,
+    demoCalibPitch: 0,
+    demoRawRoll: -4,
+    demoRawPitch: 14,
+    live: { rpm: null, speed: null, coolant: null, volt: null, load: null, throttle: null, intake: null, ambient: null, maf: null, fuel: null, dtc: [] },
+    obd: {
+      connected: false, connecting: false, demoBle: false,
+      device: null, server: null, writeChar: null, notifyChar: null, name: '',
+      pending: null, queue: Promise.resolve(), pollGen: 0,
+      enc: new TextEncoder(), dec: new TextDecoder(),
+      unsupported: new Set(), failCount: new Map(), logOnceKeys: new Set(),
+      logLines: [], serviceDump: '', manualDisconnect: false
+    },
+    roll: 0, pitch: 0, rawRoll: 0, rawPitch: 0,
+    calibRoll: 0, calibPitch: 0,
+    hasOrientation: false, hasMotion: false, permAsked: false,
+    lastBeep: 0, lastBeepLevel: 'safe', lastVibe: 0,
+    audioCtx: null
+  };
+
+  // load saved calibration
+  try {
+    var savedCal = JSON.parse(localStorage.getItem(STORE_CALIB) || 'null');
+    if (savedCal && typeof savedCal.roll === 'number' && typeof savedCal.pitch === 'number') {
+      state.calibRoll = savedCal.roll;
+      state.calibPitch = savedCal.pitch;
+    }
+  } catch (_) {}
+
+  // ---------- toast ----------
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  // ---------- audio ----------
+  function ensureAudioCtx() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      if (!state.audioCtx) state.audioCtx = new AC();
+      if (state.audioCtx.state === 'suspended') state.audioCtx.resume().catch(function () {});
+      return state.audioCtx;
+    } catch (_) { return null; }
+  }
+  function playTone(ctx, freq, startOffset, dur, vol) {
+    try {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+      gain.gain.setValueAtTime(vol, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + startOffset);
+      osc.stop(ctx.currentTime + startOffset + dur + 0.02);
+    } catch (_) {}
+  }
+  function playBeep(kind) {
+    var ctx = ensureAudioCtx();
+    if (!ctx) return;
+    if (kind === 'danger') {
+      playTone(ctx, 1320, 0, 0.12, 0.22);
+      playTone(ctx, 1046, 0.16, 0.14, 0.22);
+    } else if (kind === 'warn') {
+      playTone(ctx, 880, 0, 0.14, 0.15);
+    } else {
+      playTone(ctx, 660, 0, 0.08, 0.12);
+    }
+  }
+
+  // ---------- status ----------
+  function computeStatus(data) {
+    var dtc = data.dtc || [];
+    var hasAny = data.coolant != null || data.volt != null || data.rpm != null || data.speed != null;
+    if (!hasAny && dtc.length === 0) {
+      return { level: 'none', reason: '', dtcCount: 0 };
+    }
+    var n = 0; // 0 safe, 1 warn, 2 danger
+    var parts = [];
+    if (data.coolant != null) {
+      if (data.coolant >= 108) { n = Math.max(n, 2); parts.push('냉각수 ' + Math.round(data.coolant) + '°C 과열'); }
+      else if (data.coolant >= 102) { n = Math.max(n, 1); parts.push('냉각수 ' + Math.round(data.coolant) + '°C'); }
+    }
+    if (data.volt != null) {
+      if (data.volt < 11.2) { n = Math.max(n, 2); parts.push('전압 ' + data.volt.toFixed(1) + 'V 위험'); }
+      else if (data.volt < 11.8) { n = Math.max(n, 1); parts.push('전압 ' + data.volt.toFixed(1) + 'V'); }
+    }
+    if (dtc.length > 0) { n = Math.max(n, 1); parts.push('고장코드 ' + dtc.length + '건'); }
+    return { level: n === 2 ? 'danger' : n === 1 ? 'warn' : 'safe', reason: parts.join(' · '), dtcCount: dtc.length };
+  }
+
+  function tiltStatus(roll, pitch) {
+    var ar = Math.abs(roll), ap = Math.abs(pitch);
+    var rollLevel = ar >= 16 ? 'danger' : ar >= 12 ? 'warn' : 'safe';
+    var pitchLevel = 'safe', pitchKind = '평지';
+    if (pitch > 0.8) {
+      pitchKind = '접근';
+      pitchLevel = ap >= 16 ? 'danger' : ap >= 12 ? 'warn' : 'safe';
+    } else if (pitch < -0.8) {
+      pitchKind = '이탈';
+      pitchLevel = ap >= 21 ? 'danger' : ap >= 15 ? 'warn' : 'safe';
+    }
+    var n = 0;
+    if (rollLevel === 'danger' || pitchLevel === 'danger') n = 2;
+    else if (rollLevel === 'warn' || pitchLevel === 'warn') n = 1;
+    return { rollLevel: rollLevel, pitchLevel: pitchLevel, pitchKind: pitchKind, level: n === 2 ? 'danger' : n === 1 ? 'warn' : 'safe' };
+  }
+  function maxLevel(a, b) {
+    var w = { none: 0, safe: 0, warn: 1, danger: 2 };
+    return (w[b] || 0) > (w[a] || 0) ? b : a;
+  }
+
+  // ---------- RPM gauge geometry ----------
+  function polar(cx, cy, r, deg) {
+    var a = deg * Math.PI / 180;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  }
+  function arcPath(cx, cy, r, startDeg, endDeg) {
+    var p1 = polar(cx, cy, r, startDeg);
+    var p2 = polar(cx, cy, r, endDeg);
+    var large = (endDeg - startDeg) > 180 ? 1 : 0;
+    return 'M ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
+  }
+  function initRpmGauge() {
+    var trackD = arcPath(130, 130, 99, 135, 405);
+    $('rpmTrack').setAttribute('d', trackD);
+    $('rpmRed').setAttribute('d', arcPath(130, 130, 99, 135 + 270 * 0.75, 405));
+    var val = $('rpmVal');
+    val.setAttribute('d', trackD);
+    val.setAttribute('pathLength', '1000');
+    val.style.strokeDasharray = '0 1000';
+    val.style.opacity = '0';
+    var s = '';
+    for (var i = 0; i <= 8; i++) {
+      var deg = 135 + (270 * i) / 8;
+      var a = polar(130, 130, 86, deg);
+      var b = polar(130, 130, 80, deg);
+      s += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + (i >= 6 ? '#7f1d1d' : '#2b3b50') + '" stroke-width="2" stroke-linecap="round"/>';
+    }
+    $('rpmTicks').innerHTML = s;
+  }
+
+  // ---------- ruler for mode 2 ----------
+  function initRuler() {
+    var svg = $('v2Ruler');
+    if (!svg) return;
+    var s = '';
+    for (var v = -40; v <= 40; v += 5) {
+      var y = 160 - (v / 40) * 130;
+      var major = (v % 10 === 0);
+      if (major) {
+        var col = v === 0 ? '#94a3b8' : '#fbbf24';
+        s += '<line x1="28" y1="' + y + '" x2="42" y2="' + y + '" stroke="' + col + '" stroke-width="' + (v === 0 ? 2.5 : 2) + '" stroke-linecap="round"/>';
+        s += '<text x="60" y="' + (y + 4.5) + '" text-anchor="middle" font-size="13" font-weight="700" fill="' + (v === 0 ? '#e2e8f0' : '#fbbf24') + '">' + Math.abs(v) + '</text>';
+        s += '<line x1="78" y1="' + y + '" x2="92" y2="' + y + '" stroke="' + col + '" stroke-width="' + (v === 0 ? 2.5 : 2) + '" stroke-linecap="round"/>';
+      } else {
+        s += '<line x1="46" y1="' + y + '" x2="54" y2="' + y + '" stroke="#475569" stroke-width="1.5"/>';
+        s += '<line x1="66" y1="' + y + '" x2="74" y2="' + y + '" stroke="#475569" stroke-width="1.5"/>';
+      }
+    }
+    s += '<polygon id="v2RollPtr" points="25,160 12,154 12,166" fill="#ef4444"/>';
+    s += '<polygon id="v2PitchPtr" points="95,160 108,154 108,166" fill="#ef4444"/>';
+    svg.innerHTML = s;
+  }
+
+  // ---------- rendering ----------
+  function currentData() { return state.demo ? state.demoData : state.live; }
+
+  function renderLamps(lightsId, textId, st) {
+    var w = $(lightsId);
+    if (!w) return;
+    var lamps = w.querySelectorAll('.lamp');
+    if (lamps.length >= 3) {
+      lamps[0].className = 'lamp g' + (st.level === 'safe' ? ' on' : '');
+      lamps[1].className = 'lamp y' + (st.level === 'warn' ? ' on' : '');
+      lamps[2].className = 'lamp r' + (st.level === 'danger' ? ' on' : '');
+    }
+    if (textId) {
+      var t = $(textId);
+      if (!t) return;
+      var text, cls = '';
+      if (st.level === 'none') {
+        if (state.obd.connecting) text = 'OBD 연결 중…';
+        else text = 'OBD 연결 대기 · ≡ 모드에서 데모 ON';
+      } else if (st.level === 'safe') {
+        text = '정상 주행 · 이상 코드 ' + st.dtcCount + '건'; cls = 'safe';
+      } else if (st.level === 'warn') {
+        text = '주의 · ' + st.reason; cls = 'warn';
+      } else {
+        text = '위험 · ' + st.reason; cls = 'danger';
+      }
+      t.textContent = text;
+      t.className = 'lights-text ' + cls;
+    }
+  }
+
+  function estimateFuel(d) {
+    if (d.speed == null || d.speed < 3) return null;
+    var lh;
+    if (d.maf != null && d.maf > 0.5) lh = d.maf * 3600 / (15.6 * 510); // LPG 15.6:1, 510 g/L
+    else if (d.rpm != null && d.load != null) lh = 0.35 + d.rpm * (d.load / 100) * 0.0074;
+    else return null;
+    if (!lh || lh < 0.2) return null;
+    return clamp(d.speed / lh, 0, 99.9);
+  }
+
+  function renderMode1(data, st) {
+    // rpm
+    var hasRpm = data.rpm != null;
+    $('v1Rpm').textContent = hasRpm ? Math.round(data.rpm).toLocaleString('ko-KR') : '--';
+    var rpm = hasRpm ? clamp(data.rpm, 0, 8000) : 0;
+    var len = (rpm / 8000) * 1000;
+    var arc = $('rpmVal');
+    arc.style.strokeDasharray = len.toFixed(1) + ' 1000';
+    arc.style.opacity = len > 8 ? '1' : '0';
+    arc.setAttribute('stroke', (hasRpm && data.rpm >= 6000) ? '#f87171' : 'url(#rpmGrad)');
+
+    // speed
+    var sp = $('v1Speed');
+    sp.textContent = data.speed != null ? Math.round(data.speed) : '--';
+    sp.classList.toggle('dim-val', data.speed == null);
+
+    // coolant
+    var cool = data.coolant;
+    var cCard = $('v1CoolCard');
+    $('v1Cool').textContent = cool != null ? Math.round(cool) + '°C' : '--';
+    cCard.classList.remove('warn', 'danger');
+    cCard.classList.toggle('nodata', cool == null);
+    var csub = '연결 대기';
+    if (cool != null) {
+      if (cool >= 108) { cCard.classList.add('danger'); csub = '위험 · 108°C↑ 즉시 정차'; }
+      else if (cool >= 102) { cCard.classList.add('warn'); csub = '주의 · 102°C↑'; }
+      else if (cool < 70) { csub = '데워지는 중'; }
+      else { csub = '적정 (85~98°C)'; }
+    }
+    $('v1CoolSub').textContent = csub;
+
+    // voltage
+    var v = data.volt;
+    var vCard = $('v1VoltCard');
+    $('v1Volt').textContent = v != null ? v.toFixed(1) + 'V' : '--';
+    vCard.classList.remove('warn', 'danger');
+    vCard.classList.toggle('nodata', v == null);
+    var vsub = '연결 대기';
+    if (v != null) {
+      if (v < 11.2) { vCard.classList.add('danger'); vsub = '위험 · 배터리 점검'; }
+      else if (v < 11.8) { vCard.classList.add('warn'); vsub = '주의 · 11.8V↓'; }
+      else { vsub = '충전 정상'; }
+    }
+    $('v1VoltSub').textContent = vsub;
+
+    // right rows
+    var load = data.load;
+    $('v1Load').textContent = load != null ? Math.round(load) + '%' : '--';
+    $('v1LoadSub').textContent = load == null ? '연결 대기' : (load < 40 ? '여유' : load < 70 ? '보통' : load < 90 ? '높음' : '최대');
+    $('v1LoadCard').classList.toggle('nodata', load == null);
+
+    var thr = data.throttle;
+    $('v1Thr').textContent = thr != null ? Math.round(thr) + '%' : '--';
+    $('v1ThrSub').textContent = thr == null ? '연결 대기' : (thr < 5 ? '아이들' : thr < 25 ? '정속 주행' : thr < 60 ? '가속' : '급가속');
+    $('v1ThrCard').classList.toggle('nodata', thr == null);
+
+    var intake = data.intake;
+    $('v1Intake').textContent = intake != null ? Math.round(intake) + '°C' : '--';
+    $('v1IntakeSub').textContent = intake == null ? '연결 대기' : (data.ambient != null ? '외기 ' + Math.round(data.ambient) + '°C' : '흡기 온도');
+    $('v1IntakeCard').classList.toggle('nodata', intake == null);
+
+    var fuel = data.fuel != null ? data.fuel : estimateFuel(data);
+    $('v1Fuel').textContent = fuel != null ? fuel.toFixed(1) : '--';
+    $('v1FuelSub').textContent = 'km/L (추정)';
+    $('v1FuelCard').classList.toggle('nodata', fuel == null);
+
+    $('v1DtcBtn').textContent = '고장코드 ' + st.dtcCount;
+  }
+
+  function setBar(id, absDeg, level, angle) {
+    var el = $(id);
+    if (!el) return;
+    el.className = 'v2-bar ' + level;
+    var lit = absDeg < 0.8 ? 0 : Math.min(5, Math.max(1, Math.ceil(absDeg / 8)));
+    var segs = el.querySelectorAll('i');
+    for (var i = 0; i < segs.length; i++) segs[i].classList.toggle('lit', i < lit);
+    el.style.transform = 'translateY(-50%) rotate(' + clamp(angle * 0.25, -10, 10).toFixed(1) + 'deg)';
+  }
+
+  function renderMode2(data, st) {
+    $('v2Speed').textContent = data.speed != null ? Math.round(data.speed) : '--';
+
+    var rpm = data.rpm;
+    var eRpm = $('v2Rpm');
+    eRpm.textContent = rpm != null ? Math.round(rpm).toLocaleString('ko-KR') : '--';
+    eRpm.className = 'sv ' + (rpm == null ? 'dim' : (rpm >= 6000 ? 'red' : 'cyan'));
+
+    var cool = data.coolant;
+    var eCool = $('v2Cool');
+    eCool.textContent = cool != null ? Math.round(cool) + '°C' : '--';
+    eCool.className = 'sv ' + (cool == null ? 'dim' : (cool >= 108 ? 'red' : cool >= 102 ? 'amber' : 'green'));
+
+    var v = data.volt;
+    var eVolt = $('v2Volt');
+    eVolt.textContent = v != null ? v.toFixed(1) + 'V' : '--';
+    eVolt.className = 'sv ' + (v == null ? 'dim' : (v < 11.2 ? 'red' : v < 11.8 ? 'amber' : 'blue'));
+
+    var codes = data.dtc || [];
+    var eDtc = $('v2Dtc');
+    var hasAny = data.rpm != null || data.speed != null || data.coolant != null || data.volt != null;
+    if (!hasAny && codes.length === 0) {
+      eDtc.textContent = '--'; eDtc.className = 'sv dim';
+    } else if (codes.length === 0) {
+      eDtc.textContent = '0건 정상'; eDtc.className = 'sv green';
+    } else {
+      eDtc.textContent = codes.length + '건 확인'; eDtc.className = 'sv amber';
+    }
+
+    // ---- tilt ----
+    var r = state.roll, p = state.pitch;
+    var ts = tiltStatus(r, p);
+    var ar = Math.abs(r), ap = Math.abs(p);
+
+    var rCard = $('v2RollCard');
+    rCard.classList.remove('safe', 'warn', 'danger'); rCard.classList.add(ts.rollLevel);
+    var rDir = ar < 0.8 ? '수평' : (r < 0 ? '← 좌' : '우 →');
+    $('v2RollText').textContent = pad2(Math.round(ar)) + '° ' + rDir;
+    $('v2RollText').className = 'v2-headline ' + ts.rollLevel;
+    $('v2RollLabel').textContent = 'ROLL · ' + (ts.rollLevel === 'danger' ? '좌우 위험' : ts.rollLevel === 'warn' ? '좌우 주의' : '안전');
+    $('v2RollLabel').className = 'v2-label ' + ts.rollLevel;
+    $('v2RollCar').setAttribute('transform', 'rotate(' + clamp(r, -40, 40).toFixed(1) + ' 110 110)');
+
+    var pCard = $('v2PitchCard');
+    pCard.classList.remove('safe', 'warn', 'danger'); pCard.classList.add(ts.pitchLevel);
+    var pDir = ap < 0.8 ? '수평' : (p > 0 ? '오르막 ▲' : '내리막 ▼');
+    $('v2PitchText').textContent = pad2(Math.round(ap)) + '° ' + pDir;
+    $('v2PitchText').className = 'v2-headline ' + ts.pitchLevel;
+    $('v2PitchLabel').textContent = 'PITCH · ' + (ts.pitchLevel === 'danger' ? ts.pitchKind + '각 위험' : ts.pitchLevel === 'warn' ? ts.pitchKind + '각 주의' : '안전');
+    $('v2PitchLabel').className = 'v2-label ' + ts.pitchLevel;
+    $('v2PitchCar').setAttribute('transform', 'rotate(' + clamp(p, -40, 40).toFixed(1) + ' 110 110)');
+
+    setBar('v2RollBar', ar, ts.rollLevel, r);
+    setBar('v2PitchBar', ap, ts.pitchLevel, p);
+
+    var ry = 160 - (clamp(r, -40, 40) / 40) * 130;
+    var py = 160 - (clamp(p, -40, 40) / 40) * 130;
+    var rp = $('v2RollPtr'), pp = $('v2PitchPtr');
+    if (rp) rp.setAttribute('points', '25,' + ry.toFixed(1) + ' 12,' + (ry - 6).toFixed(1) + ' 12,' + (ry + 6).toFixed(1));
+    if (pp) pp.setAttribute('points', '95,' + py.toFixed(1) + ' 108,' + (py - 6).toFixed(1) + ' 108,' + (py + 6).toFixed(1));
+  }
+
+  function updateAlarm(level) {
+    if (!state.soundOn) return;
+    var now = Date.now();
+    if (level === 'danger') {
+      if (now - state.lastBeep > (state.lastBeepLevel === 'danger' ? 1700 : 350)) {
+        state.lastBeep = now; state.lastBeepLevel = 'danger';
+        playBeep('danger');
+        if (!state.demo && navigator.vibrate && now - state.lastVibe > 2300) {
+          state.lastVibe = now;
+          try { navigator.vibrate([150, 70, 150]); } catch (_) {}
+        }
+      }
+    } else if (level === 'warn') {
+      if (now - state.lastBeep > (state.lastBeepLevel === 'warn' ? 4200 : 450)) {
+        state.lastBeep = now; state.lastBeepLevel = 'warn';
+        playBeep('warn');
+      }
+    } else {
+      state.lastBeepLevel = 'safe';
+    }
+  }
+
+  function renderAll() {
+    var data = currentData();
+    var st = computeStatus(data);
+    renderLamps('v1Lights', 'v1LightsText', st);
+    renderLamps('v2Lights', null, st);
+    renderMode1(data, st);
+    renderMode2(data, st);
+    updateObdBadges();
+    updateMenuState();
+    if (state.mode !== '3') {
+      var lvl = st.level;
+      if (state.mode === '2') lvl = maxLevel(lvl, tiltStatus(state.roll, state.pitch).level);
+      updateAlarm(lvl);
+    }
+  }
+
+  // ---------- demo simulation ----------
+  function startDemoLoop() {
+    stopDemoLoop();
+    state.demoT = 0;
+    state.demoCalibRoll = 0;
+    state.demoCalibPitch = 0;
+    state.demoData = { rpm: 2150, speed: 68, coolant: 89, volt: 14.2, load: 34, throttle: 18, intake: 24, ambient: 8, maf: null, fuel: 11.8, dtc: [] };
+    state.roll = -4; state.pitch = 14;
+    state.demoRawRoll = -4; state.demoRawPitch = 14;
+    state.demoTimer = setInterval(demoTick, 100);
+  }
+  function stopDemoLoop() {
+    if (state.demoTimer) { clearInterval(state.demoTimer); state.demoTimer = null; }
+  }
+  function demoTick() {
+    state.demoT += 0.1;
+    var t = state.demoT;
+    var k = clamp((t - 4) / 6, 0, 1); // hold baseline values for the first 4s, then ease into motion
+    var d = state.demoData;
+    d.rpm = 2150 + k * (480 * Math.sin(t * 0.55) + 140 * Math.sin(t * 2.3));
+    d.speed = 68 + k * (22 * Math.sin(t * 0.35) + 3 * Math.sin(t * 1.7));
+    d.load = 34 + k * (14 * Math.sin(t * 0.5));
+    d.throttle = clamp(18 + k * (7 * Math.sin(t * 0.55)), 2, 90);
+    d.intake = 24 + k * (2.5 * Math.sin(t * 0.25));
+    d.ambient = 8;
+    var tc = Math.max(0, t - 4);
+    d.coolant = 89 + k * 10 * (1 - Math.cos(tc * 0.16)); // slowly climbs to ~109°C then cools
+    var dip = 0;
+    if (t > 20) {
+      var ph = (t - 20) % 30;
+      if (ph < 4) dip = 3.1 * (1 - Math.cos(ph / 4 * Math.PI * 2)) / 2; // brief voltage sag to ~11.1V
+    }
+    d.volt = 14.2 + k * 0.18 * Math.sin(t * 0.4) - dip;
+    d.dtc = (t > 55 && t < 70) ? ['P0133'] : [];
+    d.maf = null;
+    var lh = 0.35 + d.rpm * (d.load / 100) * 0.0074;
+    d.fuel = d.speed / lh;
+
+    state.demoRawRoll = -4 + k * 9 * Math.sin(t * 0.28);
+    state.demoRawPitch = 14 + k * 7 * Math.sin(t * 0.22);
+    state.roll = state.demoRawRoll - state.demoCalibRoll;
+    state.pitch = state.demoRawPitch - state.demoCalibPitch;
+  }
+
+  function setDemo(on) {
+    if (on) {
+      if (state.obd.connected || state.obd.connecting || state.obd.demoBle) disconnectBle(true);
+      state.demo = true;
+      startDemoLoop();
+      ensureAudioCtx();
+    } else {
+      state.demo = false;
+      stopDemoLoop();
+      if (state.obd.demoBle) disconnectBle(true);
+      state.roll = 0; state.pitch = 0;
+    }
+    syncDemoUI();
+    syncSoundButtons();
+    updateObdBadges();
+    renderAll();
+    toast(on ? '데모 ON · 가상 주행 시뮬레이션' : '데모 OFF');
+  }
+  function toggleDemo() { setDemo(!state.demo); }
+
+  function syncDemoUI() {
+    var b = $('menuDemoBtn');
+    if (b) {
+      b.textContent = state.demo ? '🧪 데모 ON → 끄기' : '🧪 데모 OFF → 켜기';
+      b.classList.toggle('demo-on', state.demo);
+    }
+    document.body.classList.toggle('demo-on', state.demo);
+  }
+  function updateMenuState() {
+    var names = { '1': '1안 · OBD2 전용 풀 HUD', '2': '2안 · 수평계 + OBD2 통합 HUD', '3': '3안 · BLE 진단 / UUID 스캐너' };
+    var el = $('menuState');
+    if (el) el.textContent = '현재 ' + (names[state.mode] || state.mode) + ' · 데모 ' + (state.demo ? 'ON' : 'OFF');
+  }
+
+  // ---------- menu / mode ----------
+  function openMenu() { $('menuBackdrop').hidden = false; updateMenuState(); }
+  function closeMenu() { $('menuBackdrop').hidden = true; }
+  function setMode(mode, silent) {
+    state.mode = String(mode);
+    localStorage.setItem(STORE_MODE, state.mode);
+    document.body.dataset.mode = state.mode;
+    var opts = document.querySelectorAll('.mode-option');
+    for (var i = 0; i < opts.length; i++) opts[i].classList.toggle('active', opts[i].dataset.setMode === state.mode);
+    updateMenuState();
+    if (!silent) closeMenu();
+    if (state.mode === '2') {
+      requestSensors();
+      setTimeout(checkSensorAvailability, 1600);
+    }
+    renderAll();
+  }
+
+  // ---------- sound ----------
+  function syncSoundButtons() {
+    var btns = document.querySelectorAll('[data-sound-toggle]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      b.textContent = state.soundOn ? '🔊 소리 ON' : '🔇 무음';
+      b.classList.toggle('on', state.soundOn);
+    }
+  }
+  function toggleSound() {
+    state.soundOn = !state.soundOn;
+    localStorage.setItem(STORE_SOUND, state.soundOn ? '1' : '0');
+    syncSoundButtons();
+    if (state.soundOn) {
+      ensureAudioCtx();
+      playBeep('ok');
+      toast('경고음 켬 · 주의/위험 시 알림');
+    } else {
+      toast('경고음 끔 (무음)');
+    }
+  }
+
+  // ---------- tilt sensors ----------
+  function detectRealOrientation() {
+    if (window.screen && screen.orientation && typeof screen.orientation.angle === 'number') {
+      var a = ((screen.orientation.angle % 360) + 360) % 360;
+      if (a === 90) return 'landscape-left';
+      if (a === 270) return 'landscape-right';
+      if (window.innerWidth > window.innerHeight * 1.15) return 'landscape-left';
+      return a === 180 ? 'landscape-left' : 'portrait';
+    }
+    if (window.innerWidth > window.innerHeight * 1.15) return 'landscape-left';
+    return 'portrait';
+  }
+
+  function applyFilteredAngles(nextRawRoll, nextRawPitch) {
+    state.rawRoll = nextRawRoll;
+    state.rawPitch = nextRawPitch;
+    var targetRoll = nextRawRoll - state.calibRoll;
+    var targetPitch = nextRawPitch - state.calibPitch;
+    targetRoll = clamp(targetRoll, -45, 45);
+    targetPitch = clamp(targetPitch, -45, 45);
+    if (Math.abs(targetRoll) < 0.8) targetRoll = 0;
+    if (Math.abs(targetPitch) < 0.8) targetPitch = 0;
+    var alpha = 0.065;
+    state.roll = state.roll + alpha * (targetRoll - state.roll);
+    state.pitch = state.pitch + alpha * (targetPitch - state.pitch);
+  }
+
+  function onDeviceOrientation(e) {
+    if (state.demo) return;
+    if (state.hasMotion) return;
+    if (e.beta == null && e.gamma == null) return;
+    state.hasOrientation = true;
+    updateSensorHint(false);
+    var beta = e.beta || 0;
+    var gamma = e.gamma || 0;
+    var orient = detectRealOrientation();
+    var rawRoll = 0, rawPitch = 0;
+    if (orient === 'portrait') {
+      rawRoll = gamma;
+      rawPitch = beta - 90;
+    } else {
+      rawRoll = beta;
+      rawPitch = -(gamma + 90);
+      if (gamma > 0) rawPitch = 90 - gamma;
+    }
+    applyFilteredAngles(rawRoll, rawPitch);
+  }
+
+  function onDeviceMotion(e) {
+    if (state.demo) return;
+    var a = e.accelerationIncludingGravity;
+    if (!a || (a.x == null && a.y == null && a.z == null)) return;
+    var x = a.x || 0, y = a.y || 0, z = a.z || 0;
+    var mag = Math.sqrt(x * x + y * y + z * z);
+    if (mag < 1) return;
+    state.hasMotion = true;
+    updateSensorHint(false);
+    var orient = detectRealOrientation();
+    var rawRoll = 0, rawPitch = 0;
+    if (orient === 'landscape-left' || orient === 'landscape-right') {
+      var signX = orient === 'landscape-left' ? 1 : -1;
+      rawRoll = Math.atan2(y * signX, Math.max(0.5, Math.abs(x))) * 180 / Math.PI;
+      rawPitch = Math.atan2(z, Math.sqrt(x * x + y * y)) * 180 / Math.PI;
+    } else if (Math.abs(z) > Math.abs(y) * 1.6) {
+      // phone lying mostly flat on dash / console
+      rawRoll = Math.atan2(x, Math.max(0.5, Math.abs(z))) * 180 / Math.PI;
+      rawPitch = Math.atan2(y, Math.max(0.5, Math.abs(z))) * 180 / Math.PI;
+    } else {
+      // phone upright facing driver
+      rawRoll = Math.atan2(x, Math.max(0.5, Math.abs(y))) * 180 / Math.PI;
+      rawPitch = Math.atan2(z, Math.sqrt(x * x + y * y)) * 180 / Math.PI;
+    }
+    applyFilteredAngles(rawRoll, rawPitch);
+  }
+
+  function updateSensorHint(missing) {
+    var el = $('v2FootLeft');
+    if (!el) return;
+    if (missing) {
+      el.textContent = '⚠ 기울기 센서 신호 없음 · 삼성 인터넷/크롬에서 열어 주세요 (≡ 모드에서 데모 ON 가능)';
+      el.style.color = '#fbbf24';
+    } else {
+      el.textContent = '※ 임도 주행 시 각도 + 엔진 과열·전압을 한 화면에서 동시 확인';
+      el.style.color = '';
+    }
+  }
+  function checkSensorAvailability() {
+    if (state.demo) { updateSensorHint(false); return; }
+    if (!state.hasOrientation && !state.hasMotion) updateSensorHint(true);
+  }
+  function requestSensors() {
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function' && !state.permAsked) {
+        state.permAsked = true;
+        DeviceOrientationEvent.requestPermission().then(function (res) {
+          if (res === 'granted') {
+            window.addEventListener('deviceorientation', onDeviceOrientation, true);
+          }
+        }).catch(function () {});
+      }
+    } catch (_) {}
+  }
+  function initSensors() {
+    window.addEventListener('deviceorientationabsolute', onDeviceOrientation, true);
+    window.addEventListener('deviceorientation', onDeviceOrientation, true);
+    window.addEventListener('devicemotion', onDeviceMotion, true);
+    setTimeout(checkSensorAvailability, 2600);
+    requestSensors();
+  }
+  function calibrateZero() {
+    if (state.demo) {
+      state.demoCalibRoll = state.demoRawRoll;
+      state.demoCalibPitch = state.demoRawPitch;
+      state.roll = 0; state.pitch = 0;
+      renderAll();
+      toast('데모 0점 맞춤');
+      return;
+    }
+    state.calibRoll = state.rawRoll;
+    state.calibPitch = state.rawPitch;
+    state.roll = 0; state.pitch = 0;
+    try { localStorage.setItem(STORE_CALIB, JSON.stringify({ roll: state.calibRoll, pitch: state.calibPitch })); } catch (_) {}
+    toast('0점 보정 저장 (' + state.calibRoll.toFixed(1) + '° / ' + state.calibPitch.toFixed(1) + '°)');
+  }
+
+  // ---------- BLE / ELM327 ----------
+  var PROPS_ORDER = ['read', 'write', 'writeWithoutResponse', 'notify', 'indicate'];
+  function propsToObj(p) {
+    var o = {};
+    for (var i = 0; i < PROPS_ORDER.length; i++) o[PROPS_ORDER[i]] = !!(p && p[PROPS_ORDER[i]]);
+    return o;
+  }
+  function shortUuid(u) {
+    u = String(u).toLowerCase();
+    if (/^0000[0-9a-f]{4}-0000-1000-8000-00805f9b34fb$/.test(u)) return '0x' + u.slice(4, 8).toUpperCase();
+    return u;
+  }
+  function svcPref(u) { return SVC_PREF[String(u).toLowerCase()] || 5; }
+  function charScore(svcUuid, charUuid, kind, props) {
+    var su = String(svcUuid).toLowerCase();
+    var cu = String(charUuid).toLowerCase();
+    var prefs = kind === 'write' ? WRITE_CHAR_PREFS : NOTIFY_CHAR_PREFS;
+    var bonus = 0;
+    for (var i = 0; i < prefs.length; i++) {
+      if (cu.indexOf(prefs[i]) === 0) { bonus = 20 - i; break; }
+    }
+    var propBonus = 0;
+    if (kind === 'write') propBonus = (props.writeWithoutResponse ? 5 : 0) + (props.write ? 3 : 0);
+    else propBonus = (props.notify ? 5 : 0) + (props.indicate ? 2 : 0);
+    return svcPref(su) * 10 + bonus + propBonus;
+  }
+
+  function addLog(type, msg) {
+    var ts = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+    var line = '[' + ts + '] ' + type.toUpperCase() + ': ' + msg;
+    state.obd.logLines.push(line);
+    if (state.obd.logLines.length > 800) state.obd.logLines.shift();
+    var el = $('v3Log');
+    if (el) {
+      var div = document.createElement('div');
+      div.className = 'log-line ' + String(type).toLowerCase();
+      div.textContent = line;
+      el.appendChild(div);
+      while (el.childNodes.length > 400) el.removeChild(el.firstChild);
+      el.scrollTop = el.scrollHeight;
+    }
+  }
+  function logOnce(key, msg) {
+    if (state.obd.logOnceKeys.has(key)) return;
+    state.obd.logOnceKeys.add(key);
+    addLog('SYS', msg);
+  }
+  function clearLog() {
+    state.obd.logLines = [];
+    var el = $('v3Log');
+    if (el) el.innerHTML = '';
+  }
+
+  function renderServices(list, writeUuid, notifyUuid) {
+    var wrap = $('v3ServicesList');
+    if (!wrap) return;
+    if (!list || !list.length) {
+      wrap.innerHTML = '<div class="empty">서비스가 없습니다. optionalServices 허용 목록에 없는 커스텀 UUID일 수 있어요. 로그를 복사해 알려 주세요.</div>';
+      state.obd.serviceDump = '';
+      return;
+    }
+    var html = '';
+    var dump = [];
+    writeUuid = writeUuid ? writeUuid.toLowerCase() : '';
+    notifyUuid = notifyUuid ? notifyUuid.toLowerCase() : '';
+    for (var i = 0; i < list.length; i++) {
+      var svc = list[i];
+      html += '<div class="svc"><div class="svc-uuid">▸ Service ' + svc.uuid.toLowerCase() + ' <span class="svc-tag">(' + shortUuid(svc.uuid) + ')</span></div>';
+      dump.push('Service ' + svc.uuid.toLowerCase() + ' (' + shortUuid(svc.uuid) + ')');
+      for (var j = 0; j < svc.chars.length; j++) {
+        var c = svc.chars[j];
+        var cu = c.uuid.toLowerCase();
+        var plist = [];
+        var phtml = '';
+        for (var k = 0; k < PROPS_ORDER.length; k++) {
+          if (c.props[PROPS_ORDER[k]]) {
+            var pn = PROPS_ORDER[k];
+            plist.push(pn);
+            var pcls = pn === 'write' || pn === 'writeWithoutResponse' ? 'write' : (pn === 'notify' || pn === 'indicate' ? 'notify' : 'read');
+            phtml += '<span class="prop ' + pcls + '">' + pn + '</span>';
+          }
+        }
+        var role = '';
+        if (writeUuid && cu === writeUuid) role += '<span class="role w">WRITE 사용</span>';
+        if (notifyUuid && cu === notifyUuid) role += '<span class="role n">NOTIFY 사용</span>';
+        html += '<div class="ch"><div class="ch-uuid">' + cu + '</div><div>' + (phtml || '<span class="prop">no props</span>') + role + '</div></div>';
+        dump.push('  Char ' + cu + ' [' + plist.join(', ') + ']' + (role ? ' ← 사용' : ''));
+      }
+      html += '</div>';
+    }
+    wrap.innerHTML = html;
+    state.obd.serviceDump = dump.join('\n');
+  }
+
+  function updateObdBadges() {
+    var v1 = $('v1ObdBadge'), v1t = $('v1ObdBadgeText');
+    var spec = $('v2SpecBadge'), specText = $('v2SpecText');
+    var demo = state.demo, conn = state.obd.connected, conn2 = state.obd.connecting;
+    var name = state.obd.name || 'IO180-OH';
+    if (v1) {
+      v1.classList.remove('connected', 'connecting', 'demo');
+      if (demo) { v1.classList.add('demo'); v1t.textContent = '데모 · IO180-OH'; }
+      else if (conn) { v1.classList.add('connected'); v1t.textContent = name; }
+      else if (conn2) { v1.classList.add('connecting'); v1t.textContent = '연결 중…'; }
+      else { v1t.textContent = 'OBD 연결'; }
+    }
+    if (spec) {
+      spec.classList.remove('on', 'demo', 'connecting');
+      if (demo) { spec.classList.add('demo'); specText.textContent = '데모 · OBD2 · 접근19° 이탈26°'; }
+      else if (conn) { spec.classList.add('on'); specText.textContent = 'OBD2 · 접근19° 이탈26°'; }
+      else { specText.textContent = 'OBD2 · 접근19° 이탈26°'; }
+    }
+    var pill = $('v3BleStatus');
+    if (pill) {
+      pill.classList.remove('on', 'err');
+      if (state.obd.demoBle) { pill.classList.add('on'); pill.textContent = '🧪 데모 ELM 연결'; }
+      else if (conn) { pill.classList.add('on'); pill.textContent = '✅ 연결됨 · ' + name; }
+      else if (conn2) { pill.textContent = '연결 중…'; }
+      else if (!navigator.bluetooth) { pill.classList.add('err'); pill.textContent = 'BLE 미지원 브라우저'; }
+      else { pill.textContent = 'BLE 대기'; }
+    }
+    var cbtn = $('v3ConnectBtn'), dbtn = $('v3DisconnectBtn');
+    if (cbtn) cbtn.disabled = conn || conn2 || state.obd.demoBle;
+    if (dbtn) dbtn.disabled = !(conn || conn2 || state.obd.demoBle);
+    var dev = $('v3DevName');
+    if (dev) {
+      if (state.obd.demoBle) dev.textContent = 'IO180-OH (데모)';
+      else if (conn) dev.textContent = name;
+      else dev.textContent = '연결된 기기 없음';
+    }
+  }
+
+  function showBrowserGuide(err) {
+    var msg = '이 브라우저에서는 블루투스를 사용할 수 없어요 — 삼성 인터넷 또는 크롬에서 열어 주세요.';
+    addLog('ERR', msg + (err ? ' (' + (err.name || '') + ')' : ''));
+    toast(msg);
+    var warn = $('v3BrowserWarn');
+    if (warn) warn.hidden = false;
+  }
+  function checkBleSupport() {
+    if (!navigator.bluetooth) {
+      var warn = $('v3BrowserWarn');
+      if (warn) warn.hidden = false;
+      addLog('SYS', '이 브라우저는 Web Bluetooth를 지원하지 않습니다 (피클 앱 웹뷰 등). 삼성 인터넷 또는 크롬에서 열어 주세요.');
+    } else {
+      addLog('SYS', 'Web Bluetooth 지원 확인됨 · 🔵 블루투스 스캔 & 연결을 누르세요.');
+    }
+    updateObdBadges();
+  }
+
+  function onBleNotify(event) {
+    var chunk = '';
+    try { chunk = state.obd.dec.decode(event.target.value); } catch (_) {}
+    if (!chunk) return;
+    var p = state.obd.pending;
+    if (p) {
+      p.chunks += chunk;
+      if (p.chunks.indexOf('>') !== -1) {
+        clearTimeout(p.timer);
+        state.obd.pending = null;
+        p.resolve(p.chunks);
+      }
+    } else {
+      var cl = chunk.replace(/[\r\n]+/g, ' / ').replace(/>+/g, '').trim();
+      if (cl) addLog('RX', '(비요청 수신) ' + cl);
+    }
+  }
+
+  function sendElm(cmd, timeoutMs) {
+    if (timeoutMs == null) timeoutMs = 1600;
+    var run = function () {
+      return new Promise(function (resolve, reject) {
+        var wc = state.obd.writeChar;
+        if (!wc || !state.obd.connected) { reject(new Error('OBD가 연결되지 않았어요')); return; }
+        var entry = { chunks: '', resolve: resolve, reject: reject, timer: null, cmd: cmd };
+        entry.timer = setTimeout(function () {
+          if (state.obd.pending === entry) {
+            state.obd.pending = null;
+            reject(new Error('응답 시간 초과 (' + cmd + ')'));
+          }
+        }, timeoutMs);
+        state.obd.pending = entry;
+        var data = state.obd.enc.encode(cmd + '\r');
+        var p;
+        try {
+          if (wc.properties && wc.properties.writeWithoutResponse && typeof wc.writeValueWithoutResponse === 'function') {
+            p = wc.writeValueWithoutResponse(data).catch(function () { return wc.writeValue(data); });
+          } else {
+            p = wc.writeValue(data);
+          }
+        } catch (err) {
+          clearTimeout(entry.timer);
+          state.obd.pending = null;
+          reject(err);
+          return;
+        }
+        Promise.resolve(p).catch(function (err) {
+          if (state.obd.pending === entry) {
+            clearTimeout(entry.timer);
+            state.obd.pending = null;
+            reject(err);
+          }
+        });
+      });
+    };
+    state.obd.queue = state.obd.queue.then(run, run);
+    return state.obd.queue;
+  }
+
+  function cleanResp(raw, cmd) {
+    var s = String(raw || '').replace(/\0/g, '');
+    var lines = s.split(/[\r\n]+/);
+    var out = [];
+    var target = cmd ? cmd.replace(/\s+/g, '').toUpperCase() : '';
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i].trim();
+      if (!l) continue;
+      var compact = l.replace(/\s+/g, '').toUpperCase().replace(/>+$/, '');
+      if (!compact) continue;
+      if (target && compact === target) continue;
+      out.push(l.replace(/>+\s*$/, '').trim());
+    }
+    return out.join('\n').trim();
+  }
+
+  function extractBytes(raw, cmd) {
+    var lines = String(raw || '').replace(/\0/g, '').split(/[\r\n]+/);
+    var out = [];
+    var noData = false;
+    var target = cmd ? cmd.replace(/\s+/g, '').toUpperCase() : '';
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i].trim();
+      if (!l) continue;
+      var u = l.toUpperCase();
+      var compact = u.replace(/\s+/g, '').replace(/>+$/, '');
+      if (target && compact === target) continue;
+      if (compact.indexOf('NODATA') !== -1 || compact.indexOf('UNABLE') !== -1 || compact.indexOf('ERROR') !== -1 || compact === '?' || compact.indexOf('STOPPED') !== -1) {
+        noData = true; continue;
+      }
+      // strip ELM chatter, keep response lines
+      l = l.replace(/SEARCHING\.*/ig, '').replace(/BUS\s*INIT:?\s*[A-Z. ]*/ig, '').replace(/\bOK\b/g, '').trim();
+      if (!l) continue;
+      // CAN multi-frame prefix like "0:" / "1:" or "014"
+      l = l.replace(/^[0-9A-F]{1,3}:\s*/i, '');
+      var hex = l.replace(/[^0-9A-Fa-f]/g, '');
+      if (hex.length < 2 || hex.length % 2 !== 0) continue;
+      for (var k = 0; k < hex.length; k += 2) out.push(parseInt(hex.substr(k, 2), 16));
+    }
+    return { bytes: out, noData: noData };
+  }
+
+  function formatDtc(b1, b2) {
+    var sys = ['P', 'C', 'B', 'U'][(b1 >> 6) & 3];
+    var d1 = (b1 >> 4) & 3;
+    var d2 = (b1 & 0x0F).toString(16);
+    var d3 = (b2 >> 4).toString(16);
+    var d4 = (b2 & 0x0F).toString(16);
+    return (sys + d1 + d2 + d3 + d4).toUpperCase();
+  }
+  function parseDtcBytes(bytes) {
+    var idx = bytes.indexOf(0x43);
+    if (idx < 0) return [];
+    var rest = bytes.slice(idx + 1);
+    if (rest.length === 0) return [];
+    var count = rest[0];
+    if (count === 0) return [];
+    var codes = [];
+    for (var i = 1; i + 1 < rest.length && codes.length < count; i += 2) {
+      var b1 = rest[i], b2 = rest[i + 1];
+      if (b1 === 0 && b2 === 0) continue;
+      codes.push(formatDtc(b1, b2));
+    }
+    return codes;
+  }
+  function parseObd(cmd, raw) {
+    var ex = extractBytes(raw, cmd);
+    var bytes = ex.bytes;
+    if (!bytes.length) return ex.noData ? UNSUPPORTED : null;
+    if (cmd === '03') {
+      if (bytes.indexOf(0x43) === -1) return ex.noData ? UNSUPPORTED : null;
+      return parseDtcBytes(bytes);
+    }
+    if (cmd === '04') return bytes.indexOf(0x44) !== -1 ? true : (ex.noData ? UNSUPPORTED : null);
+    if (cmd.indexOf('01') !== 0 || cmd.length !== 4) return null;
+    var pid = parseInt(cmd.substr(2, 2), 16);
+    for (var i = 0; i < bytes.length - 2; i++) {
+      if (bytes[i] === 0x41 && bytes[i + 1] === pid) {
+        var d = bytes.slice(i + 2);
+        switch (cmd) {
+          case '010C': if (d.length >= 2) return ((d[0] << 8) | d[1]) / 4; break;
+          case '010D': if (d.length >= 1) return d[0]; break;
+          case '0105': if (d.length >= 1) return d[0] - 40; break;
+          case '0104': if (d.length >= 1) return d[0] * 100 / 255; break;
+          case '0111': if (d.length >= 1) return d[0] * 100 / 255; break;
+          case '010F': if (d.length >= 1) return d[0] - 40; break;
+          case '0142': if (d.length >= 2) return ((d[0] << 8) | d[1]) / 1000; break;
+          case '0110': if (d.length >= 2) return ((d[0] << 8) | d[1]) / 100; break;
+          case '0146': if (d.length >= 1) return d[0] - 40; break;
+        }
+        return null;
+      }
+    }
+    return ex.noData ? UNSUPPORTED : null;
+  }
+  function parseAtRv(raw) {
+    var m = String(raw || '').match(/(\d{1,2}(?:\.\d+)?)\s*V/i);
+    return m ? parseFloat(m[1]) : null;
+  }
+
+  var PID_MAP = { '010C': 'rpm', '010D': 'speed', '0105': 'coolant', '0142': 'volt', '0104': 'load', '0111': 'throttle', '010F': 'intake', '0110': 'maf', '0146': 'ambient' };
+  var PIDS = [
+    { cmd: '010C', key: 'rpm' },
+    { cmd: '010D', key: 'speed' },
+    { cmd: '0105', key: 'coolant' },
+    { cmd: '0142', key: 'volt' },
+    { cmd: '0104', key: 'load' },
+    { cmd: '0111', key: 'throttle' },
+    { cmd: '010F', key: 'intake' },
+    { cmd: '0110', key: 'maf' },
+    { cmd: '0146', key: 'ambient' }
+  ];
+
+  async function queryPid(p) {
+    try {
+      var raw = await sendElm(p.cmd, 1400);
+      var val = parseObd(p.cmd, raw);
+      if (val === UNSUPPORTED) {
+        var fc = (state.obd.failCount.get(p.cmd) || 0) + 1;
+        state.obd.failCount.set(p.cmd, fc);
+        if (fc >= 2) {
+          state.obd.unsupported.add(p.cmd);
+          logOnce('u_' + p.cmd, p.cmd + ' 미지원(NO DATA) → 폴링에서 제외');
+          if (p.cmd === '0142') logOnce('u_atrv', '0142 미지원 → ATRV 배터리 전압으로 대체');
+        }
+        return;
+      }
+      state.obd.failCount.set(p.cmd, 0);
+      if (typeof val === 'number' && isFinite(val)) {
+        state.live[p.key] = val;
+      }
+    } catch (err) {
+      var fc2 = (state.obd.failCount.get(p.cmd) || 0) + 1;
+      state.obd.failCount.set(p.cmd, fc2);
+      if (fc2 >= 3) {
+        state.obd.unsupported.add(p.cmd);
+        logOnce('u_' + p.cmd, p.cmd + ' 응답 없음 → 폴링에서 제외');
+      }
+    }
+  }
+
+  async function pollLoop(gen) {
+    var cycle = 0;
+    while (state.obd.connected && !state.demo && state.obd.pollGen === gen) {
+      for (var i = 0; i < PIDS.length; i++) {
+        if (!state.obd.connected || state.demo || state.obd.pollGen !== gen) break;
+        var p = PIDS[i];
+        if (state.obd.unsupported.has(p.cmd)) continue;
+        await queryPid(p);
+      }
+      if (state.obd.connected && !state.demo && state.obd.pollGen === gen && state.obd.unsupported.has('0142') && !state.obd.unsupported.has('ATRV')) {
+        try {
+          var raw = await sendElm('ATRV', 1200);
+          var v = parseAtRv(raw);
+          if (v != null) state.live.volt = v;
+        } catch (_) {
+          var fc = (state.obd.failCount.get('ATRV') || 0) + 1;
+          state.obd.failCount.set('ATRV', fc);
+          if (fc >= 3) state.obd.unsupported.add('ATRV');
+        }
+      }
+      cycle++;
+      if (cycle > 0 && cycle % 30 === 0 && state.obd.connected && state.obd.pollGen === gen) {
+        await readDtc(false);
+      }
+      await sleep(25);
+    }
+  }
+
+  async function initElm() {
+    addLog('SYS', 'ELM327 초기화 시작 (ATZ → ATE0 → ATL0 → ATS0 → ATSP0)');
+    var seq = [['ATZ', 5000], ['ATE0', 1500], ['ATL0', 1500], ['ATS0', 1500], ['ATSP0', 1800]];
+    for (var i = 0; i < seq.length; i++) {
+      var c = seq[i][0], t = seq[i][1];
+      try {
+        addLog('TX', c);
+        var raw = await sendElm(c, t);
+        var cl = cleanResp(raw, c);
+        if (cl) addLog('RX', cl.replace(/\n/g, ' / '));
+        if (c === 'ATZ') await sleep(450);
+      } catch (e) {
+        addLog('ERR', c + ' 실패: ' + e.message);
+      }
+    }
+    try {
+      addLog('TX', 'ATI');
+      var rawI = await sendElm('ATI', 1500);
+      var clI = cleanResp(rawI, 'ATI');
+      if (clI) addLog('RX', clI.replace(/\n/g, ' / '));
+    } catch (_) {}
+
+    state.obd.pollGen++;
+    var gen = state.obd.pollGen;
+    state.obd.unsupported.clear();
+    state.obd.failCount.clear();
+    addLog('SYS', '초기화 완료 · OBD 폴링 시작 (' + (state.obd.name || '어댑터') + ')');
+    pollLoop(gen);
+    setTimeout(function () {
+      if (state.obd.connected && state.obd.pollGen === gen) readDtc(false);
+    }, 1200);
+  }
+
+  function resetBleState() {
+    var p = state.obd.pending;
+    if (p) {
+      clearTimeout(p.timer);
+      state.obd.pending = null;
+      try { p.reject(new Error('연결 끊김')); } catch (_) {}
+    }
+    state.obd.pollGen++;
+    state.obd.connected = false;
+    state.obd.connecting = false;
+    state.obd.demoBle = false;
+    state.obd.writeChar = null;
+    state.obd.notifyChar = null;
+    state.obd.server = null;
+    state.obd.device = null;
+    state.obd.name = '';
+    state.obd.queue = Promise.resolve();
+    state.obd.unsupported.clear();
+    state.obd.failCount.clear();
+    state.live.rpm = null; state.live.speed = null; state.live.coolant = null; state.live.volt = null;
+    state.live.load = null; state.live.throttle = null; state.live.intake = null; state.live.ambient = null;
+    state.live.maf = null; state.live.fuel = null; state.live.dtc = [];
+    updateObdBadges();
+  }
+
+  function onBleDisconnected() {
+    if (state.obd.manualDisconnect) { state.obd.manualDisconnect = false; return; }
+    addLog('SYS', '기기 연결이 끊어졌어요 (' + (state.obd.name || 'OBD') + ')');
+    toast('OBD 연결이 끊어졌어요');
+    resetBleState();
+    renderAll();
+  }
+
+  function disconnectBle(silent) {
+    var demo = state.obd.demoBle;
+    var dev = state.obd.device;
+    var was = state.obd.connected || state.obd.connecting || demo;
+    if (dev) state.obd.manualDisconnect = true;
+    resetBleState();
+    if (dev && dev.gatt && dev.gatt.connected) {
+      try { dev.gatt.disconnect(); } catch (_) {}
+    }
+    if (dev) setTimeout(function () { state.obd.manualDisconnect = false; }, 900);
+    if (!silent && was) {
+      addLog('SYS', demo ? '데모 연결을 해제했어요.' : 'OBD 연결을 끊었어요.');
+      toast('OBD 연결 해제');
+    }
+    renderAll();
+  }
+
+  async function openGatt(device) {
+    var server = await device.gatt.connect();
+    state.obd.server = server;
+    addLog('SYS', 'GATT 서버 연결 성공 · 서비스 탐색 중…');
+    var services = await server.getPrimaryServices();
+    var list = [];
+    for (var i = 0; i < services.length; i++) {
+      var svc = services[i];
+      var entry = { uuid: String(svc.uuid), chars: [], _svc: svc };
+      try {
+        var chars = await svc.getCharacteristics();
+        for (var j = 0; j < chars.length; j++) {
+          entry.chars.push({ uuid: String(chars[j].uuid), props: propsToObj(chars[j].properties), _ch: chars[j] });
+        }
+      } catch (e) {
+        addLog('ERR', '특성 조회 실패 ' + shortUuid(svc.uuid) + ': ' + (e.message || e));
+      }
+      list.push(entry);
+      addLog('SYS', 'Service ' + shortUuid(svc.uuid) + ' · 특성 ' + entry.chars.length + '개');
+    }
+
+    var writeCand = null, notifyCand = null;
+    for (var si = 0; si < list.length; si++) {
+      for (var ci = 0; ci < list[si].chars.length; ci++) {
+        var ch = list[si].chars[ci];
+        if (ch.props.write || ch.props.writeWithoutResponse) {
+          var ws = charScore(list[si].uuid, ch.uuid, 'write', ch.props);
+          if (!writeCand || ws > writeCand.score) writeCand = { svcUuid: list[si].uuid, ch: ch, score: ws };
+        }
+        if (ch.props.notify || ch.props.indicate) {
+          var ns = charScore(list[si].uuid, ch.uuid, 'notify', ch.props);
+          if (!notifyCand || ns > notifyCand.score) notifyCand = { svcUuid: list[si].uuid, ch: ch, score: ns };
+        }
+      }
+    }
+
+    renderServices(list, writeCand ? writeCand.ch.uuid : '', notifyCand ? notifyCand.ch.uuid : '');
+
+    if (!writeCand) {
+      addLog('ERR', '쓰기 가능한(write) 특성을 찾지 못했어요. 위 UUID 목록을 복사해 알려 주세요.');
+      toast('write 특성을 찾지 못했어요');
+      state.obd.connecting = false;
+      updateObdBadges();
+      return;
+    }
+
+    if (notifyCand) {
+      try {
+        await notifyCand.ch._ch.startNotifications();
+        notifyCand.ch._ch.addEventListener('characteristicvaluechanged', onBleNotify);
+      } catch (e) {
+        addLog('ERR', 'notify 시작 실패 ' + shortUuid(notifyCand.ch.uuid) + ': ' + (e.message || e));
+      }
+    } else {
+      addLog('ERR', 'notify/indicate 특성이 없어 응답 수신이 어려워요. UUID 목록을 확인하세요.');
+    }
+
+    state.obd.writeChar = writeCand.ch._ch;
+    state.obd.notifyChar = notifyCand ? notifyCand.ch._ch : null;
+    state.obd.connected = true;
+    state.obd.connecting = false;
+    addLog('SYS', '사용 특성 → WRITE: ' + shortUuid(writeCand.ch.uuid) + (notifyCand ? ' · NOTIFY: ' + shortUuid(notifyCand.ch.uuid) : ' · NOTIFY 없음'));
+    updateObdBadges();
+    await initElm();
+  }
+
+  async function connectBLE() {
+    if (state.obd.connecting || state.obd.connected) return;
+    if (state.demo) {
+      await simulateBleConnect();
+      return;
+    }
+    if (!navigator.bluetooth) {
+      showBrowserGuide();
+      setMode('3', true);
+      return;
+    }
+    state.obd.connecting = true;
+    updateObdBadges();
+    addLog('SYS', '🔵 블루투스 기기 선택 창을 여는 중…');
+    try {
+      var device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BLE_SERVICES });
+      state.obd.device = device;
+      state.obd.name = device.name || 'IO180-OH';
+      addLog('SYS', '기기 선택됨: ' + state.obd.name);
+      device.addEventListener('gattserverdisconnected', onBleDisconnected);
+      updateObdBadges();
+      await openGatt(device);
+    } catch (err) {
+      state.obd.connecting = false;
+      updateObdBadges();
+      var nm = err && err.name;
+      if (nm === 'NotFoundError') {
+        addLog('SYS', '기기 선택이 취소됐어요.');
+        toast('기기 선택 취소');
+      } else if (nm === 'SecurityError' || nm === 'NotAllowedError') {
+        showBrowserGuide(err);
+      } else {
+        addLog('ERR', '연결 실패: ' + (nm || '') + ' ' + ((err && err.message) || err));
+        toast('블루투스 연결 실패 · 로그 확인');
+      }
+      resetBleState();
+      renderAll();
+    }
+  }
+
+  // ---------- demo BLE simulation ----------
+  function demoElmReply(cmd) {
+    var c = String(cmd || '').toUpperCase().replace(/\s+/g, '');
+    var d = state.demoData;
+    function hex2(n) { return Math.max(0, Math.min(255, Math.round(n))).toString(16).toUpperCase().padStart(2, '0'); }
+    function hex4(n) { return Math.max(0, Math.min(65535, Math.round(n))).toString(16).toUpperCase().padStart(4, '0'); }
+    if (c === 'ATZ' || c === 'ATI') return 'ELM327 v1.5 (데모)';
+    if (c === 'ATE0' || c === 'ATL0' || c === 'ATS0' || c === 'ATSP0' || c === 'ATH0') return 'OK';
+    if (c === 'ATRV') return (d.volt != null ? d.volt : 14.2).toFixed(1) + 'V';
+    if (c === '010C') return '41 0C ' + hex4((d.rpm || 0) * 4);
+    if (c === '010D') return '41 0D ' + hex2(d.speed || 0);
+    if (c === '0105') return '41 05 ' + hex2((d.coolant || 0) + 40);
+    if (c === '0142') return '41 42 ' + hex4((d.volt || 0) * 1000);
+    if (c === '0104') return '41 04 ' + hex2((d.load || 0) * 255 / 100);
+    if (c === '0111') return '41 11 ' + hex2((d.throttle || 0) * 255 / 100);
+    if (c === '010F') return '41 0F ' + hex2((d.intake || 0) + 40);
+    if (c === '0110') return '41 10 ' + hex4(1250);
+    if (c === '0146') return '41 46 ' + hex2((d.ambient || 0) + 40);
+    if (c === '03') return (d.dtc && d.dtc.length) ? '43 01 01 33 00 00 00 00' : '43 00 00 00 00 00 00 00';
+    if (c === '04') return '44';
+    return '?';
+  }
+
+  async function simulateBleConnect() {
+    if (state.obd.demoBle) return;
+    state.obd.demoBle = true;
+    state.obd.name = 'IO180-OH (데모)';
+    updateObdBadges();
+    var services = [{
+      uuid: '0000fff0-0000-1000-8000-00805f9b34fb',
+      chars: [
+        { uuid: '0000fff1-0000-1000-8000-00805f9b34fb', props: { read: false, write: false, writeWithoutResponse: false, notify: true, indicate: false } },
+        { uuid: '0000fff2-0000-1000-8000-00805f9b34fb', props: { read: false, write: true, writeWithoutResponse: true, notify: false, indicate: false } }
+      ]
+    }];
+    addLog('SYS', '🧪 데모 모드 · 가상 ELM327(BLE) 연결 시뮬레이션 (실제 블루투스 아님)');
+    addLog('SYS', '기기: IO180-OH (데모)');
+    renderServices(services, services[0].chars[1].uuid, services[0].chars[0].uuid);
+    await sleep(120);
+    var seq = ['ATZ', 'ATE0', 'ATL0', 'ATS0', 'ATSP0', 'ATI'];
+    for (var i = 0; i < seq.length; i++) {
+      addLog('TX', seq[i]);
+      addLog('RX', demoElmReply(seq[i]));
+      await sleep(70);
+    }
+    addLog('SYS', '🧪 가상 초기화 완료 · 수동 명령을 보내 보세요 (010C, 010D, 0105, 0142, 03 등)');
+    toast('데모: 가상 ELM327 연결됨');
+    updateObdBadges();
+  }
+
+  // ---------- DTC ----------
+  async function readDtc(fromMode3) {
+    if (state.demo) {
+      var codesD = state.demoData.dtc || [];
+      if (fromMode3) {
+        addLog('TX', '03');
+        addLog('RX', demoElmReply('03'));
+        $('v3DtcResult').textContent = codesD.length ? '⚠️ ' + codesD.length + '건: ' + codesD.join(', ') + ' (데모)' : '✅ 고장코드 없음 (0건) · 데모';
+        $('v3DtcCount').textContent = codesD.length ? codesD.length + '건' : '0건 정상';
+        toast(codesD.length ? '고장코드 ' + codesD.length + '건 (데모)' : '고장코드 0건 (데모)');
+      }
+      return;
+    }
+    if (!state.obd.connected) {
+      if (fromMode3) {
+        $('v3DtcResult').textContent = '먼저 🔵 블루투스 스캔 & 연결을 해 주세요.';
+        toast('먼저 OBD를 연결해 주세요');
+      }
+      return;
+    }
+    try {
+      if (fromMode3) addLog('TX', '03');
+      var raw = await sendElm('03', 2600);
+      var cl = cleanResp(raw, '03');
+      if (fromMode3) addLog('RX', cl.replace(/\n/g, ' / ') || '(빈 응답)');
+      var codes = parseObd('03', raw);
+      if (Array.isArray(codes)) {
+        state.live.dtc = codes;
+        var n = codes.length;
+        $('v3DtcCount').textContent = n === 0 ? '0건 정상' : n + '건';
+        $('v3DtcResult').textContent = n === 0 ? '✅ 고장코드 없음 (0건)' : '⚠️ ' + n + '건: ' + codes.join(', ');
+        if (fromMode3) toast(n === 0 ? '고장코드 0건' : '고장코드 ' + n + '건 감지');
+      } else if (fromMode3) {
+        $('v3DtcResult').textContent = '응답을 해석하지 못했어요 · 로그 확인';
+      }
+    } catch (e) {
+      if (fromMode3) {
+        addLog('ERR', 'DTC 읽기 실패: ' + e.message);
+        $('v3DtcResult').textContent = '읽기 실패 · 로그를 확인하세요';
+      }
+    }
+  }
+
+  async function clearDtc() {
+    var ok = confirm('고장코드를 초기화(04)할까요?\n\n· 엔진 점검등이 꺼지고 배출가스 모니터링이 리셋됩니다.\n· 차량 상태가 실제로 고쳐진 것은 아닐 수 있어 계속 점검을 권장합니다.');
+    if (!ok) return;
+    if (state.demo) {
+      addLog('TX', '04');
+      addLog('RX', '44 (데모)');
+      state.demoData.dtc = [];
+      $('v3DtcResult').textContent = '✅ 초기화 완료 (44) · 데모';
+      $('v3DtcCount').textContent = '0건 정상';
+      toast('고장코드 초기화 완료 (데모)');
+      return;
+    }
+    if (!state.obd.connected) {
+      addLog('ERR', '연결 후 사용할 수 있어요');
+      toast('먼저 OBD를 연결해 주세요');
+      return;
+    }
+    try {
+      addLog('TX', '04');
+      var raw = await sendElm('04', 2600);
+      var cl = cleanResp(raw, '04');
+      addLog('RX', cl.replace(/\n/g, ' / ') || '(빈 응답)');
+      var done = parseObd('04', raw);
+      if (done === true) {
+        state.live.dtc = [];
+        $('v3DtcResult').textContent = '✅ 고장코드 초기화 완료 (44)';
+        $('v3DtcCount').textContent = '0건 정상';
+        toast('고장코드 초기화 완료');
+      } else {
+        $('v3DtcResult').textContent = '초기화 응답(44)이 확인되지 않았어요 · 로그 확인';
+      }
+    } catch (e) {
+      addLog('ERR', '초기화 실패: ' + e.message);
+      $('v3DtcResult').textContent = '초기화 실패 · 로그 확인';
+    }
+  }
+
+  // ---------- manual command ----------
+  function applyPidToTarget(cmd, raw, target) {
+    if (cmd === '03') {
+      var codes = parseObd('03', raw);
+      if (Array.isArray(codes)) {
+        target.dtc = codes;
+        $('v3DtcCount').textContent = codes.length === 0 ? '0건 정상' : codes.length + '건';
+        $('v3DtcResult').textContent = codes.length === 0 ? '✅ 고장코드 없음 (0건)' : '⚠️ ' + codes.length + '건: ' + codes.join(', ');
+      }
+      return;
+    }
+    if (cmd === '04') {
+      if (parseObd('04', raw) === true) {
+        target.dtc = [];
+        $('v3DtcCount').textContent = '0건 정상';
+        $('v3DtcResult').textContent = '✅ 고장코드 초기화 완료 (44)';
+      }
+      return;
+    }
+    if (cmd === 'ATRV') {
+      var v = parseAtRv(raw);
+      if (v != null) target.volt = v;
+      return;
+    }
+    if (PID_MAP[cmd]) {
+      var val = parseObd(cmd, raw);
+      if (val === UNSUPPORTED) addLog('SYS', cmd + ' 미지원 (NO DATA)');
+      else if (typeof val === 'number' && isFinite(val)) target[PID_MAP[cmd]] = val;
+    }
+  }
+
+  async function manualCommand(cmd) {
+    cmd = String(cmd || '').trim().toUpperCase();
+    if (!cmd) return;
+    if (state.demo && state.obd.demoBle) {
+      addLog('TX', cmd);
+      await sleep(110);
+      var reply = demoElmReply(cmd);
+      addLog('RX', reply);
+      applyPidToTarget(cmd, reply + ' >', state.demoData);
+      return;
+    }
+    if (!state.obd.connected) {
+      addLog('ERR', '아직 연결되지 않았어요 · 🔵 블루투스 스캔 & 연결을 먼저 눌러 주세요');
+      toast('먼저 OBD를 연결해 주세요');
+      return;
+    }
+    addLog('TX', cmd);
+    try {
+      var t = cmd === 'ATZ' ? 5000 : 2200;
+      var raw = await sendElm(cmd, t);
+      var cl = cleanResp(raw, cmd);
+      addLog('RX', cl.replace(/\n/g, ' / ') || '(빈 응답)');
+      applyPidToTarget(cmd, raw, state.live);
+      if (cmd === 'ATZ') addLog('SYS', 'ATZ 완료 · 재초기화가 필요하면 연결을 다시 해 주세요.');
+    } catch (e) {
+      addLog('ERR', e.message);
+    }
+  }
+
+  async function copyLog() {
+    var header = '=== QM6 OBD2 BLE 진단 로그 (' + new Date().toLocaleString('ko-KR') + ') ===';
+    var text = header + '\n[서비스/특성]\n' + (state.obd.serviceDump || '(없음)') + '\n\n[로그]\n' + state.obd.logLines.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('진단 로그 복사됨');
+    } catch (e) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        ta.remove();
+        toast(ok ? '진단 로그 복사됨' : '복사 실패 · 로그를 길게 눌러 선택하세요');
+      } catch (_) {
+        toast('복사 실패 · 로그를 길게 눌러 선택하세요');
+      }
+    }
+  }
+
+  // ---------- wake lock ----------
+  var wakeLock = null;
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+        wakeLock = await navigator.wakeLock.request('screen');
+        if (wakeLock) wakeLock.addEventListener('release', function () { wakeLock = null; });
+      }
+    } catch (_) {}
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') { requestWakeLock(); ensureAudioCtx(); }
+  });
+
+  // ---------- event bindings ----------
+  function bindEvents() {
+    // menu
+    var openers = document.querySelectorAll('[data-open-menu]');
+    for (var i = 0; i < openers.length; i++) openers[i].addEventListener('click', function (e) { e.stopPropagation(); ensureAudioCtx(); openMenu(); });
+    $('menuCloseBtn').addEventListener('click', closeMenu);
+    $('menuCloseBtn2').addEventListener('click', closeMenu);
+    $('menuBackdrop').addEventListener('click', function (e) { if (e.target === $('menuBackdrop')) closeMenu(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('menuBackdrop').hidden) closeMenu(); });
+
+    var modeOpts = document.querySelectorAll('.mode-option');
+    for (var m = 0; m < modeOpts.length; m++) {
+      modeOpts[m].addEventListener('click', function () { setMode(this.dataset.setMode); });
+    }
+    $('menuDemoBtn').addEventListener('click', function () { toggleDemo(); closeMenu(); });
+
+    // sound
+    var soundBtns = document.querySelectorAll('[data-sound-toggle]');
+    for (var s = 0; s < soundBtns.length; s++) {
+      soundBtns[s].addEventListener('click', function (e) { e.stopPropagation(); toggleSound(); });
+    }
+
+    // mode 1
+    $('v1ObdBadge').addEventListener('click', function () {
+      if (state.demo) { toast('데모 ON 중 · ≡ 모드에서 데모를 끄면 실제 연결할 수 있어요'); return; }
+      if (state.obd.connected || state.obd.connecting) disconnectBle();
+      else connectBLE();
+    });
+    $('v1DtcBtn').addEventListener('click', function () {
+      setMode('3', true);
+      setTimeout(function () { readDtc(true); }, 60);
+    });
+
+    // mode 2
+    $('v2ZeroBtn').addEventListener('click', calibrateZero);
+    $('v2SpecBadge').addEventListener('click', function () { setMode('3'); });
+
+    // mode 3
+    $('v3ConnectBtn').addEventListener('click', function () { ensureAudioCtx(); connectBLE(); });
+    $('v3DisconnectBtn').addEventListener('click', function () { disconnectBle(); });
+    $('v3ReadDtcBtn').addEventListener('click', function () { readDtc(true); });
+    $('v3ClearDtcBtn').addEventListener('click', clearDtc);
+    $('v3CopyLogBtn').addEventListener('click', copyLog);
+    $('v3ClearLogBtn').addEventListener('click', function () { clearLog(); toast('로그를 지웠어요'); });
+    $('v3CmdForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var inp = $('v3CmdInput');
+      var cmd = inp.value.trim();
+      if (!cmd) return;
+      inp.value = '';
+      manualCommand(cmd);
+    });
+    var chips = document.querySelectorAll('.chip[data-cmd]');
+    for (var c = 0; c < chips.length; c++) {
+      chips[c].addEventListener('click', function () { manualCommand(this.dataset.cmd); });
+    }
+
+    // first gesture wakes audio & wake lock
+    var firstTap = function () {
+      ensureAudioCtx();
+      requestWakeLock();
+      document.removeEventListener('pointerdown', firstTap, true);
+    };
+    document.addEventListener('pointerdown', firstTap, true);
+  }
+
+  // ---------- service worker ----------
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+
+  // ---------- init ----------
+  function init() {
+    initRpmGauge();
+    initRuler();
+    bindEvents();
+    initSensors();
+    setMode(state.mode, true);
+    syncSoundButtons();
+    syncDemoUI();
+    checkBleSupport();
+    updateObdBadges();
+    renderAll();
+    setInterval(renderAll, 100);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
