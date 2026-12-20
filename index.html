@@ -1148,7 +1148,8 @@ window.addEventListener('unhandledrejection', function (e) {
     obd: {
       connected: false, connecting: false, demoBle: false,
       device: null, server: null, writeChar: null, notifyChar: null, name: '',
-      pending: null, queue: Promise.resolve(), pollGen: 0,
+      pending: null, queue: Promise.resolve(), lastWrite: null, pollGen: 0,
+      rxBuf: '', pollTimer: null, pollWake: null,
       enc: new TextEncoder(), dec: new TextDecoder(),
       unsupported: new Set(), failCount: new Map(), logOnceKeys: new Set(),
       logLines: [], serviceDump: '', manualDisconnect: false, cvtLock: false
@@ -2261,6 +2262,7 @@ window.addEventListener('unhandledrejection', function (e) {
     var chunk = '';
     try { chunk = state.obd.dec.decode(event.target.value); } catch (_) {}
     if (!chunk) return;
+    state.obd.rxBuf += chunk;
     var p = state.obd.pending;
     if (p) {
       p.chunks += chunk;
@@ -2275,41 +2277,73 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
 
+  // 전역 BLE 직렬 체인(state.obd.queue) — 모든 ELM 명령/GATT write가 이 큐를 하나씩 통과한다.
+  // 이전 writeValue 프로미스가 끝나기 전에는 절대 다음 write를 시작하지 않는다 (GATT operation already in progress 방지).
   function sendElm(cmd, timeoutMs) {
     if (timeoutMs == null) timeoutMs = 1600;
     var run = function () {
       return new Promise(function (resolve, reject) {
         var wc = state.obd.writeChar;
         if (!wc || !state.obd.connected) { reject(new Error('OBD가 연결되지 않았어요')); return; }
-        var entry = { chunks: '', resolve: resolve, reject: reject, timer: null, cmd: cmd };
-        entry.timer = setTimeout(function () {
-          if (state.obd.pending === entry) {
-            state.obd.pending = null;
-            reject(new Error('응답 시간 초과 (' + cmd + ')'));
-          }
-        }, timeoutMs);
-        state.obd.pending = entry;
-        var data = state.obd.enc.encode(cmd + '\r');
-        var p;
-        try {
-          if (wc.properties && wc.properties.writeWithoutResponse && typeof wc.writeValueWithoutResponse === 'function') {
-            p = wc.writeValueWithoutResponse(data).catch(function () { return wc.writeValue(data); });
-          } else {
-            p = wc.writeValue(data);
-          }
-        } catch (err) {
-          clearTimeout(entry.timer);
-          state.obd.pending = null;
-          reject(err);
-          return;
-        }
-        Promise.resolve(p).catch(function (err) {
-          if (state.obd.pending === entry) {
+        var prevWrite = state.obd.lastWrite;
+        var start = function () {
+          var wc2 = state.obd.writeChar;
+          if (!wc2 || !state.obd.connected) { reject(new Error('OBD가 연결되지 않았어요')); return; }
+          // 보내기 직전 수신 버퍼 비우기 (이전 명령의 밀린 응답 찌꺼기 제거)
+          state.obd.rxBuf = '';
+          var entry = { chunks: '', resolve: resolve, reject: reject, timer: null, cmd: cmd };
+          entry.timer = setTimeout(function () {
+            if (state.obd.pending === entry) {
+              state.obd.pending = null;
+              reject(new Error('응답 시간 초과 (' + cmd + ')'));
+            }
+          }, timeoutMs);
+          state.obd.pending = entry;
+          var data = state.obd.enc.encode(cmd + '\r');
+          var p;
+          try {
+            if (wc2.properties && wc2.properties.writeWithoutResponse && typeof wc2.writeValueWithoutResponse === 'function') {
+              p = wc2.writeValueWithoutResponse(data);
+            } else {
+              p = wc2.writeValue(data);
+            }
+          } catch (err) {
             clearTimeout(entry.timer);
             state.obd.pending = null;
             reject(err);
+            return;
           }
-        });
+          // 이 write가 실제로 끝날 때까지 다음 명령은 기다린다 (거부돼도 체인은 계속)
+          state.obd.lastWrite = Promise.resolve(p).then(function () {}, function () {});
+          Promise.resolve(p).catch(function (err) {
+            // writeWithoutResponse 미지원일 때만 withResponse로 1회 대체 (GATT 충돌 오류는 재시도 금지)
+            var msg = String((err && err.message) || '');
+            if (wc2.properties && wc2.properties.writeWithoutResponse && typeof wc2.writeValue === 'function' && msg.indexOf('already in progress') === -1 && msg.indexOf('NotSupported') !== -1) {
+              var p2;
+              try { p2 = wc2.writeValue(data); } catch (e2) { p2 = Promise.reject(e2); }
+              state.obd.lastWrite = Promise.resolve(p2).then(function () {}, function () {});
+              Promise.resolve(p2).catch(function (err2) {
+                if (state.obd.pending === entry) {
+                  clearTimeout(entry.timer);
+                  state.obd.pending = null;
+                  reject(err2);
+                }
+              });
+              return;
+            }
+            if (state.obd.pending === entry) {
+              clearTimeout(entry.timer);
+              state.obd.pending = null;
+              reject(err);
+            }
+          });
+        };
+        if (prevWrite) {
+          // 이전 GATT write가 아직 진행 중이면 끝날 때까지(최대 1200ms) 기다린 뒤 다음 write 시작
+          Promise.race([Promise.resolve(prevWrite), sleep(1200)]).then(start, start);
+        } else {
+          start();
+        }
       });
     };
     state.obd.queue = state.obd.queue.then(run, run);
@@ -2336,14 +2370,25 @@ window.addEventListener('unhandledrejection', function (e) {
     var lines = String(raw || '').replace(/\0/g, '').split(/[\r\n]+/);
     var out = [];
     var noData = false;
+    var junk = false;
     var target = cmd ? cmd.replace(/\s+/g, '').toUpperCase() : '';
     for (var i = 0; i < lines.length; i++) {
       var l = lines[i].trim();
       if (!l) continue;
+      // '>' 프롬프트가 줄 끝이 아니거나('>?' 등) 줄에 섞여 있으면 이전 명령의 밀린 응답 찌꺼기로 본다
+      var strayPrompt = false;
+      var gt = l.indexOf('>');
+      if (gt !== -1) {
+        if (gt === l.length - 1) { l = l.slice(0, -1).trim(); if (!l) continue; }
+        else if (/^>+$/.test(l.slice(gt))) { l = l.slice(0, gt).trim(); if (!l) continue; }
+        else strayPrompt = true;
+      }
       var u = l.toUpperCase();
-      var compact = u.replace(/\s+/g, '').replace(/>+$/, '');
+      var compact = u.replace(/\s+/g, '');
       if (target && compact === target) continue;
-      if (compact.indexOf('NODATA') !== -1 || compact.indexOf('UNABLE') !== -1 || compact.indexOf('ERROR') !== -1 || compact === '?' || compact.indexOf('STOPPED') !== -1) {
+      // STOPPED 또는 '>' 찌꺼기가 섞인 응답은 밀린 응답일 수 있으므로 NO DATA(미지원)로 카운트하지 않는다
+      if (compact.indexOf('STOPPED') !== -1 || strayPrompt) { junk = true; continue; }
+      if (compact.indexOf('NODATA') !== -1 || compact.indexOf('UNABLE') !== -1 || compact.indexOf('ERROR') !== -1 || compact === '?') {
         noData = true; continue;
       }
       // strip ELM chatter, keep response lines
@@ -2355,7 +2400,7 @@ window.addEventListener('unhandledrejection', function (e) {
       if (hex.length < 2 || hex.length % 2 !== 0) continue;
       for (var k = 0; k < hex.length; k += 2) out.push(parseInt(hex.substr(k, 2), 16));
     }
-    return { bytes: out, noData: noData };
+    return { bytes: out, noData: noData && !junk, junk: junk };
   }
 
   function formatDtc(b1, b2) {
@@ -2443,6 +2488,8 @@ window.addEventListener('unhandledrejection', function (e) {
         }
         return;
       }
+      // STOPPED/' >' 찌꺼기 등 불명확 응답(val == null)은 미지원으로 카운트하지 않고 다음 사이클에 재시도
+      if (val == null) return;
       state.obd.failCount.set(p.cmd, 0);
       if (typeof val === 'number' && isFinite(val)) {
         state.live[p.key] = val;
@@ -2457,6 +2504,21 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
 
+  // 폴링 대기 타이머 — CVT 테스트 시작 시 clearTimeout으로 완전히 멈출 수 있게 추적한다
+  function pollWait(ms) {
+    return new Promise(function (resolve) {
+      if (state.obd.pollTimer) clearTimeout(state.obd.pollTimer);
+      state.obd.pollWake = resolve;
+      state.obd.pollTimer = setTimeout(function () {
+        state.obd.pollTimer = null; state.obd.pollWake = null; resolve();
+      }, ms);
+    });
+  }
+  function stopPollTimer() {
+    if (state.obd.pollTimer) { clearTimeout(state.obd.pollTimer); state.obd.pollTimer = null; }
+    if (state.obd.pollWake) { var w = state.obd.pollWake; state.obd.pollWake = null; w(); }
+  }
+
   async function pollLoop(gen) {
     var cycle = 0;
     while (state.obd.connected && !state.demo && state.obd.pollGen === gen) {
@@ -2468,7 +2530,7 @@ window.addEventListener('unhandledrejection', function (e) {
         if (state.obd.unsupported.has(p.cmd)) continue;
         await queryPid(p);
       }
-      if (state.obd.connected && !state.demo && state.obd.pollGen === gen && state.obd.unsupported.has('0142') && !state.obd.unsupported.has('ATRV')) {
+      if (state.obd.connected && !state.demo && state.obd.pollGen === gen && !state.obd.cvtLock && state.obd.unsupported.has('0142') && !state.obd.unsupported.has('ATRV')) {
         try {
           var raw = await sendElm('ATRV', 1200);
           var v = parseAtRv(raw);
@@ -2487,7 +2549,7 @@ window.addEventListener('unhandledrejection', function (e) {
       if (cycle > 0 && cycle % 30 === 0 && state.obd.connected && state.obd.pollGen === gen) {
         await readDtc(false);
       }
-      await sleep(25);
+      await pollWait(25);
     }
   }
 
@@ -2759,7 +2821,11 @@ window.addEventListener('unhandledrejection', function (e) {
       setCvtResult('테스트 중… (7E1 → 7E9 → 진단 세션 → 후보 1~4 확인)', 'dim');
       await waitCvtUnlock();
       state.obd.cvtLock = true;
-      await sleep(120);
+      // 폴링 타이머를 완전히 정지하고, 진행 중인 명령(폴링 포함)이 끝날 때까지 대기 — 최대 1500ms + 250ms 여유
+      stopPollTimer();
+      await Promise.race([state.obd.queue.catch(function () {}), sleep(1500)]);
+      await sleep(250);
+      state.obd.rxBuf = '';
       var okTemp = null, okCand = null, okSess = null, ambHex = null;
       try {
         addLog('SYS', 'CVT 온도 테스트 시작 (ATSH 7E1 → ATCRA 7E9 → 진단 세션 오픈)');
@@ -2795,8 +2861,9 @@ window.addEventListener('unhandledrejection', function (e) {
       } catch (e) {
         addLog('ERR', 'CVT 테스트 오류: ' + (e && e.message ? e.message : e));
       } finally {
-        // 끝나면 반드시 기본 헤더(10 01 → ATSH 7DF → ATAR)로 복원
+        // 끝나면 반드시 기본 헤더(10 01 → ATSH 7DF → ATAR)로 복원 → 버퍼 비움 → 폴링 재개
         await restoreDefaultHeader();
+        state.obd.rxBuf = '';
         state.obd.cvtLock = false;
       }
       if (okTemp != null) {
@@ -2841,7 +2908,11 @@ window.addEventListener('unhandledrejection', function (e) {
         var raw = await sendElm(c, t);
         var cl = cleanResp(raw, c);
         if (cl) addLog('RX', cl.replace(/\n/g, ' / '));
-        if (c === 'ATZ') await sleep(450);
+        if (c === 'ATZ') {
+          // ATZ 뒤 밀린 응답(41045C / STOPPED 등)이 ATE0 이후 폴링까지 섞이지 않도록 1.2초 대기 + 버퍼 비움
+          await sleep(1200);
+          state.obd.rxBuf = '';
+        }
       } catch (e) {
         addLog('ERR', c + ' 실패: ' + e.message);
       }
@@ -2884,7 +2955,10 @@ window.addEventListener('unhandledrejection', function (e) {
     state.obd.server = null;
     state.obd.device = null;
     state.obd.name = '';
-    state.obd.queue = Promise.resolve();
+    // queue는 비우지 않는다 — 이전 GATT write가 진행 중일 수 있어 직렬 체인을 끊으면 충돌한다
+    state.obd.lastWrite = null;
+    state.obd.rxBuf = '';
+    stopPollTimer();
     state.obd.unsupported.clear();
     state.obd.failCount.clear();
     state.live.rpm = null; state.live.speed = null; state.live.coolant = null; state.live.volt = null;
