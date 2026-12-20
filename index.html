@@ -1851,12 +1851,7 @@ window.addEventListener('unhandledrejection', function (e) {
       b.classList.toggle('demo-on', state.demo);
     }
     var sw = $('setDemoSwitch');
-    if (sw) {
-      sw.classList.toggle('on', state.demo);
-      sw.setAttribute('aria-checked', state.demo ? 'true' : 'false');
-      var t = sw.querySelector('.sw-txt');
-      if (t) t.textContent = state.demo ? 'ON' : 'OFF';
-    }
+    setSwitchState(sw, state.demo);
     document.body.classList.toggle('demo-on', state.demo);
   }
   function updateMenuState() {
@@ -1904,20 +1899,17 @@ window.addEventListener('unhandledrejection', function (e) {
   }
 
   // ---------- 수평계 방향 반전 스위치 ----------
+  function setSwitchState(btn, on) {
+    if (!btn) return;
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    var sw = btn.querySelector('.switch');
+    if (sw) sw.classList.toggle('on', on);
+    var t = btn.querySelector('.sw-txt');
+    if (t) t.textContent = on ? 'ON' : 'OFF';
+  }
   function syncInvSwitches() {
-    var p = $('setPitchInv'), r = $('setRollInv');
-    if (p) {
-      p.classList.toggle('on', state.invPitch);
-      p.setAttribute('aria-checked', state.invPitch ? 'true' : 'false');
-      var pt = p.querySelector('.sw-txt');
-      if (pt) pt.textContent = state.invPitch ? 'ON' : 'OFF';
-    }
-    if (r) {
-      r.classList.toggle('on', state.invRoll);
-      r.setAttribute('aria-checked', state.invRoll ? 'true' : 'false');
-      var rt = r.querySelector('.sw-txt');
-      if (rt) rt.textContent = state.invRoll ? 'ON' : 'OFF';
-    }
+    setSwitchState($('setPitchInv'), state.invPitch);
+    setSwitchState($('setRollInv'), state.invRoll);
   }
   function toggleInvert(which) {
     if (which === 'pitch') {
@@ -1942,12 +1934,7 @@ window.addEventListener('unhandledrejection', function (e) {
       b.classList.toggle('on', state.soundOn);
     }
     var sw = $('setSoundSwitch');
-    if (sw) {
-      sw.classList.toggle('on', state.soundOn);
-      sw.setAttribute('aria-checked', state.soundOn ? 'true' : 'false');
-      var t = sw.querySelector('.sw-txt');
-      if (t) t.textContent = state.soundOn ? 'ON' : 'OFF';
-    }
+    setSwitchState(sw, state.soundOn);
   }
   function toggleSound() {
     state.soundOn = !state.soundOn;
@@ -2531,6 +2518,10 @@ window.addEventListener('unhandledrejection', function (e) {
     addLog('RX', cl ? cl.replace(/\n/g, ' / ') : '(빈 응급)');
     return raw;
   }
+  async function waitCvtUnlock() {
+    var n = 0;
+    while (state.obd.cvtLock && n < 80) { await sleep(60); n++; }
+  }
   async function restoreDefaultHeader(quiet) {
     var run = async function (cmd, t) {
       if (quiet) { return sendElm(cmd, t); }
@@ -2611,6 +2602,7 @@ window.addEventListener('unhandledrejection', function (e) {
         return;
       }
       setCvtResult('테스트 중… (ATSH 7E1 → ATCRA 7E9 → 후보 1·2 확인)', 'dim');
+      await waitCvtUnlock();
       state.obd.cvtLock = true;
       await sleep(120);
       var okTemp = null, okCand = null;
@@ -2945,6 +2937,7 @@ window.addEventListener('unhandledrejection', function (e) {
       return;
     }
     try {
+      await waitCvtUnlock();
       if (fromUI) addLog('TX', '03');
       var raw = await sendElm('03', 2600);
       var cl = cleanResp(raw, '03');
@@ -3042,10 +3035,11 @@ window.addEventListener('unhandledrejection', function (e) {
       return;
     }
     if (!state.obd.connected) {
-      addLog('ERR', '아직 연결되지 않았어요 · 🔵 블루투스 스캔 & 연결을 먼저 눌러 주세요');
+      addLog('ERR', '아직 연결되지 않았어요 · ⚙ 세팅 → 다시 스캔을 먼저 눌러 주세요');
       toast('먼저 OBD를 연결해 주세요');
       return;
     }
+    await waitCvtUnlock();
     addLog('TX', cmd);
     try {
       var t = cmd === 'ATZ' ? 5000 : 2200;
