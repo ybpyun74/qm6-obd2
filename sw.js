@@ -1,11 +1,14 @@
-const CACHE = 'qm6-obd2-v5.2';
+// QM6 OBD2 v5.3 — 네트워크 우선(network-first) 캐시 · 구버전 캐시 자동 정리
+const CACHE = 'qm6-obd2-v5.3';
 const CORE = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => c.addAll(CORE))
-      .catch(() => {})
+      .then((c) => Promise.all(CORE.map((url) =>
+        // HTTP 캐시에 묶인 구버전 파일이 아닌 배포본을 받도록 reload 로 요청
+        c.add(new Request(url, { cache: 'reload' })).catch(() => {})
+      )))
       .then(() => self.skipWaiting())
   );
 });
@@ -20,15 +23,22 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const req = e.request;
+  // 네트워크 우선: 항상 최신 HTML/JS를 받고(HTTP 캐시도 건너뜀), 성공 시 캐시에 백업
   e.respondWith(
-    fetch(e.request)
+    fetch(req, { cache: 'no-store' })
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
         return res;
       })
       .catch(() =>
-        caches.match(e.request).then((r) => r || caches.match('./index.html'))
+        // 오프라인/네트워크 실패 시에만 캐시 폴백 (쿼리스트링 무시, 없으면 index.html)
+        caches.match(req, { ignoreSearch: true })
+          .then((r) => r || caches.match('./index.html'))
+          .then((r) => r || caches.match('./'))
       )
   );
 });

@@ -610,6 +610,49 @@ body[data-mode="4"] .app { background: #000; }
   .cvt4 { gap: 2px; }
   .cl { width: 19px; height: 19px; font-size: 9px; }
 }
+/* ---------- v5.3: 가로 화면에서 모드 6을 수동 선택해도 깨지지 않는 좌(대형 속도계) / 우(카드 2열) 배치 ---------- */
+@media (orientation: landscape) and (min-width: 600px) {
+  body[data-mode="6"] #view6 { overflow: hidden; }
+  body[data-mode="6"] #view6 .v6-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 7px 9px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body[data-mode="6"] #view6 .v6-clock { grid-column: 1; grid-row: 1; align-self: center; text-align: left; padding-left: 6px; font-size: 12px; }
+  body[data-mode="6"] #view6 .v6-gauge { grid-column: 1; grid-row: 2 / span 4; min-height: 0; }
+  body[data-mode="6"] #view6 .v6-speed-num { font-size: clamp(56px, 11vw, 92px); letter-spacing: -2px; }
+  body[data-mode="6"] #view6 .v6-speed-unit { font-size: 14px; margin-top: 2px; }
+  body[data-mode="6"] #view6 .v6-speed-sub { font-size: 11px; }
+  body[data-mode="6"] #view6 .v6-rpm-card {
+    grid-column: 2; grid-row: 1; flex-direction: row; align-items: center; gap: 10px;
+    padding: 4px 10px; border-radius: 12px;
+  }
+  body[data-mode="6"] #view6 .v6-rpm-top { flex: none; gap: 6px; }
+  body[data-mode="6"] #view6 .v6-rpm-top .l { font-size: 11.5px; }
+  body[data-mode="6"] #view6 .v6-rpm-top .v { font-size: 17px; }
+  body[data-mode="6"] #view6 .v6-rpm-segs { flex: 1 1 auto; min-width: 0; height: 9px; }
+  body[data-mode="6"] #view6 .v6-cvt { grid-column: 2; grid-row: 2; padding: 4px 10px 6px; gap: 3px; border-radius: 12px; }
+  body[data-mode="6"] #view6 .v6-cvt-top { gap: 6px; }
+  body[data-mode="6"] #view6 .v6-cvt-title { font-size: 11.5px; }
+  body[data-mode="6"] #view6 .v6-cvt-state { margin-top: 2px; padding: 2px 8px; font-size: 10px; }
+  body[data-mode="6"] #view6 .v6-cvt-val { font-size: 26px; }
+  body[data-mode="6"] #view6 .v6-cvt-bar { height: 7px; }
+  body[data-mode="6"] #view6 .v6-grid {
+    grid-column: 2; grid-row: 3 / span 2;
+    grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 7px; min-height: 0;
+  }
+  body[data-mode="6"] #view6 .v6-tile { min-height: 0; padding: 4px 10px; border-radius: 12px; gap: 0; justify-content: center; overflow: hidden; }
+  body[data-mode="6"] #view6 .v6-tile .tl { font-size: 11px; }
+  body[data-mode="6"] #view6 .v6-tile .tv { font-size: 22px; line-height: 1.05; }
+  body[data-mode="6"] #view6 .v6-tile .ts { font-size: 9.5px; }
+  body[data-mode="6"] #view6 .v6-strip { grid-column: 2; grid-row: 5; padding: 4px 6px; gap: 4px; border-radius: 12px; }
+  body[data-mode="6"] #view6 .v6-strip .sl { font-size: 9.5px; }
+  body[data-mode="6"] #view6 .v6-strip .sv { font-size: 14px; }
+}
 </style>
 </head>
 <body data-mode="1">
@@ -1275,7 +1318,7 @@ window.addEventListener('unhandledrejection', function (e) {
 
     <div class="set-note">
       <span>※ 서버 없음 · 사용량 0% · 설정(모드·소리·민감도·반전·0점·회전)은 이 기기에 저장돼요.</span>
-      <span id="setVersionText" class="ver-tap">QM6 OBD2 v5.2</span>
+      <span id="setVersionText" class="ver-tap">QM6 OBD2 v5.3</span>
     </div>
   </section>
 </div>
@@ -3816,10 +3859,39 @@ window.addEventListener('unhandledrejection', function (e) {
     document.addEventListener('pointerdown', firstTap, true);
   }
 
-  // ---------- service worker ----------
+  // ---------- service worker (v5.3: 캐시 자동 갱신) ----------
+  var SW_RELOAD_KEY = 'qm6_obd2_sw_reloaded_v1';
+  function swAllowReloadOnce() {
+    // 같은 세션에서 10초 안에 이미 새로고침했다면 다시 하지 않음 (무한 루프 방지)
+    try {
+      var last = parseInt(sessionStorage.getItem(SW_RELOAD_KEY) || '0', 10) || 0;
+      var now = Date.now();
+      if (now - last < 10000) return false;
+      sessionStorage.setItem(SW_RELOAD_KEY, String(now));
+      return true;
+    } catch (_) { return false; }
+  }
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      // 첫 설치(제어자 없음 → 새 SW claim)는 새로고침이 필요 없고,
+      // 구버전 SW가 제어하던 화면이 새 SW로 바뀔 때만 1회 자동 새로고침
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController) return;
+        if (!swAllowReloadOnce()) return;
+        window.location.reload();
+      });
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        try { reg.update(); } catch (_) {}
+      }).catch(function () {});
+      // 백그라운드에서 앱으로 돌아올 때도 최신 sw.js 확인
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState !== 'visible') return;
+        if (!navigator.serviceWorker.getRegistration) return;
+        navigator.serviceWorker.getRegistration().then(function (reg) {
+          if (reg) { try { reg.update(); } catch (_) {} }
+        }).catch(function () {});
+      });
     });
   }
 
@@ -3831,6 +3903,15 @@ window.addEventListener('unhandledrejection', function (e) {
     bindEvents();
     initSensors();
     setMode(state.mode, true);
+    // v5.3: 저장된 모드가 무엇이든 현재 뷰포트 방향과 자동 회전 설정을 즉시 반영
+    //  - 가로 + 자동 회전 ON → 저장된 모드가 6이어도 무조건 마지막 가로 모드(1~5, 기본 1)로 전환
+    //  - 세로 + 자동 회전 ON → 저장된 모드가 1~5여도 무조건 모드 6으로 전환
+    if (state.autoRotate) {
+      var initPortrait = isPortraitViewport();
+      var initTarget = initPortrait ? '6' : state.lastLandscapeMode;
+      if (state.mode !== initTarget || document.body.dataset.mode !== initTarget) setMode(initTarget, true);
+      lastPortrait = initPortrait;
+    }
     syncSoundButtons();
     syncSensButtons();
     syncInvSwitches();
