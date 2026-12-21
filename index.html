@@ -216,49 +216,76 @@ body[data-mode="settings"] #viewSettings { display: flex; }
 /* ============================================================
    MODE 2 — 오프로드 수평계
    ============================================================ */
-.v2-center-col { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; }
-.v2-speed-pill { flex: none; display: inline-flex; align-items: baseline; justify-content: center; gap: 6px; padding: 2px 12px; border-radius: 999px; border: 1.5px solid rgba(56, 189, 248, .75); background: rgba(9, 16, 26, .9); box-shadow: 0 0 18px rgba(56, 189, 248, .18); white-space: nowrap; }
-.v2-speed-pill #v2Speed { font-size: clamp(19px, min(2.8vw, 4.2vh), 30px); font-weight: 800; line-height: 1.05; }
-.v2-speed-pill .unit { font-size: clamp(9px, 1.4vh, 12px); font-weight: 800; color: var(--cyan); letter-spacing: 1px; }
-.v2-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr minmax(108px, 15%) 1fr; gap: 10px; }
-.v2-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 6px 10px; border: 1.5px solid #22324a; border-radius: 18px; background: linear-gradient(180deg, #0d141f 0%, #090f17 100%); min-height: 0; transition: border-color .2s, box-shadow .2s; }
-.v2-card.safe { border-color: rgba(56, 189, 248, .35); }
-.v2-card.warn { border-color: rgba(251, 191, 36, .85); box-shadow: inset 0 0 30px rgba(251, 191, 36, .08); }
-.v2-card.danger { border-color: rgba(248, 113, 113, .95); box-shadow: inset 0 0 34px rgba(248, 113, 113, .16); }
-.v2-headline { flex: none; font-size: clamp(18px, min(3vw, 4.6vh), 34px); font-weight: 800; letter-spacing: -.5px; white-space: nowrap; line-height: 1.15; }
-.v2-headline.safe { color: var(--green); }
-.v2-headline.warn { color: var(--amber); }
-.v2-headline.danger { color: var(--red); }
-.v2-dial { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
-.v2-dial svg { height: 100%; width: 100%; max-width: 100%; max-height: 100%; }
-.v2-dial svg .v2-car-stroke { transition: stroke .2s; }
-.v2-label { flex: none; font-size: clamp(9px, 1.55vh, 13px); font-weight: 800; letter-spacing: .6px; }
-.v2-label.safe { color: var(--green); }
-.v2-label.warn { color: var(--amber); }
-.v2-label.danger { color: var(--red); }
-.v2-bar { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column-reverse; gap: 3px; z-index: 2; }
-.v2-bar i { display: block; width: 12px; height: clamp(11px, 2.5vh, 20px); border-radius: 2.5px; background: #17222f; border: 1px solid #223247; }
-.v2-bar i.lit { background: currentColor; border-color: currentColor; box-shadow: 0 0 8px currentColor; }
-.v2-bar.safe { color: var(--green); }
-.v2-bar.warn { color: var(--amber); }
-.v2-bar.danger { color: var(--red); }
-.ruler-card { position: relative; flex: 1 1 auto; border: 1.5px solid #1f2e44; border-radius: 18px; background: #0b121c; padding: 4px; display: flex; align-items: center; justify-content: center; min-height: 0; }
-.ruler-card svg { width: 100%; height: 100%; max-height: 100%; }
+/* v5.5: qm6-level 오프로드 HUD 스타일 (원형 2개 ROLL/PITCH + 컬러 부채꼴 LED + 중앙 수직 눈금자) */
+.oh-shell {
+  position: relative; flex: 1 1 auto; min-height: 0; min-width: 0;
+  display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+  padding: 8px 10px 5px;
+  border: 1px solid rgba(34, 197, 94, .25); border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 45%, #0c141d 0%, #05070a 72%, #020305 100%);
+  box-shadow: inset 0 0 48px rgba(0, 0, 0, .85), 0 0 24px rgba(16, 185, 129, .08);
+  transition: border-color .2s, box-shadow .2s;
+}
+.oh-shell.warn-alert { border-color: rgba(251, 191, 36, .75); box-shadow: inset 0 0 36px rgba(251, 191, 36, .14); }
+.oh-shell.danger-alert { border-color: rgba(239, 68, 68, .9); box-shadow: inset 0 0 46px rgba(239, 68, 68, .24); }
+.oh-main {
+  flex: 1 1 auto; min-height: 0; min-width: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+  align-items: stretch; gap: 4px; overflow: hidden;
+}
+.oh-gauge { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; min-width: 0; height: 100%; overflow: hidden; }
+.oh-deg-row { position: relative; flex: 0 0 auto; width: 100%; display: flex; align-items: baseline; justify-content: center; gap: 2px; margin-bottom: 0; z-index: 2; }
+.oh-deg-top {
+  font-family: "Barlow Condensed", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: clamp(22px, min(4.2vw, 6.4vh), 36px); font-weight: 800; line-height: 1;
+  color: #4ade80; text-shadow: 0 0 16px rgba(34, 197, 94, .45); font-variant-numeric: tabular-nums;
+}
+.oh-deg-unit { font-size: clamp(14px, min(2.2vw, 3.4vh), 20px); font-weight: 800; color: #4ade80; line-height: 1; }
+.oh-deg-dir {
+  position: absolute; left: calc(50% + 34px); top: 50%; transform: translateY(-50%);
+  font-size: clamp(11px, 2.2vh, 15px); font-weight: 800; color: #94a3b8; white-space: nowrap;
+}
+.oh-gauge-svg { flex: 1 1 0; width: 100%; height: 100%; min-height: 0; max-width: 100%; display: block; }
+.oh-lbl-row { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 2px; }
+.oh-lbl { font-size: clamp(11px, 1.8vh, 14px); font-weight: 800; letter-spacing: .14em; color: #e2e8f0; }
+.oh-state {
+  font-size: clamp(10px, 1.55vh, 12.5px); font-weight: 800; padding: 2px 9px; border-radius: 999px;
+  background: rgba(34, 197, 94, .16); color: #4ade80; border: 1px solid rgba(34, 197, 94, .45); white-space: nowrap;
+}
+.oh-state.warn { background: rgba(251, 191, 36, .22); color: #fef08a; border-color: rgba(251, 191, 36, .65); }
+.oh-state.danger { background: rgba(239, 68, 68, .28); color: #fecaca; border-color: rgba(239, 68, 68, .8); }
+.oh-ruler-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; min-height: 0; min-width: 0; }
+.oh-speed-pill {
+  flex: 0 0 auto; display: inline-flex; align-items: baseline; justify-content: center; gap: 4px;
+  padding: 1px 10px; border-radius: 999px; border: 1.5px solid rgba(56, 189, 248, .55);
+  background: rgba(10, 15, 22, .9); white-space: nowrap;
+}
+.oh-speed-num { font-size: clamp(15px, min(2.2vw, 3.3vh), 22px); font-weight: 800; line-height: 1.1; color: #f8fafc; }
+.oh-speed-unit { font-size: clamp(8px, 1.3vh, 10px); font-weight: 800; color: var(--cyan); letter-spacing: .5px; }
+.oh-ruler-svg { flex: 1 1 0; width: 100%; max-width: 60px; height: 100%; min-height: 0; display: block; }
+.oh-bottom {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 3px 6px 0; margin-top: 2px; border-top: 1px solid #1e293b;
+  font-size: clamp(9.5px, 1.55vh, 12px); color: #cbd5e1; font-weight: 700; white-space: nowrap; min-width: 0;
+}
+.oh-bottom b { color: #f8fafc; }
+.oh-limit-warn { color: #fde047; }
+.oh-obd-line { color: #9fb0c3; font-weight: 600; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .v2-bottom { flex: none; display: flex; flex-direction: column; gap: 4px; }
-.v2-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.strip-cell { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #0c131d; border: 1.5px solid #1e2d42; border-radius: 14px; padding: 7px 14px; min-width: 0; }
-.strip-cell .sl { font-size: clamp(10px, 1.55vh, 13px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
-.strip-cell .sv { font-size: clamp(16px, min(2.4vw, 3.8vh), 28px); font-weight: 800; white-space: nowrap; }
-.sv.cyan { color: var(--cyan); }
-.sv.green { color: var(--green); }
-.sv.blue { color: #60a5fa; }
-.sv.amber { color: var(--amber); }
-.sv.red { color: var(--red); }
-.sv.dim { color: #475569; }
 .v2-footnote { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: clamp(8px, 1.35vh, 12px); color: #8294a8; font-weight: 600; padding: 0 4px; min-width: 0; }
 .v2-footnote .foot-mode { color: var(--amber); font-weight: 800; white-space: nowrap; }
 #v2FootLeft { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .v2-avg { color: #a7f3d0; font-weight: 800; white-space: nowrap; }
+@media (max-height: 470px) {
+  .oh-shell { padding: 5px 8px 3px; border-radius: 12px; }
+  .oh-deg-top { font-size: clamp(20px, 6.2vh, 28px); }
+  .oh-deg-unit { font-size: clamp(13px, 3.2vh, 17px); }
+  .oh-deg-dir { left: calc(50% + 28px); font-size: clamp(10.5px, 2.3vh, 13px); }
+  .oh-lbl { font-size: 11.5px; }
+  .oh-state { font-size: 10px; padding: 1px 7px; }
+  .oh-bottom { padding-top: 2px; font-size: 10px; }
+  .oh-speed-num { font-size: clamp(14px, 3.2vh, 19px); }
+}
 .foot-mode { color: var(--amber); font-weight: 800; white-space: nowrap; }
 
 /* ============================================================
@@ -774,130 +801,97 @@ window.addEventListener('unhandledrejection', function (e) {
       <button class="btn gear-btn" data-open-settings aria-label="세팅 열기"><span class="gear-ico">⚙</span><span class="gear-lbl"> 세팅</span></button>
     </header>
 
-    <main class="v2-main">
-      <!-- ROLL -->
-      <section class="v2-card safe" id="v2RollCard">
-        <div class="v2-headline safe" id="v2RollText">00° 수평</div>
-        <div class="v2-bar safe" id="v2RollBar"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="v2-dial">
-          <svg viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <defs>
-              <radialGradient id="v2DialGradR" cx="50%" cy="42%" r="62%">
-                <stop offset="0%" stop-color="#18222d"/>
-                <stop offset="72%" stop-color="#0d1218"/>
-                <stop offset="100%" stop-color="#070a0d"/>
-              </radialGradient>
-            </defs>
-            <circle cx="110" cy="110" r="103" fill="#090c10" stroke="#334155" stroke-width="2"/>
-            <circle cx="110" cy="110" r="97" fill="url(#v2DialGradR)" stroke="#1e293b" stroke-width="2"/>
-            <circle cx="110" cy="110" r="88" fill="none" stroke="#1e293b" stroke-width="1"/>
-            <path d="M 28 76 A 88 88 0 0 1 39 56" fill="none" stroke="rgba(251,191,36,0.55)" stroke-width="4.5"/>
-            <path d="M 22 110 A 88 88 0 0 1 28 76" fill="none" stroke="rgba(248,113,113,0.65)" stroke-width="4.5"/>
-            <path d="M 181 56 A 88 88 0 0 1 192 76" fill="none" stroke="rgba(251,191,36,0.55)" stroke-width="4.5"/>
-            <path d="M 192 76 A 88 88 0 0 1 198 110" fill="none" stroke="rgba(248,113,113,0.65)" stroke-width="4.5"/>
-            <path d="M 22 110 A 88 88 0 0 0 28 144" fill="none" stroke="rgba(248,113,113,0.65)" stroke-width="4.5"/>
-            <path d="M 198 110 A 88 88 0 0 0 192 144" fill="none" stroke="rgba(248,113,113,0.65)" stroke-width="4.5"/>
-            <text x="110" y="34" fill="#cbd5e1" font-size="9" font-weight="700" text-anchor="middle">0°</text>
-            <text x="58" y="48" fill="#fbbf24" font-size="8" font-weight="700" text-anchor="middle">30°</text>
-            <text x="162" y="48" fill="#fbbf24" font-size="8" font-weight="700" text-anchor="middle">30°</text>
-            <line x1="110" y1="38" x2="110" y2="196" stroke="#1e293b" stroke-width="1"/>
-            <line x1="40" y1="145" x2="180" y2="145" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+    <div class="oh-shell" id="v2Shell">
+      <div class="oh-main">
+        <!-- Left: ROLL -->
+        <div class="oh-gauge">
+          <div class="oh-deg-row">
+            <span class="oh-deg-top" id="v2RollDeg">00</span>
+            <span class="oh-deg-unit" id="v2RollUnit">°</span>
+            <span class="oh-deg-dir" id="v2RollDir">수평</span>
+          </div>
+          <svg class="oh-gauge-svg" viewBox="-10 0 280 196" preserveAspectRatio="xMidYMid meet" aria-label="오프로드 좌우 롤 계기판">
+            <g id="v2RollLedL"></g>
+            <g id="v2RollLedR"></g>
+            <g id="v2RollTicks"></g>
+            <!-- 흰색 원형 테두리 -->
+            <circle cx="130" cy="98" r="56" fill="#070a0e" stroke="#e2e8f0" stroke-width="3"/>
+            <circle cx="130" cy="98" r="50" fill="none" stroke="#1e293b" stroke-width="1"/>
+            <line x1="74" y1="98" x2="84" y2="98" stroke="#ef4444" stroke-width="2.2"/>
+            <line x1="176" y1="98" x2="186" y2="98" stroke="#ef4444" stroke-width="2.2"/>
             <!-- QM6 SUV 뒷모습 실루엣 (좌우 기울기 ROLL) -->
-            <g id="v2RollCar" transform="rotate(0 110 110)">
-              <ellipse cx="110" cy="144" rx="52" ry="4" fill="#000000" opacity="0.48"/>
-              <line class="v2-car-stroke" x1="82" y1="71" x2="138" y2="71" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
-              <path class="v2-car-stroke" d="M 62 126 Q 62 104 70 98 L 80 79 Q 84 73 91 73 L 129 73 Q 136 73 140 79 L 150 98 Q 158 104 158 126 Q 158 132 150 132 L 70 132 Q 62 132 62 126 Z" fill="#17202b" stroke="#34d399" stroke-width="2.2" stroke-linejoin="round"/>
-              <path d="M 83 80 L 137 80 L 143 96 L 77 96 Z" fill="#091019"/>
-              <path d="M 86 82 L 106 82 L 96 94 L 81 94 Z" fill="#ffffff" opacity="0.06"/>
-              <path d="M 67 104 L 98 104 L 98 109 L 67 109 Z" fill="#ef4444"/>
-              <path d="M 153 104 L 122 104 L 122 109 L 153 109 Z" fill="#ef4444"/>
-              <circle cx="110" cy="106.5" r="3" fill="#cbd5e1" opacity="0.8"/>
-              <rect x="86" y="123" width="48" height="4.5" rx="2.2" fill="#64748b"/>
-              <rect x="66" y="129" width="18" height="15" rx="4" fill="#070a0d" stroke="#64748b" stroke-width="1.6"/>
-              <rect x="136" y="129" width="18" height="15" rx="4" fill="#070a0d" stroke="#64748b" stroke-width="1.6"/>
-              <line class="v2-car-stroke" x1="110" y1="19" x2="110" y2="30" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+            <g id="v2RollCar" transform="rotate(0 130 98)">
+              <line x1="106" y1="68" x2="154" y2="68" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+              <path class="oh-car-stroke" d="M 92 114 Q 92 96 99 91 L 106 75 Q 109 70 115 70 L 145 70 Q 151 70 154 75 L 161 91 Q 168 96 168 114 Q 168 119 162 119 L 98 119 Q 92 119 92 114 Z" fill="#111827" stroke="#f8fafc" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M 108 76 L 152 76 L 157 89 L 103 89 Z" fill="#06090e" stroke="#64748b" stroke-width="1.2"/>
+              <line x1="97" y1="97" x2="120" y2="97" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round"/>
+              <line x1="140" y1="97" x2="163" y2="97" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round"/>
+              <rect x="114" y="110" width="32" height="4" rx="2" fill="#94a3b8"/>
+              <rect x="95" y="116" width="14" height="12" rx="3" fill="#0b0f14" stroke="#e2e8f0" stroke-width="1.8"/>
+              <rect x="151" y="116" width="14" height="12" rx="3" fill="#0b0f14" stroke="#e2e8f0" stroke-width="1.8"/>
             </g>
-            <!-- 기준선 -->
-            <line x1="18" y1="110" x2="202" y2="110" stroke="#ef4444" stroke-width="2.2" opacity="0.92"/>
-            <polygon points="15,110 25,105 25,115" fill="#ef4444"/>
-            <polygon points="205,110 195,105 195,115" fill="#ef4444"/>
-            <polygon points="110,16 105,8 115,8" fill="#f8fafc"/>
+          </svg>
+          <div class="oh-lbl-row">
+            <span class="oh-lbl">ROLL</span>
+            <span class="oh-state" id="v2RollState">안전</span>
+          </div>
+        </div>
+
+        <!-- Center: speed pill + vertical ruler -->
+        <div class="oh-ruler-col">
+          <div class="oh-speed-pill"><span class="oh-speed-num" id="v2Speed">--</span><span class="oh-speed-unit">KM/H</span></div>
+          <svg class="oh-ruler-svg" viewBox="0 0 60 220" preserveAspectRatio="xMidYMid meet" aria-label="중앙 각도 눈금자">
+            <g id="v2RulerTicks"></g>
+            <!-- 왼쪽 포인터 = ROLL / 오른쪽 포인터 = PITCH -->
+            <polygon id="v2RollPtr" points="8,110 0,104 0,116" fill="#ef4444"/>
+            <polygon id="v2PitchPtr" points="52,110 60,104 60,116" fill="#ef4444"/>
           </svg>
         </div>
-        <div class="v2-label safe" id="v2RollLabel">ROLL · 안전</div>
-      </section>
 
-      <!-- Center: speed pill + vertical ruler -->
-      <div class="v2-center-col">
-        <div class="v2-speed-pill"><span id="v2Speed">--</span><span class="unit">KM/H</span></div>
-        <section class="ruler-card" aria-label="앞뒤·좌우 경사 눈금">
-          <svg id="v2Ruler" viewBox="0 0 120 320" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
-        </section>
+        <!-- Right: PITCH -->
+        <div class="oh-gauge">
+          <div class="oh-deg-row">
+            <span class="oh-deg-top" id="v2PitchDeg">00</span>
+            <span class="oh-deg-unit" id="v2PitchUnit">°</span>
+            <span class="oh-deg-dir" id="v2PitchDir">평지</span>
+          </div>
+          <svg class="oh-gauge-svg" viewBox="-10 0 280 196" preserveAspectRatio="xMidYMid meet" aria-label="오프로드 앞뒤 피치 계기판">
+            <g id="v2PitchLedL"></g>
+            <g id="v2PitchLedR"></g>
+            <g id="v2PitchTicks"></g>
+            <circle cx="130" cy="98" r="56" fill="#070a0e" stroke="#e2e8f0" stroke-width="3"/>
+            <circle cx="130" cy="98" r="50" fill="none" stroke="#1e293b" stroke-width="1"/>
+            <line x1="74" y1="98" x2="84" y2="98" stroke="#ef4444" stroke-width="2.2"/>
+            <line x1="176" y1="98" x2="186" y2="98" stroke="#ef4444" stroke-width="2.2"/>
+            <!-- QM6 SUV 측면 실루엣 (앞뒤 경사 PITCH, 앞쪽이 왼쪽 → +회전이 오르막) -->
+            <g id="v2PitchCar" transform="rotate(0 130 98)">
+              <line x1="124" y1="68" x2="160" y2="68" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+              <path class="oh-car-stroke" d="M 86 112 L 86 98 Q 88 92 96 90 L 114 88 L 125 74 Q 128 70 134 70 L 160 70 Q 166 70 169 77 L 173 91 Q 176 96 176 112 Q 176 115 171 115 L 91 115 Q 86 115 86 112 Z" fill="#111827" stroke="#f8fafc" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M 118 88 L 127 76 L 145 76 L 145 90 Z" fill="#06090e" stroke="#64748b" stroke-width="1.2"/>
+              <path d="M 148 76 L 162 76 L 168 90 L 148 90 Z" fill="#06090e" stroke="#64748b" stroke-width="1.2"/>
+              <path d="M 86 96 L 94 96 L 94 102 L 86 102" fill="none" stroke="#fde047" stroke-width="2.2"/>
+              <rect x="170" y="95" width="5" height="5" rx="1.5" fill="#ef4444"/>
+              <circle cx="107" cy="115" r="10.5" fill="#0b0f14" stroke="#e2e8f0" stroke-width="2.2"/>
+              <circle cx="107" cy="115" r="3.5" fill="#94a3b8"/>
+              <circle cx="155" cy="115" r="10.5" fill="#0b0f14" stroke="#e2e8f0" stroke-width="2.2"/>
+              <circle cx="155" cy="115" r="3.5" fill="#94a3b8"/>
+            </g>
+          </svg>
+          <div class="oh-lbl-row">
+            <span class="oh-lbl">PITCH</span>
+            <span class="oh-state" id="v2PitchState">평지</span>
+          </div>
+        </div>
       </div>
 
-      <!-- PITCH -->
-      <section class="v2-card safe" id="v2PitchCard">
-        <div class="v2-headline safe" id="v2PitchText">00° 수평</div>
-        <div class="v2-bar safe" id="v2PitchBar"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="v2-dial">
-          <svg viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <defs>
-              <radialGradient id="v2DialGradP" cx="50%" cy="42%" r="62%">
-                <stop offset="0%" stop-color="#18222d"/>
-                <stop offset="72%" stop-color="#0d1218"/>
-                <stop offset="100%" stop-color="#070a0d"/>
-              </radialGradient>
-            </defs>
-            <circle cx="110" cy="110" r="103" fill="#090c10" stroke="#334155" stroke-width="2"/>
-            <circle cx="110" cy="110" r="97" fill="url(#v2DialGradP)" stroke="#1e293b" stroke-width="2"/>
-            <circle cx="110" cy="110" r="88" fill="none" stroke="#1e293b" stroke-width="1"/>
-            <path d="M 28 76 A 88 88 0 0 1 39 56" fill="none" stroke="rgba(251,191,36,0.55)" stroke-width="4.5"/>
-            <path d="M 22 110 A 88 88 0 0 1 28 76" fill="none" stroke="rgba(248,113,113,0.65)" stroke-width="4.5"/>
-            <path d="M 181 56 A 88 88 0 0 1 192 76" fill="none" stroke="rgba(251,191,36,0.55)" stroke-width="4.5"/>
-            <path d="M 192 76 A 88 88 0 0 1 198 110" fill="none" stroke="rgba(248,113,113,0.65)" stroke-width="4.5"/>
-            <path d="M 22 110 A 88 88 0 0 0 28 144" fill="none" stroke="rgba(248,113,113,0.65)" stroke-width="4.5"/>
-            <path d="M 198 110 A 88 88 0 0 0 192 144" fill="none" stroke="rgba(248,113,113,0.65)" stroke-width="4.5"/>
-            <text x="110" y="34" fill="#cbd5e1" font-size="9" font-weight="700" text-anchor="middle">0°</text>
-            <text x="58" y="48" fill="#fbbf24" font-size="8" font-weight="700" text-anchor="middle">30°</text>
-            <text x="162" y="48" fill="#fbbf24" font-size="8" font-weight="700" text-anchor="middle">30°</text>
-            <line x1="110" y1="38" x2="110" y2="196" stroke="#1e293b" stroke-width="1"/>
-            <line x1="36" y1="145" x2="184" y2="145" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
-            <!-- QM6 SUV 측면 실루엣 (앞뒤 경사 PITCH) -->
-            <g id="v2PitchCar" transform="rotate(0 110 110)">
-              <ellipse cx="110" cy="144" rx="64" ry="4" fill="#000000" opacity="0.48"/>
-              <line class="v2-car-stroke" x1="104" y1="69" x2="156" y2="69" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
-              <path class="v2-car-stroke" d="M 46 125 L 46 107 Q 48 98 58 96 L 83 94 L 98 76 Q 102 72 109 72 L 154 72 Q 161 72 165 80 L 170 98 Q 174 103 174 125 Q 174 128 168 128 L 52 128 Q 46 128 46 125 Z" fill="#17202b" stroke="#34d399" stroke-width="2.2" stroke-linejoin="round"/>
-              <path d="M 88 94 L 101 77 L 128 77 L 128 96 Z" fill="#091019"/>
-              <path d="M 132 77 L 154 77 L 162 96 L 132 96 Z" fill="#091019"/>
-              <path d="M 92 92 L 103 79 L 112 79 L 104 92 Z" fill="#ffffff" opacity="0.06"/>
-              <path d="M 46 103 L 55 103 L 55 110 L 46 110" fill="none" stroke="#fde047" stroke-width="2.2"/>
-              <rect x="166" y="102" width="7" height="6" rx="2" fill="#ef4444"/>
-              <circle cx="76" cy="128" r="14" fill="#070a0d" stroke="#94a3b8" stroke-width="2.2"/>
-              <circle cx="76" cy="128" r="7" fill="none" stroke="#475569" stroke-width="1.5"/>
-              <circle cx="76" cy="128" r="2.5" fill="#cbd5e1"/>
-              <circle cx="144" cy="128" r="14" fill="#070a0d" stroke="#94a3b8" stroke-width="2.2"/>
-              <circle cx="144" cy="128" r="7" fill="none" stroke="#475569" stroke-width="1.5"/>
-              <circle cx="144" cy="128" r="2.5" fill="#cbd5e1"/>
-              <line class="v2-car-stroke" x1="19" y1="110" x2="31" y2="110" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
-            </g>
-            <!-- 기준선 -->
-            <line x1="18" y1="110" x2="202" y2="110" stroke="#ef4444" stroke-width="2.2" opacity="0.92"/>
-            <polygon points="15,110 25,105 25,115" fill="#ef4444"/>
-            <polygon points="205,110 195,105 195,115" fill="#ef4444"/>
-            <polygon points="110,16 105,8 115,8" fill="#f8fafc"/>
-          </svg>
-        </div>
-        <div class="v2-label safe" id="v2PitchLabel">PITCH · 안전</div>
-      </section>
-    </main>
+      <div class="oh-bottom">
+        <span>사전경고 · 좌우 <b class="oh-limit-warn">12°/16°</b></span>
+        <span>오르막 <b class="oh-limit-warn">12°/16°</b> (한계 19°)</span>
+        <span class="oh-obd-line" id="v2ObdLine">RPM -- · 냉각수 -- · 배터리 -- · CVT --</span>
+      </div>
+    </div>
 
     <footer class="v2-bottom">
-      <div class="v2-strip">
-        <div class="strip-cell"><span class="sl">RPM</span><span class="sv dim" id="v2Rpm">--</span></div>
-        <div class="strip-cell"><span class="sl">냉각수</span><span class="sv dim" id="v2Cool">--</span></div>
-        <div class="strip-cell"><span class="sl">배터리</span><span class="sv dim" id="v2Volt">--</span></div>
-        <div class="strip-cell"><span class="sl">CVT 온도</span><span class="sv dim" id="v2Cvt">--</span></div>
-      </div>
       <div class="v2-footnote">
         <span id="v2FootLeft">※ 임도 주행 시 각도 + 엔진 과열·전압을 한 화면에서 동시 확인</span>
         <span class="v2-avg" id="v2AvgFuel">평균 연비 --.- km/L</span>
@@ -1318,7 +1312,7 @@ window.addEventListener('unhandledrejection', function (e) {
 
     <div class="set-note">
       <span>※ 서버 없음 · 사용량 0% · 설정(모드·소리·민감도·반전·0점·회전)은 이 기기에 저장돼요.</span>
-      <span id="setVersionText" class="ver-tap">QM6 OBD2 v5.4</span>
+      <span id="setVersionText" class="ver-tap">QM6 OBD2 v5.5</span>
     </div>
   </section>
 </div>
@@ -1405,12 +1399,20 @@ window.addEventListener('unhandledrejection', function (e) {
   var STORE_WAKE_LOCK = 'qm6_obd2_wake_lock_v1';
   var STORE_LAST_LAND = 'qm6_obd2_last_land_mode_v1';
 
-  // ---------- 수평계 민감도 프리셋 (LPF 알파 + ±데드존) ----------
+  // ---------- 수평계 민감도 프리셋 (v5.5: LPF 알파 + ±데드존 + 변화율 제한 + 가감속 홀드 알파) ----------
+  //  alpha/holdAlpha: 센서 이벤트(약 60Hz) 1회당 LPF 계수, maxRate/holdMaxRate: 최대 각도 변화율(°/s)
   var TILT_PRESETS = {
-    low:  { alpha: 0.025, dz: 2.0, label: '둔감' },
-    mid:  { alpha: 0.06,  dz: 1.5, label: '보통' },
-    high: { alpha: 0.16,  dz: 0.8, label: '민감' }
+    low:  { alpha: 0.02,  holdAlpha: 0.02, dz: 2.5, maxRate: 2.5,  holdMaxRate: 1.0,  label: '둔감' },
+    mid:  { alpha: 0.06,  holdAlpha: 0.03, dz: 1.5, maxRate: 5.0,  holdMaxRate: 2.5,  label: '보통' },
+    high: { alpha: 0.16,  holdAlpha: 0.03, dz: 0.8, maxRate: 10.0, holdMaxRate: 3.0,  label: '민감' }
   };
+  // OBD2 실속도 → 가속도 추정/관성 보정 상수
+  var ACCEL_WINDOW_MS = 1500;      // 최근 1.5초 속도 샘플 창
+  var ACCEL_CLAMP = 4.0;           // 가속도 클램핑 ±4 m/s²
+  var ACCEL_HOLD_THRESH = 0.35;    // 약 1.3 km/h/s 이상 가감속 → 피치 홀드
+  var ACCEL_RISE_KMH = 2.0;        // 직전 대비 Δv ≥ +2 km/h 급가속 → 피치 홀드
+  var ACCEL_RISE_KEEP_MS = 700;    // 급가속 홀드 유지 시간
+  var GRAVITY_MPS2 = 9.80665;
 
   // ---------- BLE candidate UUIDs ----------
   var BLE_SERVICES = [
@@ -1478,6 +1480,9 @@ window.addEventListener('unhandledrejection', function (e) {
     })(),
     trip: { sec: 0, dist: 0, fuelL: 0, maxSpeed: 0 },
     tripLastTs: 0,
+    // v5.5: OBD2 실속도 기반 가속도 추정 상태 (관성 피치 보정 + 가감속 홀드)
+    accel: { hist: [], aMps2: 0, rawMps2: 0, hold: false, riseUntil: 0 },
+    tiltLastTs: 0,
     roll: 0, pitch: 0, rawRoll: 0, rawPitch: 0,
     calibRoll: 0, calibPitch: 0,
     hasOrientation: false, hasMotion: false, permAsked: false,
@@ -1595,14 +1600,6 @@ window.addEventListener('unhandledrejection', function (e) {
       pitch: state.pitch * (state.invPitch ? -1 : 1)
     };
   }
-  var TILT_COLORS = { safe: '#34d399', warn: '#fbbf24', danger: '#f87171' };
-  function setCarColor(groupId, level) {
-    var g = $(groupId);
-    if (!g) return;
-    var col = TILT_COLORS[level] || TILT_COLORS.safe;
-    var els = g.querySelectorAll('.v2-car-stroke');
-    for (var i = 0; i < els.length; i++) els[i].setAttribute('stroke', col);
-  }
 
   // ---------- dial geometry ----------
   function polar(cx, cy, r, deg) {
@@ -1689,27 +1686,87 @@ window.addEventListener('unhandledrejection', function (e) {
     // mode 1 dials are built in initDials()
   }
 
-  // ---------- ruler for mode 2 ----------
-  function initRuler() {
-    var svg = $('v2Ruler');
-    if (!svg) return;
-    var s = '';
-    for (var v = -40; v <= 40; v += 5) {
-      var y = 160 - (v / 40) * 130;
-      var major = (v % 10 === 0);
-      if (major) {
-        var col = v === 0 ? '#94a3b8' : '#fbbf24';
-        s += '<line x1="28" y1="' + y + '" x2="42" y2="' + y + '" stroke="' + col + '" stroke-width="' + (v === 0 ? 2.5 : 2) + '" stroke-linecap="round"/>';
-        s += '<text x="60" y="' + (y + 4.5) + '" text-anchor="middle" font-size="13" font-weight="700" fill="' + (v === 0 ? '#e2e8f0' : '#fbbf24') + '">' + Math.abs(v) + '</text>';
-        s += '<line x1="78" y1="' + y + '" x2="92" y2="' + y + '" stroke="' + col + '" stroke-width="' + (v === 0 ? 2.5 : 2) + '" stroke-linecap="round"/>';
-      } else {
-        s += '<line x1="46" y1="' + y + '" x2="54" y2="' + y + '" stroke="#475569" stroke-width="1.5"/>';
-        s += '<line x1="66" y1="' + y + '" x2="74" y2="' + y + '" stroke="#475569" stroke-width="1.5"/>';
+  // ---------- mode 2 (v5.5): qm6-level 오프로드 HUD — 컬러 부채꼴 LED · 10~40° 눈금 · 중앙 수직 눈금자 ----------
+  var OH_SEGS = 12; // 한쪽당 LED 12칸 (0°~36°, 칸당 3°)
+  function buildOhSideArc(groupId, side) {
+    var g = $(groupId);
+    if (!g) return;
+    var cx = 130, cy = 98, rIn = 65, rOut = 92;
+    var html = '';
+    for (var i = 0; i < OH_SEGS; i++) {
+      // i=0 은 0° 빨간 기준선 바로 위에서 시작해 위쪽으로 올라간다 (10/20/30/40 눈금과 1:1)
+      var degVal = (i + 0.5) * 3.2; // 1.6° .. 36.8°
+      var rad = (side === 'left') ? ((180 + degVal) * Math.PI) / 180 : (-degVal * Math.PI) / 180;
+      var x1 = cx + Math.cos(rad) * rIn;
+      var y1 = cy + Math.sin(rad) * rIn;
+      var x2 = cx + Math.cos(rad) * rOut;
+      var y2 = cy + Math.sin(rad) * rOut;
+      var segAngle = (i + 1) * 3; // 3..36°
+      var col = '#22c55e';
+      if (segAngle >= 16) col = '#ef4444';
+      else if (segAngle >= 12) col = '#facc15';
+      html += '<line id="' + groupId + '_' + i + '" data-col="' + col + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + col + '" stroke-opacity="0.16" stroke-width="5.2" stroke-linecap="butt"/>';
+    }
+    g.innerHTML = html;
+  }
+  function buildOhTicks(groupId) {
+    var g = $(groupId);
+    if (!g) return;
+    var cx = 130, cy = 98, r1 = 96, r2 = 104;
+    var html = '';
+    for (var deg = -40; deg <= 40; deg += 10) {
+      for (var b = 0; b < 2; b++) {
+        var base = b === 0 ? 0 : 180;
+        var rad = ((base + deg) * Math.PI) / 180;
+        var x1 = cx + Math.cos(rad) * r1;
+        var y1 = cy + Math.sin(rad) * r1;
+        var x2 = cx + Math.cos(rad) * r2;
+        var y2 = cy + Math.sin(rad) * r2;
+        var major = deg === 0 || Math.abs(deg) === 20 || Math.abs(deg) === 40;
+        html += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + (deg === 0 ? '#ef4444' : '#cbd5e1') + '" stroke-width="' + (major ? 2.2 : 1.2) + '" stroke-linecap="round"/>';
+        if (Math.abs(deg) === 10 || Math.abs(deg) === 20 || Math.abs(deg) === 30 || Math.abs(deg) === 40) {
+          var tx = cx + Math.cos(rad) * (r2 + 13);
+          var ty = cy + Math.sin(rad) * (r2 + 13) + 4;
+          html += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" fill="' + (Math.abs(deg) >= 20 ? '#f87171' : '#e2e8f0') + '" font-size="12" font-weight="800" text-anchor="middle">' + Math.abs(deg) + '</text>';
+        }
       }
     }
-    s += '<polygon id="v2RollPtr" points="25,160 12,154 12,166" fill="#ef4444"/>';
-    s += '<polygon id="v2PitchPtr" points="95,160 108,154 108,166" fill="#ef4444"/>';
-    svg.innerHTML = s;
+    g.innerHTML = html;
+  }
+  function initOhGauges() {
+    buildOhSideArc('v2RollLedL', 'left');
+    buildOhSideArc('v2RollLedR', 'right');
+    buildOhSideArc('v2PitchLedL', 'left');
+    buildOhSideArc('v2PitchLedR', 'right');
+    buildOhTicks('v2RollTicks');
+    buildOhTicks('v2PitchTicks');
+  }
+  function updateOhLedArc(groupId, activeCount) {
+    for (var i = 0; i < OH_SEGS; i++) {
+      var el = $(groupId + '_' + i);
+      if (!el) continue;
+      if (i < activeCount) {
+        el.setAttribute('stroke-opacity', '0.98');
+        el.style.filter = 'drop-shadow(0 0 4px ' + el.dataset.col + ')';
+      } else {
+        el.setAttribute('stroke-opacity', '0.16');
+        el.style.filter = 'none';
+      }
+    }
+  }
+  function initRuler() {
+    var g = $('v2RulerTicks');
+    if (!g) return;
+    var s = '<line x1="12" y1="14" x2="12" y2="206" stroke="#475569" stroke-width="1.4"/>';
+    s += '<line x1="48" y1="14" x2="48" y2="206" stroke="#475569" stroke-width="1.4"/>';
+    for (var v = -40; v <= 40; v += 10) {
+      var y = 110 - (v / 40) * 92;
+      var col = v === 0 ? '#ef4444' : (Math.abs(v) >= 20 ? '#facc15' : '#4ade80');
+      s += '<line x1="12" y1="' + y.toFixed(1) + '" x2="18" y2="' + y.toFixed(1) + '" stroke="' + col + '" stroke-width="' + (v === 0 ? 2.2 : 1.4) + '"/>';
+      s += '<line x1="42" y1="' + y.toFixed(1) + '" x2="48" y2="' + y.toFixed(1) + '" stroke="' + col + '" stroke-width="' + (v === 0 ? 2.2 : 1.4) + '"/>';
+      s += '<text x="30" y="' + (y + 4.5).toFixed(1) + '" fill="' + (v === 0 ? '#f8fafc' : col) + '" font-size="12.5" font-weight="900" text-anchor="middle">' + Math.abs(v) + '</text>';
+    }
+    g.innerHTML = s;
   }
 
   // ---------- portait RPM segments ----------
@@ -1917,88 +1974,74 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
 
-  function setBar(id, absDeg, level, angle) {
-    var el = $(id);
-    if (!el) return;
-    el.className = 'v2-bar ' + level;
-    var lit = absDeg < 0.8 ? 0 : Math.min(5, Math.max(1, Math.ceil(absDeg / 8)));
-    var segs = el.querySelectorAll('i');
-    for (var i = 0; i < segs.length; i++) segs[i].classList.toggle('lit', i < lit);
-    el.style.transform = 'translateY(-50%) rotate(' + clamp(angle * 0.25, -10, 10).toFixed(1) + 'deg)';
-  }
-
   function renderMode2(data, st, avg) {
     setText('v2Speed', data.speed != null ? Math.round(data.speed) : '--');
-
-    var rpm = data.rpm;
-    var eRpm = $('v2Rpm');
-    if (eRpm) {
-      eRpm.textContent = rpm != null ? Math.round(rpm).toLocaleString('ko-KR') : '--';
-      eRpm.className = 'sv ' + (rpm == null ? 'dim' : (rpm >= 6000 ? 'red' : 'cyan'));
-    }
-
-    var cool = data.coolant;
-    var eCool = $('v2Cool');
-    if (eCool) {
-      eCool.textContent = cool != null ? Math.round(cool) + '°C' : '--';
-      var coolR2 = cool != null ? Math.round(cool) : null;
-      eCool.className = 'sv ' + (cool == null ? 'dim' : (coolR2 >= 108 ? 'red' : coolR2 >= 102 ? 'amber' : 'green'));
-    }
-
-    var v = data.volt;
-    var eVolt = $('v2Volt');
-    if (eVolt) {
-      eVolt.textContent = v != null ? v.toFixed(1) + 'V' : '--';
-      var vR2 = v != null ? Math.round(v * 10) / 10 : null;
-      eVolt.className = 'sv ' + (v == null ? 'dim' : (vR2 < 11.2 ? 'red' : vR2 <= 11.8 ? 'amber' : 'blue'));
-    }
-
-    var cvt = data.cvt;
-    var eCvt = $('v2Cvt');
-    if (eCvt) {
-      var cs = cvtState(cvt);
-      eCvt.textContent = cvt != null && isFinite(cvt) ? Math.round(cvt) + '°C' : '--';
-      eCvt.className = 'sv ' + (cvt == null ? 'dim' : (cs.key === 'danger' ? 'red' : cs.key === 'warn' ? 'amber' : cs.key === 'ok' ? 'green' : 'blue'));
-    }
     setText('v2AvgFuel', '평균 연비 ' + fmtAvg(avg) + ' km/L');
+
+    // 하단 한 줄 OBD 요약 (RPM · 냉각수 · 배터리 · CVT)
+    var obdTxt = 'RPM ' + (data.rpm != null ? Math.round(data.rpm).toLocaleString('ko-KR') : '--')
+      + ' · 냉각수 ' + (data.coolant != null ? Math.round(data.coolant) + '°C' : '--')
+      + ' · 배터리 ' + (data.volt != null ? data.volt.toFixed(1) + 'V' : '--')
+      + ' · CVT ' + (data.cvt != null && isFinite(data.cvt) ? Math.round(data.cvt) + '°C' : '--');
+    setText('v2ObdLine', obdTxt);
 
     // ---- tilt (반전 스위치 반영) ----
     var td = tiltDisplay();
     var r = td.roll, p = td.pitch;
-    var ts = tiltStatus(r, p);
     var ar = Math.abs(r), ap = Math.abs(p);
 
-    var rCard = $('v2RollCard');
-    if (rCard) { rCard.classList.remove('safe', 'warn', 'danger'); rCard.classList.add(ts.rollLevel); }
-    var rDir = ar < 0.8 ? '수평' : (r < 0 ? '← 좌' : '우 →');
-    var rT = $('v2RollText');
-    if (rT) { rT.textContent = pad2(Math.round(ar)) + '° ' + rDir; rT.className = 'v2-headline ' + ts.rollLevel; }
-    var rL = $('v2RollLabel');
-    if (rL) { rL.textContent = 'ROLL · ' + (ts.rollLevel === 'danger' ? '좌우 위험' : ts.rollLevel === 'warn' ? '좌우 주의' : '안전'); rL.className = 'v2-label ' + ts.rollLevel; }
+    // 상단 큰 각도 숫자 (qm6-level 오프로드 HUD 스타일)
+    var rDeg = $('v2RollDeg'), rUnit = $('v2RollUnit'), rDir = $('v2RollDir');
+    var pDeg = $('v2PitchDeg'), pUnit = $('v2PitchUnit'), pDir = $('v2PitchDir');
+    var rState = $('v2RollState'), pState = $('v2PitchState');
+    if (rDeg) rDeg.textContent = pad2(Math.round(ar));
+    if (rDir) rDir.textContent = ar < 1 ? '수평' : (r > 0 ? '우 →' : '← 좌');
+    if (pDeg) pDeg.textContent = pad2(Math.round(ap));
+    if (pDir) pDir.textContent = ap < 1 ? '평지' : (p > 0 ? '오르막 ▲' : '내리막 ▼');
+
+    var ohLevel = 'safe';
+    var rCol = '#4ade80';
+    if (ar >= 20) { if (rState) { rState.textContent = '위험 ≥20°'; rState.className = 'oh-state danger'; } rCol = '#f87171'; ohLevel = 'danger'; }
+    else if (ar >= 16) { if (rState) { rState.textContent = '경고 16°+'; rState.className = 'oh-state danger'; } rCol = '#f87171'; ohLevel = 'danger'; }
+    else if (ar >= 12) { if (rState) { rState.textContent = '사전 주의'; rState.className = 'oh-state warn'; } rCol = '#facc15'; if (ohLevel === 'safe') ohLevel = 'warn'; }
+    else { if (rState) { rState.textContent = ar < 1 ? '수평' : '안전'; rState.className = 'oh-state'; } }
+    if (rDeg) rDeg.style.color = rCol;
+    if (rUnit) rUnit.style.color = rCol;
+
+    var pCol = '#4ade80';
+    if (p >= 19) { if (pState) { pState.textContent = '접근각 초과!'; pState.className = 'oh-state danger'; } pCol = '#f87171'; ohLevel = 'danger'; }
+    else if (p >= 16) { if (pState) { pState.textContent = '접근각 임박!'; pState.className = 'oh-state danger'; } pCol = '#f87171'; ohLevel = 'danger'; }
+    else if (p <= -26) { if (pState) { pState.textContent = '이탈각 초과!'; pState.className = 'oh-state danger'; } pCol = '#f87171'; ohLevel = 'danger'; }
+    else if (p <= -21) { if (pState) { pState.textContent = '이탈각 임박!'; pState.className = 'oh-state danger'; } pCol = '#f87171'; ohLevel = 'danger'; }
+    else if (p >= 12 || p <= -15) { if (pState) { pState.textContent = '사전 주의'; pState.className = 'oh-state warn'; } pCol = '#facc15'; if (ohLevel === 'safe') ohLevel = 'warn'; }
+    else { if (pState) { pState.textContent = ap < 1 ? '평지' : (p > 0 ? '오르막' : '내리막'); pState.className = 'oh-state'; } }
+    if (pDeg) pDeg.style.color = pCol;
+    if (pUnit) pUnit.style.color = pCol;
+
+    // 경고 시 테두리 붉은 발광 (qm6-level #offroadHud.danger-alert)
+    var shell = $('v2Shell');
+    if (shell) shell.className = 'oh-shell' + (ohLevel === 'danger' ? ' danger-alert' : ohLevel === 'warn' ? ' warn-alert' : '');
+
+    // SUV 실루엣 회전 (좌: 뒷모습 ROLL / 우: 측면 PITCH — 앞쪽이 왼쪽, +회전이 오르막)
     var rCar = $('v2RollCar');
-    if (rCar) rCar.setAttribute('transform', 'rotate(' + clamp(r, -40, 40).toFixed(1) + ' 110 110)');
-
-    var pCard = $('v2PitchCard');
-    if (pCard) { pCard.classList.remove('safe', 'warn', 'danger'); pCard.classList.add(ts.pitchLevel); }
-    var pDir = ap < 0.8 ? '수평' : (p > 0 ? '오르막 ▲' : '내리막 ▼');
-    var pT = $('v2PitchText');
-    if (pT) { pT.textContent = pad2(Math.round(ap)) + '° ' + pDir; pT.className = 'v2-headline ' + ts.pitchLevel; }
-    var pL = $('v2PitchLabel');
-    if (pL) { pL.textContent = 'PITCH · ' + (ts.pitchLevel === 'danger' ? ts.pitchKind + '각 위험' : ts.pitchLevel === 'warn' ? ts.pitchKind + '각 주의' : '안전'); pL.className = 'v2-label ' + ts.pitchLevel; }
+    if (rCar) rCar.setAttribute('transform', 'rotate(' + clamp(r, -45, 45).toFixed(1) + ' 130 98)');
     var pCar = $('v2PitchCar');
-    if (pCar) pCar.setAttribute('transform', 'rotate(' + clamp(p, -40, 40).toFixed(1) + ' 110 110)');
+    if (pCar) pCar.setAttribute('transform', 'rotate(' + clamp(p, -45, 45).toFixed(1) + ' 130 98)');
 
-    setBar('v2RollBar', ar, ts.rollLevel, r);
-    setBar('v2PitchBar', ap, ts.pitchLevel, p);
-    setCarColor('v2RollCar', ts.rollLevel);
-    setCarColor('v2PitchCar', ts.pitchLevel);
+    // 양쪽 컬러 부채꼴 LED (3°당 1칸)
+    var rBars = Math.min(OH_SEGS, Math.round(ar / 3));
+    updateOhLedArc('v2RollLedL', r < -0.5 ? rBars : 0);
+    updateOhLedArc('v2RollLedR', r > 0.5 ? rBars : 0);
+    var pBars = Math.min(OH_SEGS, Math.round(ap / 3));
+    updateOhLedArc('v2PitchLedL', p > 0.5 ? pBars : 0);
+    updateOhLedArc('v2PitchLedR', p < -0.5 ? pBars : 0);
 
-    // ruler is ±40°; keep pointer within the drawn scale
-    var ry = 160 - (clamp(r, -40, 40) / 40) * 130;
-    var py = 160 - (clamp(p, -40, 40) / 40) * 130;
+    // 중앙 수직 눈금자 포인터 (±40° 스케일)
+    var rY = 110 - (clamp(r, -40, 40) / 40) * 92;
+    var pY = 110 - (clamp(p, -40, 40) / 40) * 92;
     var rp = $('v2RollPtr'), pp = $('v2PitchPtr');
-    if (rp) rp.setAttribute('points', '25,' + ry.toFixed(1) + ' 12,' + (ry - 6).toFixed(1) + ' 12,' + (ry + 6).toFixed(1));
-    if (pp) pp.setAttribute('points', '95,' + py.toFixed(1) + ' 108,' + (py - 6).toFixed(1) + ' 108,' + (py + 6).toFixed(1));
+    if (rp) rp.setAttribute('points', '8,' + rY.toFixed(1) + ' 0,' + (rY - 6).toFixed(1) + ' 0,' + (rY + 6).toFixed(1));
+    if (pp) pp.setAttribute('points', '52,' + pY.toFixed(1) + ' 60,' + (pY - 6).toFixed(1) + ' 60,' + (pY + 6).toFixed(1));
   }
 
   function renderMode3(data, st, avg) {
@@ -2210,6 +2253,7 @@ window.addEventListener('unhandledrejection', function (e) {
     var data = currentData();
     var st = computeStatus(data);
     tickTrip();
+    trackSpeed(data.speed);
     var avg = avgFuel();
     renderTopbar(data);
     renderMode1(data, st, avg);
@@ -2452,19 +2496,83 @@ window.addEventListener('unhandledrejection', function (e) {
     return 'portrait';
   }
 
-  function applyFilteredAngles(nextRawRoll, nextRawPitch) {
+  // v5.5: OBD2 실속도 추적 — 최근 1.5초 속도 샘플의 선형 회귀 기울기로 가속도(m/s²) 추정
+  //  · (v2 - v1) / dt 를 노이즈 없이 얻기 위해 샘플 창 전체에 대한 최소제곱 기울기 사용
+  //  · ±4 m/s² 클램핑 + 10Hz EMA · |a| ≥ 0.35 m/s² 또는 Δv ≥ +2 km/h 상승 중이면 가감속 홀드
+  function trackSpeed(speedKmh, nowMs) {
+    var acc = state.accel;
+    if (nowMs == null) nowMs = performance.now();
+    if (speedKmh == null || !isFinite(speedKmh)) {
+      acc.hist = [];
+      acc.aMps2 = 0;
+      acc.rawMps2 = 0;
+      acc.hold = false;
+      acc.riseUntil = 0;
+      return;
+    }
+    var hist = acc.hist;
+    hist.push({ t: nowMs, v: speedKmh });
+    while (hist.length > 2 && nowMs - hist[0].t > ACCEL_WINDOW_MS) hist.shift();
+    if (hist.length > 60) hist.splice(0, hist.length - 60);
+    var raw = acc.rawMps2;
+    var span = nowMs - hist[0].t;
+    if (hist.length >= 2 && span >= 250) {
+      var n = hist.length, sumT = 0, sumV = 0, i;
+      for (i = 0; i < n; i++) { sumT += hist[i].t; sumV += hist[i].v; }
+      var meanT = sumT / n, meanV = sumV / n;
+      var cov = 0, varT = 0;
+      for (i = 0; i < n; i++) {
+        var dtj = hist[i].t - meanT;
+        cov += dtj * (hist[i].v - meanV);
+        varT += dtj * dtj;
+      }
+      if (varT > 1e-6) raw = (cov / varT) * 1000 / 3.6; // (km/h)/ms → (km/h)/s → m/s²
+    }
+    raw = clamp(raw, -ACCEL_CLAMP, ACCEL_CLAMP);
+    acc.rawMps2 = raw;
+    acc.aMps2 = clamp(acc.aMps2 + 0.35 * (raw - acc.aMps2), -ACCEL_CLAMP, ACCEL_CLAMP);
+    // 직전 대비 Δv ≥ +2 km/h 상승 중이면 급가속 홀드 유지 (기준 샘플: 250ms 이상 전)
+    var base = null;
+    for (var k = hist.length - 2; k >= 0; k--) {
+      if (nowMs - hist[k].t >= 250) { base = hist[k]; break; }
+    }
+    if (base && (speedKmh - base.v) >= ACCEL_RISE_KMH) acc.riseUntil = nowMs + ACCEL_RISE_KEEP_MS;
+    acc.hold = (Math.abs(acc.aMps2) >= ACCEL_HOLD_THRESH) || (nowMs < acc.riseUntil);
+  }
+
+  function applyFilteredAngles(nextRawRoll, nextRawPitch, nowMs) {
+    if (nowMs == null) nowMs = performance.now();
     state.rawRoll = nextRawRoll;
     state.rawPitch = nextRawPitch;
     var preset = TILT_PRESETS[state.tiltSens] || TILT_PRESETS.low;
+    // 변화율 제한(°/s)용 실제 경과 시간
+    var dtSec = 0.016;
+    if (state.tiltLastTs) dtSec = clamp((nowMs - state.tiltLastTs) / 1000, 0.001, 0.25);
+    state.tiltLastTs = nowMs;
+    // 표시 피치 = raw * signDisp  (invPitch 기본 ON → signDisp = -1)
+    var signDisp = state.invPitch ? -1 : 1;
+    // v5.5 관성 보정: 가속(+a)하면 중력센서가 엑셀을 밟을 때 오르막(+)으로 튀므로
+    // atan2(a, g) 각도를 표시 기준에서 차감한다. raw 공간에서는 반전 부호를 곱해 일관되게 적용.
+    var inertialDeg = Math.atan2(state.accel.aMps2, GRAVITY_MPS2) * 180 / Math.PI;
+    var inertialRaw = signDisp * inertialDeg;
     var targetRoll = clamp(nextRawRoll - state.calibRoll, -45, 45);
-    var targetPitch = clamp(nextRawPitch - state.calibPitch, -45, 45);
+    var targetPitch = clamp(nextRawPitch - state.calibPitch - inertialRaw, -45, 45);
     if (Math.abs(targetRoll) < preset.dz) targetRoll = 0;
     if (Math.abs(targetPitch) < preset.dz) targetPitch = 0;
-    var alpha = preset.alpha;
-    state.roll = state.roll + alpha * (targetRoll - state.roll);
-    state.pitch = state.pitch + alpha * (targetPitch - state.pitch);
-    if (Math.abs(state.roll) < 0.05) state.roll = 0;
-    if (Math.abs(state.pitch) < 0.05) state.pitch = 0;
+    var holdPitch = state.accel.hold; // 가감속 중에는 피치 반영 계수를 대폭 낮춤
+    var alphaPitch = holdPitch ? preset.holdAlpha : preset.alpha;
+    var nextRoll = state.roll + preset.alpha * (targetRoll - state.roll);
+    var nextPitch = state.pitch + alphaPitch * (targetPitch - state.pitch);
+    var maxRollStep = preset.maxRate * dtSec;
+    var pitchRate = holdPitch ? Math.min(preset.maxRate, preset.holdMaxRate) : preset.maxRate;
+    var maxPitchStep = pitchRate * dtSec;
+    nextRoll = state.roll + clamp(nextRoll - state.roll, -maxRollStep, maxRollStep);
+    nextPitch = state.pitch + clamp(nextPitch - state.pitch, -maxPitchStep, maxPitchStep);
+    state.roll = clamp(nextRoll, -45, 45);
+    state.pitch = clamp(nextPitch, -45, 45);
+    // 목표가 0일 때만 아주 작은 잔차를 0으로 스냅 (변화율 제한 중 0으로 갇히지 않게)
+    if (targetRoll === 0 && Math.abs(state.roll) < 0.05) state.roll = 0;
+    if (targetPitch === 0 && Math.abs(state.pitch) < 0.05) state.pitch = 0;
   }
 
   function updateHeading(hd) {
@@ -3898,6 +4006,7 @@ window.addEventListener('unhandledrejection', function (e) {
   // ---------- init ----------
   function init() {
     initDials();
+    initOhGauges();
     initRuler();
     initRpmSegments();
     bindEvents();
@@ -3925,6 +4034,41 @@ window.addEventListener('unhandledrejection', function (e) {
     setInterval(renderAll, 100);
     // 앱 실행 시 저장된 Infocar-OH-02 자동 재연결 먼저 시도 (실패하면 ⚙ 세팅의 큰 [블루투스 연결] 버튼)
     setTimeout(tryAutoReconnect, 600);
+  }
+
+  // ---------- v5.5: 검증용 테스트 훅 (?test=1 일 때만 노출 · 일반 실행에는 영향 없음) ----------
+  if (/[?&]test=1(?:&|$)/.test(location.search)) {
+    window.__qm6Test = {
+      resetFilter: function (opts) {
+        opts = opts || {};
+        state.tiltSens = TILT_PRESETS[opts.sens] ? opts.sens : 'low';
+        state.invPitch = opts.invPitch !== undefined ? !!opts.invPitch : true;
+        state.invRoll = false;
+        state.calibRoll = 0; state.calibPitch = 0;
+        state.rawRoll = 0; state.rawPitch = 0;
+        state.roll = 0; state.pitch = 0;
+        state.accel.hist = []; state.accel.aMps2 = 0; state.accel.rawMps2 = 0;
+        state.accel.hold = false; state.accel.riseUntil = 0;
+        state.tiltLastTs = 0;
+      },
+      speed: function (nowMs, kmh) { trackSpeed(kmh, nowMs); },
+      step: function (nowMs, rawRoll, rawPitch) { applyFilteredAngles(rawRoll, rawPitch, nowMs); },
+      get: function () {
+        return {
+          roll: state.roll, pitch: state.pitch,
+          dispRoll: state.roll * (state.invRoll ? -1 : 1),
+          dispPitch: state.pitch * (state.invPitch ? -1 : 1),
+          aMps2: state.accel.aMps2, hold: state.accel.hold,
+          sens: state.tiltSens, invPitch: state.invPitch
+        };
+      },
+      setLive: function (obj) {
+        for (var k in obj) if (Object.prototype.hasOwnProperty.call(obj, k) && k in state.live) state.live[k] = obj[k];
+        renderAll();
+      },
+      markSensors: function () { state.hasMotion = true; updateSensorHint(false); },
+      presets: TILT_PRESETS
+    };
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

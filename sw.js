@@ -1,5 +1,5 @@
-// QM6 OBD2 v5.4 — 네트워크 우선(network-first) 캐시 · 구버전 캐시 자동 정리
-const CACHE = 'qm6-obd2-v5.4';
+// QM6 OBD2 v5.5 — 네트워크 우선(network-first) 캐시 · 구버전 캐시 자동 정리
+const CACHE = 'qm6-obd2-v5.5';
 const CORE = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (e) => {

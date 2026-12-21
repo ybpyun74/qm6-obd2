@@ -1,10 +1,10 @@
 {
-  "id": "./index.html?v=5.4",
+  "id": "./index.html?v=5.5",
   "name": "QM6 OBD2 · 수평계 HUD",
   "short_name": "QM6 HUD",
-  "description": "QM6 LPe 전용 OBD2 HUD 6모드 · 일반·스포츠 듀얼 클러스터 · 오프로드 수평계 · 고속도로 크루즈 · 야간 미니멀 레드 HUD · P27 컬러 HUD · 세로 풀사이즈(S23 울트라) · 자동 회전 · 화면 꺼짐 방지 · CVT 온도 자동 조회 · 세팅 (v5.4)",
+  "description": "QM6 LPe 전용 OBD2 HUD 6모드 · 일반·스포츠 듀얼 클러스터 · 오프로드 수평계 · 고속도로 크루즈 · 야간 미니멀 레드 HUD · P27 컬러 HUD · 세로 풀사이즈(S23 울트라) · 자동 회전 · 화면 꺼짐 방지 · CVT 온도 자동 조회 · 세팅 (v5.5)",
   "lang": "ko",
-  "start_url": "./index.html?v=5.4",
+  "start_url": "./index.html?v=5.5",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
