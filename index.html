@@ -45,6 +45,7 @@ button, input { font-family: inherit; }
   height: 100vh;
   height: 100dvh;
   padding: 10px 12px;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -74,6 +75,8 @@ body[data-mode="settings"] #viewSettings { display: flex; }
   line-height: 1.1;
   white-space: nowrap;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(56, 189, 248, .22);
   transition: background .15s, border-color .15s;
 }
 .btn:active { transform: translateY(1px); background: #152030; }
@@ -87,9 +90,11 @@ body[data-mode="settings"] #viewSettings { display: flex; }
 .btn.mode-open { font-size: 14px; font-weight: 800; height: 38px; padding: 0 14px; }
 .btn.gear-btn { height: 38px; padding: 0 14px; font-size: 13.5px; }
 .btn.zero-btn { height: 38px; padding: 0 13px; font-size: 13px; border-color: rgba(56, 189, 248, .65); color: #bae6fd; background: #0b1724; }
+.btn.zero-btn .z-short { display: none; }
 
 /* ---------- unified top bar ---------- */
-.topbar { flex: none; display: flex; align-items: center; gap: 8px; min-height: 38px; min-width: 0; }
+.topbar { position: relative; z-index: 20; flex: none; display: flex; align-items: center; gap: 8px; min-height: 38px; min-width: 0; touch-action: manipulation; }
+.topbar > * { position: relative; z-index: 1; }
 .topbar .tb-grow { flex: 1 1 auto; min-width: 0; }
 .stat-pill {
   display: inline-flex; align-items: center; gap: 8px; height: 38px;
@@ -549,7 +554,7 @@ body[data-mode="4"] .app { background: #000; }
   .v1-center, .v1-mini-grid, .v1-bottom, .v2-strip, .v3-col, .v4-side, .v5-right, .v5-left, .v5-bottom, .diag-right { gap: 6px; }
   .card, .v2-card, .ruler-card, .strip-cell, .diag-card, .set-card, .diag-sheet, .v3-card, .mini-card, .bbar, .dial-card, .v3-gauge-card { border-radius: 12px; }
   .strip-cell { padding: 5px 11px; }
-  .btn.mode-open, .btn.gear-btn, .btn.zero-btn, .stat-pill { height: 34px; }
+  .btn.mode-open, .btn.gear-btn, .btn.zero-btn, .stat-pill { height: 36px; }
   .btn.mode-open, .btn.gear-btn, .btn.zero-btn { padding: 0 11px; }
   .stat-pill { padding: 0 10px 0 8px; }
   .set-card { padding: 8px 10px; gap: 6px; }
@@ -586,6 +591,25 @@ body[data-mode="4"] .app { background: #000; }
 @media (orientation: portrait) and (max-width: 720px) {
   .topbar { flex-wrap: nowrap; }
 }
+/* ---------- very narrow portrait phones (360~480px) : top bar must fit in one row ---------- */
+@media (max-width: 480px) {
+  .app { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  .topbar { gap: 4px; flex-wrap: nowrap; }
+  .btn.mode-open { height: 36px; font-size: 11.5px; padding: 0 7px; letter-spacing: -.2px; }
+  .btn.gear-btn { height: 36px; font-size: 15px; padding: 0 8px; }
+  .btn.gear-btn .gear-lbl { display: none; }
+  .btn.zero-btn { height: 36px; font-size: 11px; padding: 0 7px; }
+  .btn.zero-btn .z-full { display: none; }
+  .btn.zero-btn .z-short { display: inline; }
+  .stat-pill { height: 36px; padding: 0 6px; gap: 4px; }
+  .stat-pill .pill-txt { font-size: 10.5px; }
+  .eco-pill .pill-txt { max-width: 54px; overflow: hidden; text-overflow: ellipsis; }
+  .cvt-pill .pill-txt { display: none; }
+  .lights { gap: 3px; }
+  .lamp { width: 10px; height: 10px; }
+  .cvt4 { gap: 2px; }
+  .cl { width: 19px; height: 19px; font-size: 9px; }
+}
 </style>
 </head>
 <body data-mode="1">
@@ -615,7 +639,7 @@ window.addEventListener('unhandledrejection', function (e) {
         <span class="pill-txt" data-cvt-text>--</span>
       </div>
       <span class="tb-grow"></span>
-      <button class="btn gear-btn" data-open-settings>⚙ 세팅</button>
+      <button class="btn gear-btn" data-open-settings aria-label="세팅 열기"><span class="gear-ico">⚙</span><span class="gear-lbl"> 세팅</span></button>
     </header>
 
     <main class="v1-main">
@@ -693,7 +717,7 @@ window.addEventListener('unhandledrejection', function (e) {
   <section class="view" id="view2" aria-label="모드 2 오프로드 수평계">
     <header class="topbar">
       <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드 2</button>
-      <button class="btn zero-btn" data-zero-btn>0점 맞추기</button>
+      <button class="btn zero-btn" data-zero-btn><span class="z-full">0점 맞추기</span><span class="z-short">0점</span></button>
       <div class="stat-pill eco-pill" data-eco data-level="none">
         <div class="lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
         <span class="pill-txt" data-eco-text>에코 --</span>
@@ -704,7 +728,7 @@ window.addEventListener('unhandledrejection', function (e) {
         <span class="pill-txt" data-cvt-text>--</span>
       </div>
       <span class="tb-grow"></span>
-      <button class="btn gear-btn" data-open-settings>⚙ 세팅</button>
+      <button class="btn gear-btn" data-open-settings aria-label="세팅 열기"><span class="gear-ico">⚙</span><span class="gear-lbl"> 세팅</span></button>
     </header>
 
     <main class="v2-main">
@@ -853,7 +877,7 @@ window.addEventListener('unhandledrejection', function (e) {
         <span class="pill-txt" data-cvt-text>--</span>
       </div>
       <span class="tb-grow"></span>
-      <button class="btn gear-btn" data-open-settings>⚙ 세팅</button>
+      <button class="btn gear-btn" data-open-settings aria-label="세팅 열기"><span class="gear-ico">⚙</span><span class="gear-lbl"> 세팅</span></button>
     </header>
 
     <main class="v3-main">
@@ -930,7 +954,7 @@ window.addEventListener('unhandledrejection', function (e) {
         <span class="pill-txt" data-cvt-text>--</span>
       </div>
       <span class="tb-grow"></span>
-      <button class="btn gear-btn" data-open-settings>⚙ 세팅</button>
+      <button class="btn gear-btn" data-open-settings aria-label="세팅 열기"><span class="gear-ico">⚙</span><span class="gear-lbl"> 세팅</span></button>
     </header>
 
     <main class="v4-main">
@@ -972,7 +996,7 @@ window.addEventListener('unhandledrejection', function (e) {
         <span class="pill-txt" data-cvt-text>--</span>
       </div>
       <span class="tb-grow"></span>
-      <button class="btn gear-btn" data-open-settings>⚙ 세팅</button>
+      <button class="btn gear-btn" data-open-settings aria-label="세팅 열기"><span class="gear-ico">⚙</span><span class="gear-lbl"> 세팅</span></button>
     </header>
 
     <main class="v5-main">
@@ -1063,7 +1087,7 @@ window.addEventListener('unhandledrejection', function (e) {
         <span class="pill-txt" data-cvt-text>--</span>
       </div>
       <span class="tb-grow"></span>
-      <button class="btn gear-btn" data-open-settings>⚙ 세팅</button>
+      <button class="btn gear-btn" data-open-settings aria-label="세팅 열기"><span class="gear-ico">⚙</span><span class="gear-lbl"> 세팅</span></button>
     </header>
 
     <div class="v6-wrap">
@@ -1251,7 +1275,7 @@ window.addEventListener('unhandledrejection', function (e) {
 
     <div class="set-note">
       <span>※ 서버 없음 · 사용량 0% · 설정(모드·소리·민감도·반전·0점·회전)은 이 기기에 저장돼요.</span>
-      <span id="setVersionText" class="ver-tap">QM6 OBD2 v5.1</span>
+      <span id="setVersionText" class="ver-tap">QM6 OBD2 v5.2</span>
     </div>
   </section>
 </div>
@@ -2198,6 +2222,7 @@ window.addEventListener('unhandledrejection', function (e) {
       state.lastLandscapeMode = mode;
       try { localStorage.setItem(STORE_LAST_LAND, mode); } catch (_) {}
     }
+    lastPortrait = isPortraitViewport();
     document.body.dataset.mode = mode;
     syncMenuActive();
     updateMenuState();
@@ -2280,8 +2305,23 @@ window.addEventListener('unhandledrejection', function (e) {
   }
 
   // ---------- 자동 회전 (세로 = 모드 6) ----------
-  var rotTimer = null, lastPortrait = null;
-  function isPortraitViewport() { return window.innerHeight > window.innerWidth; }
+  var rotTimers = [], lastPortrait = null;
+  // 하이브리드 방향 판정:
+  //  - 실제 뷰포트 차이가 80px 초과면 innerWidth/innerHeight 를 신뢰 (데스크톱·Playwright·주소창 높이 변화 대응)
+  //  - 거의 정사각/회전 애니메이션 중이면 screen.orientation.type 보조, 없으면 innerHeight>innerWidth 폴백
+  function isPortraitViewport() {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (Math.abs(w - h) > 80) return h > w;
+    try {
+      var so = window.screen && screen.orientation;
+      var t = so && so.type;
+      if (typeof t === 'string') {
+        if (t.indexOf('portrait') === 0) return true;
+        if (t.indexOf('landscape') === 0) return false;
+      }
+    } catch (_) {}
+    return h > w;
+  }
   function applyAutoRotate(force) {
     var portrait = isPortraitViewport();
     if (!force && lastPortrait === portrait) return;
@@ -2300,8 +2340,13 @@ window.addEventListener('unhandledrejection', function (e) {
     setMode(target, true);
   }
   function onViewportChange() {
-    clearTimeout(rotTimer);
-    rotTimer = setTimeout(function () { applyAutoRotate(false); }, 160);
+    // 회전 직후 한 번만 보지 않고 60/250/600ms 3번 재확인 (삼성 인터넷 주소창·회전 애니메이션 대응)
+    for (var i = 0; i < rotTimers.length; i++) clearTimeout(rotTimers[i]);
+    rotTimers = [];
+    var delays = [60, 250, 600];
+    for (var j = 0; j < delays.length; j++) {
+      rotTimers.push(setTimeout(function () { applyAutoRotate(false); }, delays[j]));
+    }
   }
   function initAutoRotate() {
     window.addEventListener('resize', onViewportChange);
@@ -2311,7 +2356,16 @@ window.addEventListener('unhandledrejection', function (e) {
       if (mq && mq.addEventListener) mq.addEventListener('change', onViewportChange);
       else if (mq && mq.addListener) mq.addListener(onViewportChange);
     } catch (_) {}
+    try {
+      if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', onViewportChange);
+    } catch (_) {}
     applyAutoRotate(true);
+    // 이벤트를 놓쳐도 최대 1초 안에 방향 전환 보장 (이전 방향과 다를 때만 호출, DOM 변경 없으면 비용 0)
+    setInterval(function () {
+      if (document.hidden) return;
+      var p = isPortraitViewport();
+      if (p !== lastPortrait) applyAutoRotate(false);
+    }, 1000);
   }
   function syncRotateSwitch() { setSwitchState($('setRotateSwitch'), state.autoRotate); }
   function toggleAutoRotate() {
@@ -3631,6 +3685,8 @@ window.addEventListener('unhandledrejection', function (e) {
     if (document.visibilityState === 'visible') {
       requestWakeLock();
       ensureAudioCtx();
+      // 앱 복귀 시 방향을 다시 확인해 가로인데 모드 6이 남아 있으면 즉시 복귀 모드로 전환
+      try { applyAutoRotate(true); } catch (_) {}
     }
   });
 
