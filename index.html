@@ -25,6 +25,7 @@
   --amber: #fbbf24;
   --red: #f87171;
   --purple: #a78bfa;
+  --blue: #60a5fa;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); }
@@ -56,6 +57,8 @@ body[data-mode="1"] #view1,
 body[data-mode="2"] #view2,
 body[data-mode="3"] #view3,
 body[data-mode="4"] #view4,
+body[data-mode="5"] #view5,
+body[data-mode="6"] #view6,
 body[data-mode="settings"] #viewSettings { display: flex; }
 
 /* ---------- shared controls ---------- */
@@ -76,45 +79,27 @@ body[data-mode="settings"] #viewSettings { display: flex; }
 .btn:active { transform: translateY(1px); background: #152030; }
 .btn.primary { background: linear-gradient(180deg, #0ea5e9, #0284c7); border-color: #38bdf8; color: #04121c; font-weight: 800; }
 .btn.danger { border-color: rgba(239, 68, 68, .8); color: #fca5a5; background: #1d1012; }
+.btn.green { border-color: rgba(52, 211, 153, .7); color: #a7f3d0; background: #0b1b17; }
+.btn.blue { border-color: rgba(56, 189, 248, .7); color: #bae6fd; background: #0b1724; }
+.btn.purple { border-color: rgba(167, 139, 250, .75); color: #ddd6fe; background: #151226; }
 .btn.sm { padding: 4px 8px; font-size: 11px; border-radius: 8px; margin-left: 4px; }
 .btn:disabled { opacity: .42; cursor: default; }
-.btn.mode-open { font-size: 14px; font-weight: 800; }
-.sound-btn.on { border-color: rgba(52, 211, 153, .55); color: #a7f3d0; }
-.obd-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: 1.5px solid var(--line2);
-  background: #0d141e;
-  color: #cbd5e1;
-  border-radius: 10px;
-  padding: 6px 12px;
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1.1;
-  cursor: pointer;
-  font-family: inherit;
-  white-space: nowrap;
-}
-.obd-badge .dot { width: 10px; height: 10px; border-radius: 50%; background: #64748b; flex: none; }
-.obd-badge.connected { border-color: rgba(52, 211, 153, .7); background: rgba(16, 185, 129, .12); color: #d1fae5; }
-.obd-badge.connected .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
-.obd-badge.connecting { border-color: rgba(251, 191, 36, .7); color: #fde68a; }
-.obd-badge.connecting .dot { background: var(--amber); animation: blink .5s infinite alternate; }
-.obd-badge.demo { border-color: rgba(251, 191, 36, .8); background: rgba(251, 191, 36, .12); color: #fde68a; }
-.obd-badge.demo .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.btn.mode-open { font-size: 14px; font-weight: 800; height: 38px; padding: 0 14px; }
+.btn.gear-btn { height: 38px; padding: 0 14px; font-size: 13.5px; }
+.btn.zero-btn { height: 38px; padding: 0 13px; font-size: 13px; border-color: rgba(56, 189, 248, .65); color: #bae6fd; background: #0b1724; }
 
-/* ---------- 3-lamp traffic light ---------- */
-.lights {
-  display: inline-flex;
-  gap: 9px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  border: 1px solid #243247;
-  background: #0a1119;
-  align-items: center;
+/* ---------- unified top bar ---------- */
+.topbar { flex: none; display: flex; align-items: center; gap: 8px; min-height: 38px; min-width: 0; }
+.topbar .tb-grow { flex: 1 1 auto; min-width: 0; }
+.stat-pill {
+  display: inline-flex; align-items: center; gap: 8px; height: 38px;
+  border: 1px solid #243247; background: #0a1119; border-radius: 999px;
+  padding: 0 12px 0 10px; white-space: nowrap; flex: none;
 }
-.lamp { width: 15px; height: 15px; border-radius: 50%; border: 1px solid #2f3e52; background: #1a2432; display: block; }
+.stat-pill .pill-cap { font-size: 12px; font-weight: 800; color: #9fb0c3; letter-spacing: .4px; }
+.stat-pill .pill-txt { font-size: 12.5px; font-weight: 800; color: #cbd5e1; }
+.lights { display: inline-flex; gap: 7px; align-items: center; }
+.lamp { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #2f3e52; background: #1a2432; display: block; flex: none; }
 .lamp.g { background: #123326; border-color: #1f513e; }
 .lamp.y { background: #33270e; border-color: #59440f; }
 .lamp.r { background: #35151a; border-color: #5c2026; }
@@ -122,92 +107,114 @@ body[data-mode="settings"] #viewSettings { display: flex; }
 .lamp.y.on { background: var(--amber); border-color: #fde68a; box-shadow: 0 0 12px rgba(251, 191, 36, .85); animation: blink .55s infinite alternate; }
 .lamp.r.on { background: #ef4444; border-color: #fca5a5; box-shadow: 0 0 12px rgba(239, 68, 68, .9); animation: blink .42s infinite alternate; }
 @keyframes blink { from { opacity: 1; } to { opacity: .32; } }
-
-/* ============================================================
-   MODE 1 — OBD2 전용 풀 HUD
-   ============================================================ */
-.v1-top { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
-.v1-top .left, .v1-top .right { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.v1-top .right { justify-content: flex-end; }
-.lights-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-.lights-text { font-size: 11px; font-weight: 700; color: #94a3b8; letter-spacing: .2px; white-space: nowrap; }
-.lights-text.safe { color: var(--green); }
-.lights-text.warn { color: var(--amber); }
-.lights-text.danger { color: var(--red); }
-
-.v1-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1.02fr 1.08fr .98fr; gap: 10px; }
-.card {
-  background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%);
-  border: 1.5px solid var(--line);
-  border-radius: 16px;
-  position: relative;
+.eco-pill[data-level="good"] .pill-txt { color: var(--green); }
+.eco-pill[data-level="mid"] .pill-txt { color: var(--amber); }
+.eco-pill[data-level="danger"] .pill-txt { color: var(--red); }
+.eco-pill[data-level="none"] .pill-txt { color: #64748b; }
+.cvt4 { display: inline-flex; gap: 5px; }
+.cl {
+  width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; border: 1px solid #2a3a52; background: #111a26; color: #5b6c80;
+  transition: box-shadow .15s, background .15s;
 }
+.cl.low { background: #0c2233; border-color: #1b425e; color: #4f7f9e; }
+.cl.ok { background: #0d2a20; border-color: #1d4a39; color: #4f8a75; }
+.cl.warn { background: #2a2210; border-color: #4a3c15; color: #8a7638; }
+.cl.danger { background: #2a1416; border-color: #4a2227; color: #8a545b; }
+.cl.low.on { background: #0ea5e9; border-color: #7dd3fc; color: #03121e; box-shadow: 0 0 10px rgba(56, 189, 248, .85); }
+.cl.ok.on { background: #22c55e; border-color: #86efac; color: #031a10; box-shadow: 0 0 10px rgba(34, 197, 94, .85); }
+.cl.warn.on { background: #fbbf24; border-color: #fde68a; color: #1a1403; box-shadow: 0 0 10px rgba(251, 191, 36, .85); }
+.cl.danger.on { background: #ef4444; border-color: #fca5a5; color: #fff; box-shadow: 0 0 10px rgba(239, 68, 68, .9); animation: blink .6s infinite alternate; }
+.cvt-pill[data-level="low"] .pill-txt { color: #7dd3fc; }
+.cvt-pill[data-level="ok"] .pill-txt { color: var(--green); }
+.cvt-pill[data-level="warn"] .pill-txt { color: var(--amber); }
+.cvt-pill[data-level="danger"] .pill-txt { color: var(--red); }
+.cvt-pill[data-level="none"] .pill-txt { color: #64748b; }
 
-.rpm-card { overflow: hidden; min-height: 0; }
-.rpm-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.rpm-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); z-index: 2; text-align: center; pointer-events: none; width: 70%; }
-.rpm-num { font-size: clamp(32px, min(5.4vw, 10.2vh), 66px); font-weight: 800; letter-spacing: -1.5px; line-height: 1; }
-.rpm-unit { margin-top: 5px; font-size: clamp(10px, 1.5vh, 14px); font-weight: 800; color: var(--cyan); letter-spacing: 2px; }
-.rpm-foot { position: absolute; left: 15px; right: 15px; bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end; font-size: clamp(9px, 1.35vh, 12px); font-weight: 700; color: #94a3b8; z-index: 2; pointer-events: none; }
-.rpm-foot .min { color: var(--red); }
-.rpm-foot .center-cap { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; color: #7d8ea3; font-weight: 600; }
-
-.v1-mid { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-.speed-card { flex: 1.25 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-color: rgba(56, 189, 248, .55); box-shadow: inset 0 0 40px rgba(56, 189, 248, .06); }
-.speed-big { font-size: clamp(52px, min(12vw, 22vh), 132px); font-weight: 800; line-height: .92; letter-spacing: -3px; }
-.speed-big.dim-val { color: #334155; }
-.speed-sub { margin-top: 4px; font-size: clamp(10px, 1.6vh, 14px); font-weight: 800; color: var(--cyan); letter-spacing: 1.2px; }
-.v1-mid-row { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.mini { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; min-height: 0; }
-.mini-label { font-size: clamp(10px, 1.6vh, 14px); color: #9fb0c3; font-weight: 700; }
-.mini-val { font-size: clamp(24px, min(4.4vw, 7.8vh), 46px); font-weight: 800; line-height: 1.05; margin: 2px 0; }
-.mini-sub { font-size: clamp(9px, 1.35vh, 12px); font-weight: 600; }
-.mini.cool-card { border-color: rgba(52, 211, 153, .45); }
-.mini.cool-card .mini-val, .mini.cool-card .mini-sub { color: var(--green); }
-.mini.cool-card.warn { border-color: rgba(251, 191, 36, .85); }
-.mini.cool-card.warn .mini-val, .mini.cool-card.warn .mini-sub { color: var(--amber); }
-.mini.cool-card.danger { border-color: rgba(248, 113, 113, .95); box-shadow: inset 0 0 28px rgba(248, 113, 113, .14); }
-.mini.cool-card.danger .mini-val, .mini.cool-card.danger .mini-sub { color: var(--red); }
-.mini.volt-card { border-color: rgba(56, 189, 248, .5); }
-.mini.volt-card .mini-val, .mini.volt-card .mini-sub { color: var(--cyan); }
-.mini.volt-card.warn { border-color: rgba(251, 191, 36, .85); }
-.mini.volt-card.warn .mini-val, .mini.volt-card.warn .mini-sub { color: var(--amber); }
-.mini.volt-card.danger { border-color: rgba(248, 113, 113, .95); box-shadow: inset 0 0 28px rgba(248, 113, 113, .14); }
-.mini.volt-card.danger .mini-val, .mini.volt-card.danger .mini-sub { color: var(--red); }
-.mini.nodata .mini-val, .mini.nodata .mini-sub { color: #475569 !important; }
-.mini.nodata .mini-sub { opacity: 1; }
-
-.v1-right { display: grid; grid-template-rows: repeat(4, 1fr); gap: 10px; min-height: 0; }
-.row-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; min-height: 0; }
-.row-label { font-size: clamp(12px, 1.85vh, 16px); font-weight: 700; color: #a9b9cb; }
-.row-sub { font-size: clamp(10px, 1.4vh, 12px); color: #6f8196; margin-top: 2px; font-weight: 600; white-space: nowrap; }
-.row-val { font-size: clamp(22px, min(3.4vw, 6.2vh), 36px); font-weight: 800; letter-spacing: -.5px; white-space: nowrap; }
-.row-val.cyan { color: var(--cyan); }
-.row-val.amber { color: var(--amber); }
-.row-val.purple { color: var(--purple); }
-.row-val.green { color: var(--green); }
-.row-card.nodata .row-val { color: #475569; }
-
-.v1-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0c131d; border: 1px solid var(--line); border-radius: 12px; padding: 7px 16px; font-size: clamp(9px, 1.5vh, 13px); color: #93a4b8; font-weight: 600; }
-.foot-mode { color: var(--amber); font-weight: 800; white-space: nowrap; }
+/* ---------- shared cards / colors ---------- */
+.card { background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%); border: 1.5px solid var(--line); border-radius: 16px; position: relative; }
+.c-green { color: var(--green); }
+.c-cyan { color: var(--cyan); }
+.c-blue { color: var(--blue); }
+.c-amber { color: var(--amber); }
+.c-red { color: var(--red); }
+.c-purple { color: var(--purple); }
+.c-dim { color: #475569; }
+.green-bg { background: linear-gradient(90deg, #16a34a, #34d399); }
+.cyan-bg { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.amber-bg { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.red-bg { background: linear-gradient(90deg, #dc2626, #f87171); }
+.dim { color: #475569 !important; }
 
 /* ============================================================
-   MODE 2 — 수평계 + OBD2 통합 HUD
+   MODE 1 — 일반 · 스포츠 듀얼 클러스터
    ============================================================ */
-.v2-top { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
-.v2-top .left { display: flex; gap: 8px; align-items: center; }
-.v2-top .right { display: flex; justify-content: flex-end; }
-.v2-center { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.v2-speed-pill { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 16px; border-radius: 999px; border: 1.5px solid rgba(56, 189, 248, .75); background: rgba(9, 16, 26, .9); box-shadow: 0 0 18px rgba(56, 189, 248, .18); }
-.v2-speed-pill #v2Speed { font-size: clamp(20px, min(2.9vw, 4.4vh), 32px); font-weight: 800; line-height: 1.05; }
-.v2-speed-pill .unit { font-size: clamp(9px, 1.45vh, 13px); font-weight: 800; color: var(--cyan); letter-spacing: 1px; }
-.spec-badge { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--line2); background: #0d141e; color: #cbd5e1; border-radius: 10px; padding: 6px 12px; font-size: clamp(10px, 1.6vh, 13px); font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap; }
-.spec-badge .dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; flex: none; }
-.spec-badge.on { border-color: rgba(52, 211, 153, .6); color: #d1fae5; }
-.spec-badge.on .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
-.spec-badge.demo { border-color: rgba(251, 191, 36, .75); color: #fde68a; }
-.spec-badge.demo .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.v1-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr .64fr 1fr; gap: 10px; }
+.dial-card {
+  position: relative; overflow: hidden; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 45%, #111c2b 0%, #0a1018 72%);
+  border: 1.5px solid var(--line2); border-radius: 22px;
+}
+.dial-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dial-center { position: relative; z-index: 2; text-align: center; pointer-events: none; }
+.dial-num { font-size: clamp(40px, min(6vw, 11vh), 82px); font-weight: 800; line-height: 1; letter-spacing: -2px; }
+.dial-unit { margin-top: 5px; font-size: clamp(11px, 1.7vh, 15px); font-weight: 800; color: var(--muted); letter-spacing: 1px; }
+.dial-sub { margin-top: 4px; font-size: clamp(9px, 1.4vh, 12px); font-weight: 700; color: #7d8ea3; }
+.v1-center { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
+.v1-clock { flex: none; text-align: center; font-size: clamp(12px, 1.9vh, 16px); font-weight: 800; color: #cbd5e1; letter-spacing: .3px; white-space: nowrap; }
+.v1-cvt-card {
+  flex: 1.15 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px 10px; border-radius: 18px; border-color: rgba(56, 189, 248, .55);
+  background: linear-gradient(180deg, #0e1a29 0%, #0a1018 100%);
+}
+.v1-cvt-label { font-size: clamp(11px, 1.7vh, 15px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
+.v1-cvt-val { font-size: clamp(34px, min(5vw, 9.2vh), 62px); font-weight: 800; line-height: 1; color: #7dd3fc; white-space: nowrap; }
+.v1-cvt-val.c-low { color: #38bdf8; }
+.v1-cvt-val.c-ok { color: #34d399; }
+.v1-cvt-val.c-warn { color: #fbbf24; }
+.v1-cvt-val.c-danger { color: #f87171; }
+.v1-cvt-val.c-none { color: #475569; }
+.v1-cvt-state {
+  font-size: clamp(9px, 1.35vh, 12px); font-weight: 800; padding: 3px 10px; border-radius: 999px;
+  background: #0c2a44; color: #7dd3fc; border: 1px solid #1b4a72; white-space: nowrap;
+}
+.v1-cvt-state.c-ok { background: #0b2a20; color: #6ee7b7; border-color: #1d5a45; }
+.v1-cvt-state.c-warn { background: #2a2210; color: #fcd34d; border-color: #5a4a15; }
+.v1-cvt-state.c-danger { background: #2a1416; color: #fca5a5; border-color: #5c2026; }
+.v1-cvt-bar { position: relative; width: 86%; height: 7px; display: flex; gap: 3px; margin-top: 3px; }
+.v1-cvt-bar i { display: block; height: 100%; border-radius: 4px; }
+.v1-cvt-bar i:nth-child(1) { flex: 50; background: #38bdf8; }
+.v1-cvt-bar i:nth-child(2) { flex: 40; background: #34d399; }
+.v1-cvt-bar i:nth-child(3) { flex: 10; background: #fbbf24; }
+.v1-cvt-bar i:nth-child(4) { flex: 20; background: #ef4444; }
+.v1-cvt-marker { position: absolute; top: -5px; width: 3px; height: 17px; background: #fff; border-radius: 2px; box-shadow: 0 0 6px rgba(255, 255, 255, .9); transform: translateX(-50%); left: 0; transition: left .2s; }
+.v1-cvt-marker.hide { opacity: 0; }
+.v1-mini-grid { flex: 1.55 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 8px; }
+.mini-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  padding: 4px 6px; min-height: 0; min-width: 0;
+  border: 1.5px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%);
+}
+.mini-card .ml { font-size: clamp(9.5px, 1.45vh, 13px); font-weight: 700; color: #8ea0b5; white-space: nowrap; }
+.mini-card .mv { font-size: clamp(16px, min(2.7vw, 4.1vh), 28px); font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.v1-bottom { flex: none; display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 10px; }
+.bbar { display: flex; flex-direction: column; gap: 4px; padding: 7px 14px 5px; border: 1.5px solid var(--line); border-radius: 14px; background: #0b121c; min-width: 0; }
+.bbar-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.bbar-l { font-size: clamp(10px, 1.5vh, 13px); font-weight: 700; color: #9fb0c3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bbar-l b { font-weight: 800; color: #dbe7f3; margin-left: 3px; }
+.bbar-v { font-size: clamp(15px, 2.2vh, 21px); font-weight: 800; white-space: nowrap; }
+.bbar-track { position: relative; height: 7px; border-radius: 4px; background: #1a2432; overflow: hidden; }
+.bbar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; width: 0%; transition: width .2s; }
+.bbar-scale { display: flex; justify-content: space-between; font-size: clamp(8px, 1.2vh, 10.5px); font-weight: 700; color: #5d6e82; }
 
+/* ============================================================
+   MODE 2 — 오프로드 수평계
+   ============================================================ */
+.v2-center-col { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; }
+.v2-speed-pill { flex: none; display: inline-flex; align-items: baseline; justify-content: center; gap: 6px; padding: 2px 12px; border-radius: 999px; border: 1.5px solid rgba(56, 189, 248, .75); background: rgba(9, 16, 26, .9); box-shadow: 0 0 18px rgba(56, 189, 248, .18); white-space: nowrap; }
+.v2-speed-pill #v2Speed { font-size: clamp(19px, min(2.8vw, 4.2vh), 30px); font-weight: 800; line-height: 1.05; }
+.v2-speed-pill .unit { font-size: clamp(9px, 1.4vh, 12px); font-weight: 800; color: var(--cyan); letter-spacing: 1px; }
 .v2-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr minmax(108px, 15%) 1fr; gap: 10px; }
 .v2-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 6px 10px; border: 1.5px solid #22324a; border-radius: 18px; background: linear-gradient(180deg, #0d141f 0%, #090f17 100%); min-height: 0; transition: border-color .2s, box-shadow .2s; }
 .v2-card.safe { border-color: rgba(56, 189, 248, .35); }
@@ -219,6 +226,7 @@ body[data-mode="settings"] #viewSettings { display: flex; }
 .v2-headline.danger { color: var(--red); }
 .v2-dial { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
 .v2-dial svg { height: 100%; width: 100%; max-width: 100%; max-height: 100%; }
+.v2-dial svg .v2-car-stroke { transition: stroke .2s; }
 .v2-label { flex: none; font-size: clamp(9px, 1.55vh, 13px); font-weight: 800; letter-spacing: .6px; }
 .v2-label.safe { color: var(--green); }
 .v2-label.warn { color: var(--amber); }
@@ -229,9 +237,8 @@ body[data-mode="settings"] #viewSettings { display: flex; }
 .v2-bar.safe { color: var(--green); }
 .v2-bar.warn { color: var(--amber); }
 .v2-bar.danger { color: var(--red); }
-.ruler-card { position: relative; border: 1.5px solid #1f2e44; border-radius: 18px; background: #0b121c; padding: 4px; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.ruler-card { position: relative; flex: 1 1 auto; border: 1.5px solid #1f2e44; border-radius: 18px; background: #0b121c; padding: 4px; display: flex; align-items: center; justify-content: center; min-height: 0; }
 .ruler-card svg { width: 100%; height: 100%; max-height: 100%; }
-
 .v2-bottom { flex: none; display: flex; flex-direction: column; gap: 4px; }
 .v2-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .strip-cell { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #0c131d; border: 1.5px solid #1e2d42; border-radius: 14px; padding: 7px 14px; min-width: 0; }
@@ -243,29 +250,242 @@ body[data-mode="settings"] #viewSettings { display: flex; }
 .sv.amber { color: var(--amber); }
 .sv.red { color: var(--red); }
 .sv.dim { color: #475569; }
-.v2-footnote { display: flex; justify-content: space-between; gap: 10px; font-size: clamp(8px, 1.35vh, 12px); color: #8294a8; font-weight: 600; padding: 0 4px; }
-.v2-footnote .foot-mode { color: var(--amber); }
-#v2FootLeft { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-footnote { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: clamp(8px, 1.35vh, 12px); color: #8294a8; font-weight: 600; padding: 0 4px; min-width: 0; }
+.v2-footnote .foot-mode { color: var(--amber); font-weight: 800; white-space: nowrap; }
+#v2FootLeft { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.v2-avg { color: #a7f3d0; font-weight: 800; white-space: nowrap; }
+.foot-mode { color: var(--amber); font-weight: 800; white-space: nowrap; }
 
 /* ============================================================
-   MODE 3 — BLE 진단 / UUID 스캐너
+   MODE 3 — 고속도로 크루즈
    ============================================================ */
-.v3-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.v3-top .left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.v3-title { font-size: clamp(13px, 2vh, 18px); font-weight: 800; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.v3-top .right { display: flex; align-items: center; gap: 8px; flex: none; }
+.v3-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: .86fr 1.3fr .86fr; gap: 10px; }
+.v3-col { display: grid; grid-template-rows: 1fr 1fr 1fr; gap: 10px; min-height: 0; min-width: 0; }
+.v3-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; position: relative;
+  padding: 6px 8px; min-height: 0; min-width: 0;
+  border: 1.5px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%);
+}
+.v3-card .k { font-size: clamp(10.5px, 1.65vh, 14px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
+.v3-card .cv { font-size: clamp(26px, min(4.4vw, 7.6vh), 50px); font-weight: 800; line-height: 1.05; white-space: nowrap; }
+.v3-card .cv .u { font-size: .42em; font-weight: 700; color: #8ea0b5; margin-left: 4px; }
+.v3-card .cs { font-size: clamp(9px, 1.35vh, 12px); font-weight: 700; color: #7d8ea3; white-space: nowrap; }
+.v3-card.avg-card { border-color: rgba(52, 211, 153, .5); }
+.v3-card.avg-card .cv { color: var(--green); }
+.v3-card.inst-card { border-color: rgba(52, 211, 153, .35); }
+.v3-card.inst-card .cv { color: #6ee7b7; }
+.v3-card.max-card { background: linear-gradient(180deg, #7f1d1d 0%, #450a0a 100%); border-color: #b91c1c; }
+.v3-card.max-card .k { color: #fecaca; }
+.v3-card.max-card .cv { color: #fff; }
+.v3-card.max-card .cs { color: #fca5a5; }
+.v3-trip-reset { position: absolute; right: 10px; top: 8px; appearance: none; background: none; border: 0; color: #7d8ea3; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; padding: 2px 4px; line-height: 1; }
+.v3-trip-reset:active { color: #e2e8f0; }
+.v3-gauge-card {
+  position: relative; overflow: hidden; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--line2); border-radius: 22px;
+  background: radial-gradient(circle at 50% 45%, #0e1b28 0%, #080d14 72%);
+}
+.v3-gauge-card .dial-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v3-speed-center { position: relative; z-index: 2; text-align: center; pointer-events: none; }
+.v3-speed-num { font-size: clamp(56px, min(9.5vw, 16vh), 112px); font-weight: 800; line-height: .92; letter-spacing: -3px; color: #eafff5; }
+.v3-speed-num.dim-val { color: #334155; }
+.v3-speed-unit { margin-top: 4px; font-size: clamp(11px, 1.8vh, 15px); font-weight: 800; color: var(--muted); letter-spacing: 1.2px; }
+.v3-speed-sub { margin-top: 2px; font-size: clamp(9px, 1.4vh, 12px); font-weight: 700; color: #7d8ea3; }
+.v3-pill {
+  position: absolute; bottom: 7%; left: 50%; transform: translateX(-50%); z-index: 3;
+  background: #0a1420; border: 1px solid rgba(52, 211, 153, .5); border-radius: 999px;
+  padding: 4px 16px; font-size: clamp(10px, 1.6vh, 14px); font-weight: 800; color: #a7f3d0; white-space: nowrap;
+}
+.v3-trio { justify-content: center; gap: 6px; }
+.v3-trio-title { font-size: clamp(10px, 1.6vh, 13.5px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
+.v3-trio-grid { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; align-items: center; }
+.v3-trio-grid > div { display: flex; flex-direction: column; align-items: center; gap: 2px; border-left: 1px solid #1e2d42; }
+.v3-trio-grid > div:first-child { border-left: 0; }
+.v3-trio-grid .tl { font-size: clamp(9px, 1.35vh, 11.5px); font-weight: 700; color: #8ea0b5; white-space: nowrap; }
+.v3-trio-grid .tv { font-size: clamp(15px, 2.5vh, 24px); font-weight: 800; white-space: nowrap; }
+
+/* ============================================================
+   MODE 4 — 야간 미니멀 레드 HUD
+   ============================================================ */
+body[data-mode="4"] .app { background: #000; }
+.v4-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1.55fr 1fr; gap: 12px; }
+.v4-side { display: grid; grid-template-rows: repeat(3, 1fr); gap: 12px; min-height: 0; min-width: 0; }
+.v4-card { display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 8px 20px; min-height: 0; min-width: 0; border: 1.5px solid #3b1518; border-radius: 18px; background: #060304; }
+.v4-card .l { font-size: clamp(10px, 1.55vh, 13px); color: #a16266; font-weight: 700; white-space: nowrap; }
+.v4-card .v { font-size: clamp(22px, min(3.3vw, 6vh), 40px); font-weight: 800; color: #ffe9e9; line-height: 1.08; text-align: right; white-space: nowrap; }
+.v4-card .v .u { font-size: .5em; color: #d98a8f; font-weight: 700; margin-left: 3px; }
+.v4-gauge { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.v4-gauge .dial-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v4-speed-center { position: relative; z-index: 2; text-align: center; pointer-events: none; }
+.v4-speed-num { font-size: clamp(66px, min(12vw, 23vh), 160px); font-weight: 800; line-height: .9; color: #fff; letter-spacing: -4px; }
+.v4-speed-num.dim-val { color: #3a1d20; }
+.v4-speed-unit { margin-top: 6px; color: #ef4444; font-size: clamp(14px, 2.2vh, 20px); font-weight: 800; letter-spacing: 2px; }
+.v4-foot { flex: none; text-align: center; font-size: clamp(10px, 1.5vh, 13px); color: #8a5054; font-weight: 700; }
+
+/* ============================================================
+   MODE 5 — P27 컬러 HUD
+   ============================================================ */
+.v5-main {
+  flex: 1 1 auto; min-height: 0; padding: clamp(8px, 1.6vh, 14px);
+  border: 2px solid #24364e; border-radius: 28px;
+  display: grid; grid-template-columns: .94fr 1.22fr; gap: 12px;
+  background: radial-gradient(circle at 30% 40%, #0d1826 0%, #080d14 72%);
+}
+.v5-left { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
+.v5-rings { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.v5-ring { position: relative; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.v5-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v5-ring-center { position: relative; z-index: 2; text-align: center; pointer-events: none; }
+.v5-ring-num { font-size: clamp(20px, min(3vw, 4.8vh), 34px); font-weight: 800; line-height: 1; white-space: nowrap; }
+.v5-ring-unit { font-size: clamp(9px, 1.35vh, 12px); font-weight: 800; color: #8ea0b5; margin-top: 2px; }
+.v5-ring-cap { font-size: clamp(9px, 1.3vh, 11.5px); font-weight: 700; color: #6f8196; margin-top: 1px; }
+.v5-compass { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 50px; border: 1.5px solid #1e2d42; border-radius: 14px; background: #0a1119; padding: 5px 10px; }
+.v5-compass-arrow { width: 34px; height: 34px; flex: none; }
+.v5-compass-dir { font-size: clamp(16px, 2.5vh, 24px); font-weight: 800; color: #e2e8f0; white-space: nowrap; }
+.v5-compass-deg { font-size: clamp(10px, 1.6vh, 14px); font-weight: 700; color: #8ea0b5; white-space: nowrap; }
+.v5-right { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
+.v5-info { flex: none; border: 1.5px solid #1e2d42; border-radius: 14px; background: #0b1320; padding: 6px 12px; text-align: center; font-size: clamp(10px, 1.65vh, 14px); font-weight: 700; color: #b9c7d8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v5-speed-box { flex: 1.5 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px; border: 1.5px solid rgba(56, 189, 248, .55); border-radius: 20px; background: linear-gradient(180deg, #0c1725 0%, #091019 100%); }
+.v5-speed-num { font-size: clamp(54px, min(9vw, 16vh), 112px); font-weight: 800; line-height: .9; letter-spacing: -3px; }
+.v5-speed-num.dim-val { color: #334155; }
+.v5-speed-unit { font-size: clamp(12px, 2vh, 18px); font-weight: 800; color: #7dd3fc; letter-spacing: 1.5px; align-self: flex-end; margin-bottom: 8%; }
+.v5-bottom { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: .72fr 1.28fr; gap: 8px; }
+.v5-volt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1.5px solid #1e2d42; border-radius: 16px; background: #0b1320; min-height: 0; min-width: 0; }
+.v5-volt .l { font-size: clamp(10px, 1.55vh, 13px); font-weight: 700; color: #8ea0b5; white-space: nowrap; }
+.v5-volt .v { font-size: clamp(24px, min(3.8vw, 6.4vh), 44px); font-weight: 800; color: #fbbf24; white-space: nowrap; }
+.v5-bars { display: flex; flex-direction: column; justify-content: center; gap: 10px; border: 1.5px solid #1e2d42; border-radius: 16px; background: #0b1320; padding: 8px 14px; min-height: 0; min-width: 0; }
+.v5-bar-row { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.v5-bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: clamp(10px, 1.55vh, 13px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
+.v5-bar-head b { font-size: 1.25em; font-weight: 800; }
+.v5-bar-track { height: 8px; border-radius: 4px; background: #1a2432; overflow: hidden; }
+.v5-bar-fill { height: 100%; border-radius: 4px; width: 0%; transition: width .2s; }
+
+/* ============================================================
+   MODE 6 — 세로 풀사이즈 (S23 울트라 · 590×1280)
+   ============================================================ */
+#view6 { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.v6-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.v6-clock { flex: none; text-align: center; font-size: clamp(12px, 2.5vw, 18px); font-weight: 700; color: #b9c7d8; letter-spacing: .3px; white-space: nowrap; }
+.v6-gauge { position: relative; flex: 1.15 1 0; min-height: 200px; display: flex; align-items: center; justify-content: center; }
+.v6-gauge .dial-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v6-speed-center { position: relative; z-index: 2; text-align: center; pointer-events: none; }
+.v6-speed-num { font-size: clamp(64px, 17vw, 108px); font-weight: 800; line-height: .9; letter-spacing: -3px; }
+.v6-speed-num.dim-val { color: #334155; }
+.v6-speed-unit { margin-top: 4px; font-size: clamp(14px, 3.4vw, 20px); font-weight: 800; color: #7dd3fc; letter-spacing: 2px; }
+.v6-speed-sub { margin-top: 2px; font-size: clamp(10px, 2.2vw, 13px); font-weight: 700; color: #7d8ea3; }
+.v6-rpm-card { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 10px 16px; border: 1.5px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%); }
+.v6-rpm-top { display: flex; justify-content: space-between; align-items: baseline; }
+.v6-rpm-top .l { font-size: clamp(11px, 2.5vw, 15px); font-weight: 700; color: #9fb0c3; }
+.v6-rpm-top .v { font-size: clamp(18px, 4.4vw, 28px); font-weight: 800; white-space: nowrap; }
+.v6-rpm-top .v small { font-size: .5em; font-weight: 700; color: #8ea0b5; margin-left: 3px; }
+.v6-rpm-segs { display: flex; gap: 3px; height: 14px; }
+.v6-rpm-segs i { flex: 1 1 0; border-radius: 3px; background: #16222f; display: block; }
+.v6-rpm-segs i.lit { background: linear-gradient(90deg, #0ea5e9, #38bdf8); box-shadow: 0 0 6px rgba(56, 189, 248, .6); }
+.v6-rpm-segs i.lit.red { background: linear-gradient(90deg, #dc2626, #f87171); box-shadow: 0 0 6px rgba(248, 113, 113, .7); }
+.v6-cvt { flex: none; display: flex; flex-direction: column; gap: 7px; padding: 10px 16px 12px; border-color: rgba(56, 189, 248, .6); border-radius: 18px; background: linear-gradient(180deg, #0e1a29 0%, #0a1018 100%); }
+.v6-cvt-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.v6-cvt-title { font-size: clamp(11px, 2.5vw, 15px); font-weight: 700; color: #9fb0c3; }
+.v6-cvt-state { display: inline-block; margin-top: 5px; font-size: clamp(10px, 2.1vw, 12.5px); font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #0c2a44; color: #7dd3fc; border: 1px solid #1b4a72; white-space: nowrap; }
+.v6-cvt-state.c-ok { background: #0b2a20; color: #6ee7b7; border-color: #1d5a45; }
+.v6-cvt-state.c-warn { background: #2a2210; color: #fcd34d; border-color: #5a4a15; }
+.v6-cvt-state.c-danger { background: #2a1416; color: #fca5a5; border-color: #5c2026; }
+.v6-cvt-val { font-size: clamp(34px, 9vw, 56px); font-weight: 800; line-height: 1; color: #7dd3fc; white-space: nowrap; }
+.v6-cvt-val.c-low { color: #38bdf8; }
+.v6-cvt-val.c-ok { color: #34d399; }
+.v6-cvt-val.c-warn { color: #fbbf24; }
+.v6-cvt-val.c-danger { color: #f87171; }
+.v6-cvt-val.c-none { color: #475569; }
+.v6-cvt-bar { position: relative; display: flex; gap: 3px; height: 9px; }
+.v6-cvt-bar i { display: block; height: 100%; border-radius: 4px; }
+.v6-cvt-bar i:nth-child(1) { flex: 50; background: #38bdf8; }
+.v6-cvt-bar i:nth-child(2) { flex: 40; background: #34d399; }
+.v6-cvt-bar i:nth-child(3) { flex: 10; background: #fbbf24; }
+.v6-cvt-bar i:nth-child(4) { flex: 20; background: #ef4444; }
+.v6-cvt-marker { position: absolute; top: -5px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #fff; transform: translateX(-50%); left: 0; transition: left .2s; filter: drop-shadow(0 0 4px rgba(255, 255, 255, .8)); }
+.v6-cvt-marker.hide { opacity: 0; }
+.v6-grid { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.v6-tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 9px; border: 1.5px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%); min-width: 0; min-height: 92px; justify-content: center; }
+.v6-tile .tl { font-size: clamp(10px, 2.3vw, 13px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
+.v6-tile .tv { font-size: clamp(24px, 6.2vw, 36px); font-weight: 800; line-height: 1.05; white-space: nowrap; }
+.v6-tile .ts { font-size: clamp(9px, 2vw, 11.5px); font-weight: 700; color: #7d8ea3; text-align: right; white-space: nowrap; }
+.v6-tile.tall { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.v6-tile.tall > div:first-child { display: flex; flex-direction: column; gap: 2px; }
+.v6-strip { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #0b121c; border: 1.5px solid var(--line); border-radius: 16px; padding: 8px 6px; }
+.v6-strip > div { display: flex; flex-direction: column; align-items: center; gap: 1px; border-left: 1px solid #1e2d42; min-width: 0; }
+.v6-strip > div:first-child { border-left: 0; }
+.v6-strip .sl { font-size: clamp(9px, 2.1vw, 12px); font-weight: 700; color: #8ea0b5; white-space: nowrap; }
+.v6-strip .sv { font-size: clamp(14px, 3.4vw, 20px); font-weight: 800; white-space: nowrap; }
+
+/* ============================================================
+   SETTINGS VIEW
+   ============================================================ */
+#viewSettings { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 24px; }
+.set-header { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 5; background: rgba(6, 9, 14, .96); padding: 2px 0 4px; }
+.set-header .left { display: flex; justify-content: flex-start; }
+.set-title { font-size: clamp(15px, 2.3vh, 20px); font-weight: 800; text-align: center; white-space: nowrap; }
+.set-grid { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.set-card { background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%); border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 13px 11px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.set-card h2 { margin: 0; font-size: clamp(12.5px, 1.9vh, 16px); font-weight: 800; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.set-card.c1 { border-color: rgba(56, 189, 248, .55); }
+.set-card.c1 h2 { color: #7dd3fc; }
+.set-card.c2 { border-color: rgba(52, 211, 153, .55); }
+.set-card.c2 h2 { color: #6ee7b7; }
+.set-card.c3 { border-color: rgba(251, 191, 36, .6); }
+.set-card.c3 h2 { color: #fcd34d; }
+.set-card.c4 { border-color: rgba(167, 139, 250, .6); }
+.set-card.c4 h2 { color: #c4b5fd; }
+.set-row { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
+.set-row > * { flex: 1 1 0; min-width: 0; }
+.set-row .btn { padding: 9px 8px; font-size: clamp(11px, 1.6vh, 14px); text-align: center; border-radius: 11px; }
+.set-sub { font-size: clamp(10.5px, 1.5vh, 13px); font-weight: 700; color: #8ea0b5; margin-bottom: -3px; }
+.set-hint { font-size: clamp(10px, 1.45vh, 12.5px); color: #7d8ea3; font-weight: 600; line-height: 1.45; }
+.btn.big-btn { width: 100%; padding: 13px 10px; font-size: clamp(14px, 2.1vh, 18px); font-weight: 800; border-radius: 13px; flex: none; }
+.set-conn { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--line2); background: #0d141e; color: #cbd5e1; border-radius: 12px; padding: 9px 12px; font-size: clamp(11px, 1.6vh, 14px); font-weight: 800; white-space: nowrap; overflow: hidden; min-width: 0; }
+.set-conn .dot { width: 10px; height: 10px; border-radius: 50%; background: #64748b; flex: none; }
+.set-conn.connected { border-color: rgba(52, 211, 153, .7); background: rgba(16, 185, 129, .12); color: #d1fae5; }
+.set-conn.connected .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.set-conn.connecting { border-color: rgba(251, 191, 36, .7); color: #fde68a; }
+.set-conn.connecting .dot { background: var(--amber); animation: blink .5s infinite alternate; }
+.set-conn.demo { border-color: rgba(251, 191, 36, .8); background: rgba(251, 191, 36, .12); color: #fde68a; }
+.set-conn.demo .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.set-result { border: 1px solid #1c3a30; background: #0a1411; color: #86efac; border-radius: 10px; padding: 8px 11px; font-size: clamp(11px, 1.6vh, 13.5px); font-weight: 700; line-height: 1.4; word-break: break-word; }
+.set-result.warn { border-color: rgba(251, 191, 36, .55); background: rgba(251, 191, 36, .08); color: #fde68a; }
+.set-result.err { border-color: rgba(248, 113, 113, .6); background: rgba(248, 113, 113, .08); color: #fca5a5; }
+.set-result.dim { border-color: var(--line); background: #0a1119; color: #8ea0b5; }
+.set-codes { font-size: clamp(10.5px, 1.5vh, 13px); font-weight: 800; color: var(--amber); font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-word; }
+.set-codes:empty { display: none; }
+.sw-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0a1119; border: 1px solid #22324a; border-radius: 11px; padding: 8px 10px; color: #dbe7f3; cursor: pointer; font-family: inherit; text-align: left; min-width: 0; }
+.sw-item:active { background: #101b2a; }
+.sw-item .sw-name { font-size: clamp(10.5px, 1.6vh, 14px); font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.switch { position: relative; flex: none; width: 66px; height: 27px; border-radius: 999px; background: #2b3a4d; border: 1px solid #3b4d64; transition: background .15s, border-color .15s; }
+.switch .sw-txt { position: absolute; top: 0; line-height: 25px; font-size: 10px; font-weight: 800; letter-spacing: .4px; color: #cbd5e1; }
+.switch:not(.on) .sw-txt { right: 8px; }
+.switch.on { background: #059669; border-color: #34d399; }
+.switch.on .sw-txt { left: 9px; color: #ecfdf5; }
+.switch .knob { position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 50%; background: #f8fafc; transition: left .15s; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+.switch.on .knob { left: 42px; }
+.seg3 { display: flex; gap: 6px; }
+.seg-btn { flex: 1 1 0; appearance: none; border: 1.5px solid #26364c; background: #0a1119; color: #9fb0c3; border-radius: 11px; padding: 9px 6px; font-size: clamp(11px, 1.6vh, 14px); font-weight: 800; cursor: pointer; font-family: inherit; text-align: center; }
+.seg-btn.on { border-color: var(--green); background: rgba(52, 211, 153, .14); color: #a7f3d0; box-shadow: 0 0 10px rgba(52, 211, 153, .2); }
+.set-note { flex: none; display: flex; justify-content: space-between; gap: 10px; font-size: clamp(10px, 1.45vh, 12px); color: #8294a8; font-weight: 600; padding: 2px 4px 0; }
+.diag-panel { flex: none; display: flex; flex-direction: column; gap: 8px; border: 1.5px solid #22324a; border-radius: 16px; background: #0a1119; padding: 10px 12px 12px; }
+.diag-panel[hidden] { display: none; }
+.diag-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.diag-head .diag-title { font-size: clamp(12px, 1.8vh, 15px); font-weight: 800; color: #cbd5e1; }
+.diag-head .muted { color: #7d8ea3; font-size: 11.5px; font-weight: 600; }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line2); background: #0d141e; color: #9fb0c3; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .pill.on { border-color: rgba(52, 211, 153, .6); color: #a7f3d0; }
 .pill.err { border-color: rgba(248, 113, 113, .6); color: #fca5a5; }
-.v3-warn { flex: none; border: 1.5px solid rgba(251, 191, 36, .65); background: rgba(251, 191, 36, .08); color: #fde68a; border-radius: 12px; padding: 7px 12px; font-size: 12px; font-weight: 600; line-height: 1.45; }
-.v3-warn strong { color: #fff7d6; }
-.v3-warn[hidden] { display: none; }
-.v3-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: .95fr 1.15fr; gap: 10px; }
-.v3-card { background: #0c131d; border: 1.5px solid #1e2d42; border-radius: 14px; padding: 8px 11px; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-.v3-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; color: #cbd5e1; margin-bottom: 5px; flex: none; }
-.v3-card-head .muted { color: #7d8ea3; font-weight: 600; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.diag-warn { border: 1.5px solid rgba(251, 191, 36, .65); background: rgba(251, 191, 36, .08); color: #fde68a; border-radius: 12px; padding: 7px 12px; font-size: 12px; font-weight: 600; line-height: 1.45; }
+.diag-warn strong { color: #fff7d6; }
+.diag-warn[hidden] { display: none; }
+.diag-grid { display: grid; grid-template-columns: .95fr 1.15fr; gap: 10px; height: clamp(240px, 44vh, 420px); }
+.diag-card { background: #0c131d; border: 1.5px solid #1e2d42; border-radius: 14px; padding: 8px 11px; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.diag-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; color: #cbd5e1; margin-bottom: 5px; flex: none; }
+.diag-card-head .muted { color: #7d8ea3; font-weight: 600; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .uuid-hint { flex: none; font-size: 10.5px; color: #6f8196; margin-bottom: 5px; font-weight: 600; }
-.services { overflow: hidden; }
+.diag-services { overflow: hidden; }
 .services-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.5; -webkit-overflow-scrolling: touch; user-select: text; -webkit-user-select: text; }
 .services-list .empty { color: #7d8ea3; font-family: inherit; font-size: 12px; padding: 10px 4px; line-height: 1.6; }
 .svc { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; background: #0a1018; }
@@ -280,37 +500,35 @@ body[data-mode="settings"] #viewSettings { display: flex; }
 .role { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 5px; font-size: 10px; font-weight: 800; }
 .role.w { background: var(--amber); color: #1a1403; }
 .role.n { background: var(--green); color: #04150e; }
-.v3-right { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; min-height: 0; }
-.dtc-btns { display: flex; gap: 8px; margin-bottom: 5px; }
-.dtc-result { font-size: 12px; font-weight: 700; color: #cbd5e1; word-break: break-word; min-height: 16px; }
-.log-card { overflow: hidden; }
-.log { flex: 1 1 auto; min-height: 0; overflow-y: auto; background: #070c12; border: 1px solid #162033; border-radius: 9px; padding: 6px 9px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.5; user-select: text; -webkit-user-select: text; -webkit-overflow-scrolling: touch; }
+.diag-right { display: grid; grid-template-rows: 1fr auto; gap: 8px; min-height: 0; }
+.diag-log-card { overflow: hidden; }
+.diag-log { flex: 1 1 auto; min-height: 0; overflow-y: auto; background: #070c12; border: 1px solid #162033; border-radius: 9px; padding: 6px 9px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.5; user-select: text; -webkit-user-select: text; -webkit-overflow-scrolling: touch; }
 .log-line { white-space: pre-wrap; word-break: break-word; }
 .log-line.sys { color: #94a3b8; }
 .log-line.tx { color: var(--cyan); }
 .log-line.rx { color: #6ee7b7; }
 .log-line.err { color: var(--red); }
-.cmd-card form { display: flex; gap: 6px; }
-.cmd-card input { flex: 1 1 auto; min-width: 0; background: #070c12; color: #e2e8f0; border: 1.5px solid var(--line2); border-radius: 9px; padding: 8px 10px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; outline: none; user-select: text; -webkit-user-select: text; }
-.cmd-card input:focus { border-color: var(--cyan); }
+.diag-cmd-card form { display: flex; gap: 6px; }
+.diag-cmd-card input { flex: 1 1 auto; min-width: 0; background: #070c12; color: #e2e8f0; border: 1.5px solid var(--line2); border-radius: 9px; padding: 8px 10px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; outline: none; user-select: text; -webkit-user-select: text; }
+.diag-cmd-card input:focus { border-color: var(--cyan); }
 .quick-cmds { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .chip { appearance: none; border: 1px solid var(--line2); background: #0f1722; color: #cbd5e1; border-radius: 7px; padding: 3px 8px; font-size: 11px; font-weight: 700; font-family: inherit; cursor: pointer; }
 .chip:active { background: #1b2a3e; }
 
 /* ============================================================
-   MENU OVERLAY
+   MENU OVERLAY / TOAST
    ============================================================ */
 .menu-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 12, .74); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 14px; }
 .menu-backdrop[hidden] { display: none; }
-.menu-sheet { width: min(560px, 96vw); max-height: 94vh; max-height: 94dvh; overflow-y: auto; background: #0d151f; border: 1.5px solid var(--line2); border-radius: 20px; padding: 15px 17px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+.menu-sheet { width: min(600px, 96vw); max-height: 94vh; max-height: 94dvh; overflow-y: auto; background: #0d151f; border: 1.5px solid var(--line2); border-radius: 20px; padding: 15px 17px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
 .menu-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
 .menu-title { font-size: 18px; font-weight: 800; }
 .menu-sub { font-size: 12px; color: #9fb0c3; margin-top: 3px; font-weight: 600; }
 .menu-section-title { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #7d8ea3; margin: 11px 0 6px; }
-.mode-list { display: flex; flex-direction: column; gap: 7px; }
-.mode-option { display: flex; gap: 10px; align-items: center; text-align: left; width: 100%; background: #0a1119; border: 1.5px solid #22324a; border-radius: 12px; padding: 8px 11px; color: #dbe7f3; font-family: inherit; cursor: pointer; }
-.mode-option b { flex: none; width: 34px; height: 34px; border-radius: 9px; background: #132235; color: var(--cyan); display: flex; align-items: center; justify-content: center; font-size: 13px; }
-.mode-option strong { display: block; font-size: 14px; }
+.mode-list { display: flex; flex-direction: column; gap: 6px; }
+.mode-option { display: flex; gap: 10px; align-items: center; text-align: left; width: 100%; background: #0a1119; border: 1.5px solid #22324a; border-radius: 12px; padding: 7px 10px; color: #dbe7f3; font-family: inherit; cursor: pointer; }
+.mode-option b { flex: none; width: 34px; height: 34px; border-radius: 9px; background: #132235; color: var(--cyan); display: flex; align-items: center; justify-content: center; font-size: 12px; }
+.mode-option strong { display: block; font-size: 13.5px; }
 .mode-option small { display: block; font-size: 11px; color: #8798ab; margin-top: 1px; line-height: 1.35; }
 .mode-option.active { border-color: var(--cyan); background: rgba(56, 189, 248, .1); }
 .mode-option.active b { background: var(--cyan); color: #04121c; }
@@ -321,196 +539,49 @@ body[data-mode="settings"] #viewSettings { display: flex; }
 .menu-note strong { color: #dbe7f3; }
 .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: rgba(15, 23, 35, .96); border: 1.5px solid var(--cyan); color: #e2f1ff; border-radius: 999px; padding: 9px 18px; font-size: 13px; font-weight: 700; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: 92vw; text-align: center; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-.rotate-hint { display: none; }
-
-/* ============================================================
-   SHARED TOP BAR (1~4모드)
-   ============================================================ */
-.topbar { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
-.topbar .left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.topbar .center { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.topbar .right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
-.topbar .lights-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-.c-green { color: var(--green); }
-.c-cyan { color: var(--cyan); }
-.c-blue { color: #60a5fa; }
-.c-amber { color: var(--amber); }
-.c-red { color: var(--red); }
-.c-purple { color: var(--purple); }
-.c-dim { color: #475569; }
-
-/* ============================================================
-   MODE 2 — QM6 SUV 실루엣 색상 스트로크
-   ============================================================ */
-.v2-dial svg .v2-car-stroke { transition: stroke .2s; }
-
-/* ============================================================
-   MODE 3 — 고속도로 크루즈 (야간 눈부심 최소화)
-   ============================================================ */
-body[data-mode="3"] .app { background: radial-gradient(1200px 620px at 50% -12%, #0a1420 0%, rgba(4, 7, 11, 0) 60%), #04070b; }
-.v3-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: .82fr 1.36fr .82fr; gap: 10px; }
-.v3-side { display: grid; grid-template-rows: 1fr 1fr; gap: 10px; min-height: 0; }
-.cm-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 8px; min-height: 0; gap: 2px; }
-.cm-label { font-size: clamp(11px, 1.9vh, 16px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
-.cm-val { font-size: clamp(26px, min(4.6vw, 8vh), 50px); font-weight: 800; line-height: 1.05; letter-spacing: -.5px; }
-.cm-sub { font-size: clamp(9px, 1.4vh, 12px); font-weight: 600; color: #7d8ea3; white-space: nowrap; }
-.cm-card.fuel-card { border-color: rgba(52, 211, 153, .45); }
-.cm-card.fuel-card .cm-val { color: var(--green); }
-.cm-card.avg-card { border-color: rgba(96, 165, 250, .5); }
-.cm-card.avg-card .cm-val { color: #60a5fa; }
-.cm-card.cool-card { border-color: rgba(52, 211, 153, .45); }
-.cm-card.cool-card .cm-val, .cm-card.cool-card .cm-sub { color: var(--green); }
-.cm-card.cool-card.warn { border-color: rgba(251, 191, 36, .85); }
-.cm-card.cool-card.warn .cm-val, .cm-card.cool-card.warn .cm-sub { color: var(--amber); }
-.cm-card.cool-card.danger { border-color: rgba(248, 113, 113, .95); box-shadow: inset 0 0 28px rgba(248, 113, 113, .14); }
-.cm-card.cool-card.danger .cm-val, .cm-card.cool-card.danger .cm-sub { color: var(--red); }
-.cm-card.volt-card { border-color: rgba(56, 189, 248, .5); }
-.cm-card.volt-card .cm-val, .cm-card.volt-card .cm-sub { color: var(--cyan); }
-.cm-card.volt-card.warn { border-color: rgba(251, 191, 36, .85); }
-.cm-card.volt-card.warn .cm-val, .cm-card.volt-card.warn .cm-sub { color: var(--amber); }
-.cm-card.volt-card.danger { border-color: rgba(248, 113, 113, .95); box-shadow: inset 0 0 28px rgba(248, 113, 113, .14); }
-.cm-card.volt-card.danger .cm-val, .cm-card.volt-card.danger .cm-sub { color: var(--red); }
-.cm-card.nodata .cm-val, .cm-card.nodata .cm-sub { color: #475569 !important; }
-.v3-speed-card { display: flex; flex-direction: column; align-items: center; justify-content: center; border-color: rgba(56, 189, 248, .55); box-shadow: inset 0 0 40px rgba(56, 189, 248, .06); }
-.v3-speed { font-size: clamp(64px, min(15vw, 27vh), 168px); font-weight: 800; line-height: .9; letter-spacing: -4px; }
-.v3-speed.dim-val { color: #334155; }
-.v3-speed-sub { margin-top: 6px; font-size: clamp(11px, 1.9vh, 16px); font-weight: 800; color: var(--cyan); letter-spacing: 1.4px; }
-.v3-strip { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.v3-trip-reset { appearance: none; background: none; border: 0; color: #7d8ea3; font-family: inherit; font-size: inherit; font-weight: 700; cursor: pointer; padding: 0 0 0 6px; text-decoration: underline dotted; text-underline-offset: 2px; }
-.v3-trip-reset:active { color: #cbd5e1; }
-
-/* ============================================================
-   MODE 4 — 엔진 · 컨디션 그래프
-   ============================================================ */
-.v4-grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; }
-.g-card { display: flex; flex-direction: column; padding: 9px 13px 10px; min-height: 0; border-color: rgba(56, 189, 248, .28); }
-.g-head { flex: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
-.g-head > div:first-child { flex: 1 1 auto; min-width: 0; }
-.g-title { font-size: clamp(13px, 2.1vh, 19px); font-weight: 800; color: #e8f0f8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.g-sub { font-size: clamp(9px, 1.4vh, 12px); font-weight: 600; color: #8ea0b5; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.g-val { flex: none; font-size: clamp(24px, min(4vw, 7vh), 44px); font-weight: 800; line-height: 1; white-space: nowrap; letter-spacing: -.5px; }
-.g-chart { flex: 1 1 auto; min-height: 0; background: #070c12; border: 1px solid #162033; border-radius: 10px; padding: 3px; }
-.g-svg { display: block; width: 100%; height: 100%; }
-
-/* ============================================================
-   SETTINGS VIEW
-   ============================================================ */
-#viewSettings { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 64px; }
-.set-header { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 5; background: rgba(6, 9, 14, .96); padding: 2px 0 4px; }
-.set-header .left { display: flex; justify-content: flex-start; }
-.set-title { font-size: clamp(14px, 2.3vh, 20px); font-weight: 800; text-align: center; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.set-title .t-short { display: none; }
-.set-grid { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.set-card { background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%); border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 13px 11px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.set-card h2 { margin: 0; font-size: clamp(12.5px, 1.95vh, 17px); font-weight: 800; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.set-card.c1 { border-color: rgba(56, 189, 248, .55); }
-.set-card.c1 h2 { color: #7dd3fc; }
-.set-card.c2 { border-color: rgba(52, 211, 153, .55); }
-.set-card.c2 h2 { color: #6ee7b7; }
-.set-card.c3 { border-color: rgba(251, 191, 36, .6); }
-.set-card.c3 h2 { color: #fcd34d; }
-.set-card.c4 { border-color: rgba(167, 139, 250, .6); }
-.set-card.c4 h2 { color: #c4b5fd; }
-.set-row { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
-.set-row .btn { flex: 1 1 0; padding: 9px 8px; font-size: clamp(11px, 1.6vh, 14px); text-align: center; border-radius: 11px; }
-.set-row .btn.green { border-color: rgba(52, 211, 153, .7); color: #a7f3d0; background: #0b1b17; }
-.set-row .btn.purple { border-color: rgba(167, 139, 250, .75); color: #ddd6fe; background: #151226; }
-.set-row .btn.blue { border-color: rgba(56, 189, 248, .7); color: #bae6fd; background: #0b1724; }
-.set-conn { flex: 1.25 1 0; display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--line2); background: #0d141e; color: #cbd5e1; border-radius: 11px; padding: 8px 10px; font-size: clamp(10.5px, 1.55vh, 13.5px); font-weight: 800; white-space: nowrap; overflow: hidden; min-width: 0; }
-.set-conn .dot { width: 10px; height: 10px; border-radius: 50%; background: #64748b; flex: none; }
-.set-conn.connected { border-color: rgba(52, 211, 153, .7); background: rgba(16, 185, 129, .12); color: #d1fae5; }
-.set-conn.connected .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
-.set-conn.connecting { border-color: rgba(251, 191, 36, .7); color: #fde68a; }
-.set-conn.connecting .dot { background: var(--amber); animation: blink .5s infinite alternate; }
-.set-conn.demo { border-color: rgba(251, 191, 36, .8); background: rgba(251, 191, 36, .12); color: #fde68a; }
-.set-conn.demo .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-.set-result { border: 1px solid #1c3a30; background: #0a1411; color: #86efac; border-radius: 10px; padding: 8px 11px; font-size: clamp(11px, 1.6vh, 13.5px); font-weight: 700; line-height: 1.4; word-break: break-word; }
-.set-result.warn { border-color: rgba(251, 191, 36, .55); background: rgba(251, 191, 36, .08); color: #fde68a; }
-.set-result.err { border-color: rgba(248, 113, 113, .6); background: rgba(248, 113, 113, .08); color: #fca5a5; }
-.set-result.dim { border-color: var(--line); background: #0a1119; color: #8ea0b5; }
-.set-codes { font-size: clamp(10.5px, 1.5vh, 13px); font-weight: 800; color: var(--amber); font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-word; }
-.set-codes:empty { display: none; }
-.sw-item { flex: 1 1 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0a1119; border: 1px solid #22324a; border-radius: 11px; padding: 8px 10px; color: #dbe7f3; cursor: pointer; font-family: inherit; text-align: left; min-width: 0; }
-.sw-item:active { background: #101b2a; }
-.sw-item .sw-name { font-size: clamp(10.5px, 1.6vh, 14px); font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.switch { position: relative; flex: none; width: 72px; height: 28px; border-radius: 999px; background: #2b3a4d; border: 1px solid #3b4d64; transition: background .15s, border-color .15s; }
-.switch .sw-txt { position: absolute; top: 0; line-height: 26px; font-size: 10.5px; font-weight: 800; letter-spacing: .4px; color: #cbd5e1; }
-.switch:not(.on) .sw-txt { right: 9px; }
-.switch.on { background: #059669; border-color: #34d399; }
-.switch.on .sw-txt { left: 10px; color: #ecfdf5; }
-.switch .knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #f8fafc; transition: left .15s; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
-.switch.on .knob { left: 47px; }
-.set-note { flex: none; display: flex; justify-content: space-between; gap: 10px; font-size: clamp(10px, 1.45vh, 12px); color: #8294a8; font-weight: 600; padding: 2px 4px 0; }
-.diag-panel { flex: none; display: flex; flex-direction: column; gap: 8px; border: 1.5px solid #22324a; border-radius: 16px; background: #0a1119; padding: 10px 12px 12px; }
-.diag-panel[hidden] { display: none; }
-.diag-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.diag-head .diag-title { font-size: clamp(12px, 1.8vh, 15px); font-weight: 800; color: #cbd5e1; }
-.diag-head .muted { color: #7d8ea3; font-size: 11.5px; font-weight: 600; }
-.diag-grid { display: grid; grid-template-columns: .95fr 1.15fr; gap: 10px; height: clamp(240px, 44vh, 420px); }
-.diag-right { display: grid; grid-template-rows: 1fr auto; gap: 8px; min-height: 0; }
 
 /* ---------- compact landscape heights ---------- */
 @media (max-height: 470px) {
   .app { padding: 6px 8px; gap: 6px; }
   .view { gap: 6px; }
-  .v1-main, .v2-main, .v3-main, .v4-grid, .set-grid, .diag-grid { gap: 7px; }
-  .v1-right, .v1-mid, .v1-mid-row, .v2-strip, .v3-side, .v3-strip, .diag-right { gap: 6px; }
-  .card, .v2-card, .ruler-card, .strip-cell, .v3-card, .set-card, .diag-panel, .g-card, .cm-card { border-radius: 12px; }
-  .row-card { padding: 5px 12px; }
-  .v1-foot { padding: 5px 12px; border-radius: 10px; }
+  .v1-main, .v1-bottom, .v2-main, .v3-main, .v4-main, .set-grid, .diag-grid { gap: 7px; }
+  .v1-center, .v1-mini-grid, .v1-bottom, .v2-strip, .v3-col, .v4-side, .v5-right, .v5-left, .v5-bottom, .diag-right { gap: 6px; }
+  .card, .v2-card, .ruler-card, .strip-cell, .diag-card, .set-card, .diag-panel, .v3-card, .mini-card, .bbar, .dial-card, .v3-gauge-card { border-radius: 12px; }
   .strip-cell { padding: 5px 11px; }
-  .btn, .obd-badge, .spec-badge { padding: 5px 10px; }
-  .lights { padding: 4px 11px; }
-  .v2-speed-pill { padding: 2px 13px; }
-  .v3-card { padding: 6px 9px; }
+  .btn.mode-open, .btn.gear-btn, .btn.zero-btn, .stat-pill { height: 34px; }
+  .btn.mode-open, .btn.gear-btn, .btn.zero-btn { padding: 0 11px; }
+  .stat-pill { padding: 0 10px 0 8px; }
   .set-card { padding: 8px 10px; gap: 6px; }
   .set-row .btn, .sw-item, .set-conn { padding: 6px 8px; }
   .menu-sheet { padding: 12px 14px; }
 }
 @media (max-height: 370px) {
-  .v2-footnote, .lights-text { display: none; }
+  .v2-footnote { display: none; }
+  .v1-cvt-bar, .v1-cvt-state { display: none; }
 }
 
-/* ---------- portrait fallback (installed app forces landscape) ---------- */
-@media (orientation: portrait) and (max-width: 760px) {
-  body { overflow-y: auto; }
-  .app { height: auto; min-height: 100vh; min-height: 100dvh; }
-  .view { min-height: auto; }
-  .rotate-hint { display: block; flex: none; text-align: center; font-size: 12px; color: #fde68a; background: rgba(251, 191, 36, .1); border: 1px solid rgba(251, 191, 36, .4); border-radius: 10px; padding: 6px; font-weight: 700; }
-  .topbar, .v1-top, .v2-top, .v3-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
-  .topbar .right, .v1-top .right { justify-content: flex-start; }
-  .topbar .left, .topbar .right, .v1-top .left, .v1-top .right { flex: 1 1 auto; }
-  .v1-main, .v2-main, .v3-main, .v4-grid, .set-grid, .diag-grid { grid-template-columns: 1fr; }
-  .v4-grid { grid-template-rows: none; }
-  .g-card { min-height: 170px; }
-  .cm-card { min-height: 96px; }
-  .v3-speed-card { min-height: 150px; }
-  .diag-grid { height: auto; }
-  .services { min-height: 220px; }
-  .log { min-height: 180px; }
-  .rpm-card { min-height: 230px; }
-  .speed-card { min-height: 150px; padding: 10px 0; }
-  .mini { min-height: 84px; }
-  .row-card { min-height: 52px; }
-  .v2-card { min-height: 230px; }
-  .ruler-card { min-height: 200px; }
-  .v3-right { grid-template-rows: auto 280px auto; }
-  .services { min-height: 220px; }
-}
-
-/* ---------- narrow phones (360~420px) : 세팅 화면 글자 잘림 · 토스트 겹침 방지 ---------- */
-@media (max-width: 600px) {
-  .set-header { grid-template-columns: auto 1fr auto; gap: 6px; }
-  .set-header .left .btn { font-size: 12px; padding: 6px 9px; }
-  .set-title { font-size: 17px; max-width: 100%; }
-  .set-title .t-long { display: none; }
-  .set-title .t-short { display: inline; }
-  .set-card h2 { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
-  .set-row { flex-wrap: wrap; }
-  .set-row.conn-row .set-conn { flex: 1 1 100%; justify-content: center; white-space: nowrap; overflow: visible; }
+/* ---------- narrow / portrait phones ---------- */
+@media (max-width: 720px) {
+  .topbar { gap: 5px; }
+  .btn.mode-open { font-size: 12.5px; padding: 0 9px; }
+  .btn.gear-btn { font-size: 12.5px; padding: 0 9px; }
+  .btn.zero-btn { font-size: 12px; padding: 0 8px; }
+  .stat-pill { padding: 0 8px 0 7px; gap: 5px; }
+  .stat-pill .pill-cap { display: none; }
+  .stat-pill .pill-txt { font-size: 11px; }
+  .lights { gap: 5px; }
+  .lamp { width: 12px; height: 12px; }
+  .cl { width: 21px; height: 21px; font-size: 10px; }
+  .cvt4 { gap: 3px; }
+  .set-grid { grid-template-columns: 1fr; }
+  .diag-grid { grid-template-columns: 1fr; height: auto; }
+  .diag-services { min-height: 200px; }
+  .diag-log { min-height: 160px; }
   .set-note { flex-direction: column; gap: 3px; }
-  #viewSettings { padding-bottom: 96px; }
-  .toast { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-size: 12.5px; }
+  .set-card h2 { white-space: normal; line-height: 1.3; }
+}
+@media (orientation: portrait) and (max-width: 720px) {
+  .topbar { flex-wrap: nowrap; }
 }
 </style>
 </head>
@@ -526,119 +597,111 @@ window.addEventListener('unhandledrejection', function (e) {
 });
 </script>
 <div class="app" id="app">
-  <div class="rotate-hint">↻ 휴대폰을 가로로 눕히면 HUD가 꽉 차요</div>
 
-  <!-- ==================== VIEW 1 : OBD2 전용 풀 HUD ==================== -->
-  <section class="view" id="view1" aria-label="1모드 OBD2 전용 풀 HUD">
-    <header class="topbar v1-top">
-      <div class="left">
-        <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드 1</button>
-        <button class="obd-badge" data-obd-badge aria-label="OBD 연결 또는 끊기"><span class="dot"></span><span data-obd-badge-text>OBD 연결</span></button>
+  <!-- ==================== VIEW 1 : 일반 · 스포츠 듀얼 클러스터 ==================== -->
+  <section class="view" id="view1" aria-label="모드 1 일반·스포츠 듀얼 클러스터">
+    <header class="topbar">
+      <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드 1</button>
+      <div class="stat-pill eco-pill" data-eco data-level="none">
+        <div class="lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
+        <span class="pill-txt" data-eco-text>에코 --</span>
       </div>
-      <div class="lights-wrap">
-        <div class="lights" id="v1Lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
-        <div class="lights-text" id="v1LightsText">OBD 연결 대기</div>
+      <div class="stat-pill cvt-pill" data-cvt data-level="none">
+        <span class="pill-cap">CVT</span>
+        <span class="cvt4"><span class="cl low" data-cvt-low>저</span><span class="cl ok" data-cvt-ok>적</span><span class="cl warn" data-cvt-warn>주</span><span class="cl danger" data-cvt-danger>위</span></span>
+        <span class="pill-txt" data-cvt-text>--</span>
       </div>
-      <div class="right">
-        <button class="btn" id="v1DtcBtn">고장코드 0</button>
-        <button class="btn sound-btn" data-sound-toggle>🔊 소리 ON</button>
-        <button class="btn" data-open-settings>⚙ 세팅</button>
-      </div>
+      <span class="tb-grow"></span>
+      <button class="btn gear-btn" data-open-settings>⚙ 세팅</button>
     </header>
 
     <main class="v1-main">
-      <!-- RPM arc gauge -->
-      <section class="card rpm-card" aria-label="RPM 게이지">
-        <svg class="rpm-svg" viewBox="0 0 260 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <section class="dial-card" aria-label="RPM 게이지">
+        <svg class="dial-svg" id="d1RpmSvg" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
           <defs>
-            <linearGradient id="rpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <linearGradient id="g1RpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="#38bdf8"/>
-              <stop offset="60%" stop-color="#22d3ee"/>
-              <stop offset="100%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#22d3ee"/>
             </linearGradient>
-            <filter id="rpmGlow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="3.4" result="b"/>
-              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
           </defs>
-          <path id="rpmTrack" fill="none" stroke="#1b2635" stroke-width="20" stroke-linecap="round"/>
-          <path id="rpmRed" fill="none" stroke="#ef4444" stroke-width="20" stroke-linecap="round"/>
-          <path id="rpmVal" fill="none" stroke="url(#rpmGrad)" stroke-width="20" stroke-linecap="round" filter="url(#rpmGlow)"/>
-          <g id="rpmTicks" fill="none"></g>
         </svg>
-        <div class="rpm-center">
-          <div class="rpm-num" id="v1Rpm">--</div>
-          <div class="rpm-unit">RPM</div>
-        </div>
-        <div class="rpm-foot">
-          <span>0</span>
-          <span class="center-cap">아이들 750 · 레드존 6,000</span>
-          <span class="min">8k</span>
+        <div class="dial-center">
+          <div class="dial-num" id="v1Rpm">--</div>
+          <div class="dial-unit">x1000 RPM</div>
+          <div class="dial-sub">QM6 2.0 LPe</div>
         </div>
       </section>
 
-      <!-- Speed + coolant / voltage -->
-      <section class="v1-mid">
-        <div class="card speed-card">
-          <div class="speed-big dim-val" id="v1Speed">--</div>
-          <div class="speed-sub">KM/H · OBD 실속도</div>
+      <section class="v1-center">
+        <div class="v1-clock" id="v1Clock">--</div>
+        <div class="card v1-cvt-card">
+          <div class="v1-cvt-label">CVT 미션오일 온도</div>
+          <div class="v1-cvt-val c-none" id="v1Cvt">--</div>
+          <div class="v1-cvt-state" id="v1CvtState">연결 대기</div>
+          <div class="v1-cvt-bar"><i></i><i></i><i></i><i></i><span class="v1-cvt-marker hide" id="v1CvtMarker"></span></div>
         </div>
-        <div class="v1-mid-row">
-          <div class="card mini cool-card nodata" id="v1CoolCard">
-            <div class="mini-label">냉각수 온도</div>
-            <div class="mini-val" id="v1Cool">--</div>
-            <div class="mini-sub" id="v1CoolSub">연결 대기</div>
-          </div>
-          <div class="card mini volt-card nodata" id="v1VoltCard">
-            <div class="mini-label">배터리 전압</div>
-            <div class="mini-val" id="v1Volt">--</div>
-            <div class="mini-sub" id="v1VoltSub">연결 대기</div>
-          </div>
+        <div class="v1-mini-grid">
+          <div class="mini-card"><div class="ml">주행시간</div><div class="mv" id="v1TripTime">00:00</div></div>
+          <div class="mini-card"><div class="ml">주행거리</div><div class="mv c-cyan" id="v1TripDist">0.0 km</div></div>
+          <div class="mini-card"><div class="ml">평균 연비</div><div class="mv c-green" id="v1AvgFuel">--.-</div></div>
+          <div class="mini-card"><div class="ml">외기온도</div><div class="mv" id="v1Ambient">--</div></div>
+          <div class="mini-card"><div class="ml">흡기온도</div><div class="mv" id="v1Intake">--</div></div>
+          <div class="mini-card"><div class="ml">고장코드</div><div class="mv c-green" id="v1Dtc">--</div></div>
         </div>
       </section>
 
-      <!-- Right 4 rows -->
-      <section class="v1-right">
-        <div class="card row-card nodata" id="v1LoadCard">
-          <div><div class="row-label">엔진 부하</div><div class="row-sub" id="v1LoadSub">연결 대기</div></div>
-          <div class="row-val cyan" id="v1Load">--</div>
-        </div>
-        <div class="card row-card nodata" id="v1ThrCard">
-          <div><div class="row-label">스로틀 개도</div><div class="row-sub" id="v1ThrSub">연결 대기</div></div>
-          <div class="row-val amber" id="v1Thr">--</div>
-        </div>
-        <div class="card row-card nodata" id="v1IntakeCard">
-          <div><div class="row-label">흡기 온도</div><div class="row-sub" id="v1IntakeSub">연결 대기</div></div>
-          <div class="row-val purple" id="v1Intake">--</div>
-        </div>
-        <div class="card row-card nodata" id="v1FuelCard">
-          <div><div class="row-label">순간 연비</div><div class="row-sub" id="v1FuelSub">km/L (추정)</div></div>
-          <div class="row-val green" id="v1Fuel">--</div>
+      <section class="dial-card" aria-label="속도 게이지">
+        <svg class="dial-svg" id="d1SpdSvg" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="g1SpdGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="dial-center">
+          <div class="dial-num" id="v1Speed">--</div>
+          <div class="dial-unit">KM/H</div>
+          <div class="dial-sub">OBD2 실속도</div>
         </div>
       </section>
     </main>
 
-    <footer class="v1-foot">
-      <span>경고 기준: 냉각수 102°C↑ 주의 / 108°C↑ 위험 · 전압 11.8V↓ 주의</span>
-      <span class="foot-mode">1모드 · OBD2 전용 가로 계기판</span>
+    <footer class="v1-bottom">
+      <div class="bbar">
+        <div class="bbar-top"><span class="bbar-l">냉각수 CLT</span><span class="bbar-v c-green" id="v1Cool">--</span></div>
+        <div class="bbar-track"><div class="bbar-fill green-bg" id="v1CoolBar"></div></div>
+        <div class="bbar-scale"><span>50</span><span>90</span><span>130°C</span></div>
+      </div>
+      <div class="bbar">
+        <div class="bbar-top"><span class="bbar-l">엔진 부하 · 스로틀<b id="v1Thr">--</b></span><span class="bbar-v c-cyan" id="v1Load">--</span></div>
+        <div class="bbar-track"><div class="bbar-fill cyan-bg" id="v1LoadBar"></div></div>
+        <div class="bbar-scale"><span>0</span><span>50</span><span>100%</span></div>
+      </div>
+      <div class="bbar">
+        <div class="bbar-top"><span class="bbar-l">배터리 전압</span><span class="bbar-v c-amber" id="v1Volt">--</span></div>
+        <div class="bbar-track"><div class="bbar-fill amber-bg" id="v1VoltBar"></div></div>
+        <div class="bbar-scale"><span>10V</span><span>13V</span><span>16V</span></div>
+      </div>
     </footer>
   </section>
 
-  <!-- ==================== VIEW 2 : 수평계 + OBD2 통합 HUD ==================== -->
-  <section class="view" id="view2" aria-label="2모드 오프로드 수평계 + OBD2 통합 HUD">
+  <!-- ==================== VIEW 2 : 오프로드 수평계 ==================== -->
+  <section class="view" id="view2" aria-label="모드 2 오프로드 수평계">
     <header class="topbar">
-      <div class="left">
-        <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드 2</button>
-        <button class="obd-badge" data-obd-badge aria-label="OBD 연결 또는 끊기"><span class="dot"></span><span data-obd-badge-text>OBD 연결</span></button>
+      <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드 2</button>
+      <button class="btn zero-btn" data-zero-btn>0점 맞추기</button>
+      <div class="stat-pill eco-pill" data-eco data-level="none">
+        <div class="lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
+        <span class="pill-txt" data-eco-text>에코 --</span>
       </div>
-      <div class="center">
-        <div class="v2-speed-pill"><span id="v2Speed">--</span><span class="unit">KM/H</span></div>
-        <div class="lights" id="v2Lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
+      <div class="stat-pill cvt-pill" data-cvt data-level="none">
+        <span class="pill-cap">CVT</span>
+        <span class="cvt4"><span class="cl low" data-cvt-low>저</span><span class="cl ok" data-cvt-ok>적</span><span class="cl warn" data-cvt-warn>주</span><span class="cl danger" data-cvt-danger>위</span></span>
+        <span class="pill-txt" data-cvt-text>--</span>
       </div>
-      <div class="right">
-        <button class="btn sound-btn" data-sound-toggle>🔊 소리 ON</button>
-        <button class="btn" data-open-settings>⚙ 세팅</button>
-      </div>
+      <span class="tb-grow"></span>
+      <button class="btn gear-btn" data-open-settings>⚙ 세팅</button>
     </header>
 
     <main class="v2-main">
@@ -694,10 +757,13 @@ window.addEventListener('unhandledrejection', function (e) {
         <div class="v2-label safe" id="v2RollLabel">ROLL · 안전</div>
       </section>
 
-      <!-- Center vertical ruler -->
-      <section class="ruler-card" aria-label="앞뒤·좌우 경사 눈금">
-        <svg id="v2Ruler" viewBox="0 0 120 320" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
-      </section>
+      <!-- Center: speed pill + vertical ruler -->
+      <div class="v2-center-col">
+        <div class="v2-speed-pill"><span id="v2Speed">--</span><span class="unit">KM/H</span></div>
+        <section class="ruler-card" aria-label="앞뒤·좌우 경사 눈금">
+          <svg id="v2Ruler" viewBox="0 0 120 320" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+        </section>
+      </div>
 
       <!-- PITCH -->
       <section class="v2-card safe" id="v2PitchCard">
@@ -760,142 +826,291 @@ window.addEventListener('unhandledrejection', function (e) {
         <div class="strip-cell"><span class="sl">RPM</span><span class="sv dim" id="v2Rpm">--</span></div>
         <div class="strip-cell"><span class="sl">냉각수</span><span class="sv dim" id="v2Cool">--</span></div>
         <div class="strip-cell"><span class="sl">배터리</span><span class="sv dim" id="v2Volt">--</span></div>
-        <div class="strip-cell"><span class="sl">고장코드</span><span class="sv dim" id="v2Dtc">--</span></div>
+        <div class="strip-cell"><span class="sl">CVT 온도</span><span class="sv dim" id="v2Cvt">--</span></div>
       </div>
       <div class="v2-footnote">
         <span id="v2FootLeft">※ 임도 주행 시 각도 + 엔진 과열·전압을 한 화면에서 동시 확인</span>
-        <span class="foot-mode">2모드 · 오프로드 수평계 + OBD2 통합 HUD</span>
+        <span class="v2-avg" id="v2AvgFuel">평균 연비 --.- km/L</span>
+        <span class="foot-mode">2모드 · 오프로드 수평계</span>
       </div>
     </footer>
   </section>
 
   <!-- ==================== VIEW 3 : 고속도로 크루즈 ==================== -->
-  <section class="view" id="view3" aria-label="3모드 고속도로 크루즈">
+  <section class="view" id="view3" aria-label="모드 3 고속도로 크루즈">
     <header class="topbar">
-      <div class="left">
-        <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드 3</button>
-        <button class="obd-badge" data-obd-badge aria-label="OBD 연결 또는 끊기"><span class="dot"></span><span data-obd-badge-text>OBD 연결</span></button>
+      <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드 3</button>
+      <div class="stat-pill eco-pill" data-eco data-level="none">
+        <div class="lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
+        <span class="pill-txt" data-eco-text>에코 --</span>
       </div>
-      <div class="center">
-        <div class="lights" id="v3Lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
+      <div class="stat-pill cvt-pill" data-cvt data-level="none">
+        <span class="pill-cap">CVT</span>
+        <span class="cvt4"><span class="cl low" data-cvt-low>저</span><span class="cl ok" data-cvt-ok>적</span><span class="cl warn" data-cvt-warn>주</span><span class="cl danger" data-cvt-danger>위</span></span>
+        <span class="pill-txt" data-cvt-text>--</span>
       </div>
-      <div class="right">
-        <button class="btn sound-btn" data-sound-toggle>🔊 소리 ON</button>
-        <button class="btn" data-open-settings>⚙ 세팅</button>
-      </div>
+      <span class="tb-grow"></span>
+      <button class="btn gear-btn" data-open-settings>⚙ 세팅</button>
     </header>
 
     <main class="v3-main">
-      <div class="v3-side">
-        <div class="card cm-card fuel-card nodata" id="v3InstCard">
-          <div class="cm-label">순간 연비</div>
-          <div class="cm-val" id="v3InstFuel">--</div>
-          <div class="cm-sub">km/L</div>
+      <div class="v3-col">
+        <div class="card v3-card avg-card">
+          <div class="k">평균 연비 (km/L)</div>
+          <div class="cv" id="v3AvgFuel">--.-</div>
+          <div class="cs">주행 거리 ÷ 연료 사용량</div>
         </div>
-        <div class="card cm-card avg-card nodata" id="v3AvgCard">
-          <div class="cm-label">평균 연비</div>
-          <div class="cm-val" id="v3AvgFuel">--</div>
-          <div class="cm-sub">km/L (추정)</div>
+        <div class="card v3-card inst-card">
+          <div class="k">순간 연비 (km/L)</div>
+          <div class="cv" id="v3InstFuel">--.-</div>
+          <div class="cs">실시간 OBD2 추정</div>
+        </div>
+        <div class="card v3-card">
+          <button type="button" class="v3-trip-reset" id="v3TripReset" aria-label="주행 기록 초기화" title="주행 기록 초기화">↺</button>
+          <div class="k">주행 시간</div>
+          <div class="cv" id="v3TripTime">00:00:00</div>
+          <div class="cs">주행 기록 초기화 ↺</div>
         </div>
       </div>
 
-      <div class="card v3-speed-card">
-        <div class="v3-speed dim-val" id="v3Speed">--</div>
-        <div class="v3-speed-sub">KM/H · OBD 실속도</div>
+      <div class="v3-gauge-card">
+        <svg class="dial-svg" id="d3SpdSvg" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="g3SpdGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="v3-speed-center">
+          <div class="v3-speed-num dim-val" id="v3Speed">--</div>
+          <div class="v3-speed-unit">KM/H · 크루즈 실속도</div>
+          <div class="v3-speed-sub">OBD2 실시간</div>
+        </div>
+        <div class="v3-pill" id="v3Pill">RPM -- · CVT --</div>
       </div>
 
-      <div class="v3-side">
-        <div class="card cm-card cool-card nodata" id="v3CoolCard">
-          <div class="cm-label">냉각수 온도</div>
-          <div class="cm-val" id="v3Cool">--</div>
-          <div class="cm-sub" id="v3CoolSub">연결 대기</div>
+      <div class="v3-col">
+        <div class="card v3-card">
+          <div class="k">주행 거리 (Distance)</div>
+          <div class="cv c-green" id="v3TripDist">0.0<span class="u">km</span></div>
+          <div class="cs">오늘 주행 누적</div>
         </div>
-        <div class="card cm-card volt-card nodata" id="v3VoltCard">
-          <div class="cm-label">배터리 전압</div>
-          <div class="cm-val" id="v3Volt">--</div>
-          <div class="cm-sub" id="v3VoltSub">연결 대기</div>
+        <div class="card v3-card max-card">
+          <div class="k">최고 속도 (Max Speed)</div>
+          <div class="cv" id="v3MaxSpeed">--</div>
+          <div class="cs">주행 중 최대</div>
+        </div>
+        <div class="card v3-card v3-trio">
+          <div class="v3-trio-title">냉각수 · CVT 오일 · 전압</div>
+          <div class="v3-trio-grid">
+            <div><span class="tl">냉각수</span><span class="tv c-green" id="v3Cool">--</span></div>
+            <div><span class="tl">CVT</span><span class="tv c-cyan" id="v3Cvt">--</span></div>
+            <div><span class="tl">전압</span><span class="tv c-amber" id="v3Volt">--</span></div>
+          </div>
         </div>
       </div>
     </main>
-
-    <div class="v3-strip">
-      <div class="strip-cell"><span class="sl">주행 시간</span><span class="sv dim" id="v3TripTime">00:00</span></div>
-      <div class="strip-cell"><span class="sl">주행 거리</span><span class="sv dim" id="v3TripDist">0.0 km</span></div>
-      <div class="strip-cell"><span class="sl">현재 RPM</span><span class="sv dim" id="v3Rpm">--</span></div>
-      <div class="strip-cell"><span class="sl">고장코드</span><span class="sv dim" id="v3Dtc">--</span></div>
-    </div>
-
-    <div class="v2-footnote">
-      <span id="v3FootLeft">야간·장거리 크루즈용 심플 화면 (눈부심 최소화)<button type="button" class="v3-trip-reset" id="v3TripReset">↺ 기록 초기화</button></span>
-      <span class="foot-mode">3모드 · 고속도로 크루즈</span>
-    </div>
   </section>
 
-  <!-- ==================== VIEW 4 : 엔진 · 컨디션 그래프 ==================== -->
-  <section class="view" id="view4" aria-label="4모드 엔진 컨디션 그래프">
+  <!-- ==================== VIEW 4 : 야간 미니멀 레드 HUD ==================== -->
+  <section class="view" id="view4" aria-label="모드 4 야간 미니멀 레드 HUD">
     <header class="topbar">
-      <div class="left">
-        <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드 4</button>
-        <button class="obd-badge" data-obd-badge aria-label="OBD 연결 또는 끊기"><span class="dot"></span><span data-obd-badge-text>OBD 연결</span></button>
+      <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드 4</button>
+      <div class="stat-pill eco-pill" data-eco data-level="none">
+        <div class="lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
+        <span class="pill-txt" data-eco-text>에코 --</span>
       </div>
-      <div class="center">
-        <div class="lights" id="v4Lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
+      <div class="stat-pill cvt-pill" data-cvt data-level="none">
+        <span class="pill-cap">CVT</span>
+        <span class="cvt4"><span class="cl low" data-cvt-low>저</span><span class="cl ok" data-cvt-ok>적</span><span class="cl warn" data-cvt-warn>주</span><span class="cl danger" data-cvt-danger>위</span></span>
+        <span class="pill-txt" data-cvt-text>--</span>
       </div>
-      <div class="right">
-        <button class="btn sound-btn" data-sound-toggle>🔊 소리 ON</button>
-        <button class="btn" data-open-settings>⚙ 세팅</button>
-      </div>
+      <span class="tb-grow"></span>
+      <button class="btn gear-btn" data-open-settings>⚙ 세팅</button>
     </header>
 
-    <main class="v4-grid">
-      <section class="card g-card">
-        <div class="g-head">
-          <div>
-            <div class="g-title">냉각수 온도 추이</div>
-            <div class="g-sub">적정 85~98 · 주의 102°C↑ · 위험 108°C↑</div>
-          </div>
-          <div class="g-val c-dim" id="gCoolVal">--</div>
-        </div>
-        <div class="g-chart"><svg class="g-svg" id="gCoolChart" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-      </section>
+    <main class="v4-main">
+      <div class="v4-side">
+        <div class="v4-card"><div class="l">RPM</div><div class="v" id="v4Rpm">--</div></div>
+        <div class="v4-card"><div class="l">CVT 온도</div><div class="v" id="v4Cvt">--</div></div>
+        <div class="v4-card"><div class="l">냉각수</div><div class="v" id="v4Cool">--</div></div>
+      </div>
 
-      <section class="card g-card">
-        <div class="g-head">
-          <div>
-            <div class="g-title">CVT 미션오일 온도</div>
-            <div class="g-sub" id="gCvtSub">미측정 · 세팅에서 테스트</div>
-          </div>
-          <div class="g-val c-dim" id="gCvtVal">--</div>
+      <div class="v4-gauge">
+        <svg class="dial-svg" id="d4SpdSvg" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+        <div class="v4-speed-center">
+          <div class="v4-speed-num dim-val" id="v4Speed">--</div>
+          <div class="v4-speed-unit">KM/H</div>
         </div>
-        <div class="g-chart"><svg class="g-svg" id="gCvtChart" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-      </section>
+      </div>
 
-      <section class="card g-card">
-        <div class="g-head">
-          <div>
-            <div class="g-title">배터리 전압 추이</div>
-            <div class="g-sub">충전 정상 13.2~14.6V · 주의 11.8V↓</div>
-          </div>
-          <div class="g-val c-dim" id="gVoltVal">--</div>
-        </div>
-        <div class="g-chart"><svg class="g-svg" id="gVoltChart" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-      </section>
-
-      <section class="card g-card">
-        <div class="g-head">
-          <div>
-            <div class="g-title">엔진 부하 · 스로틀</div>
-            <div class="g-sub" id="gLoadSub">흡기 -- · 스로틀 --</div>
-          </div>
-          <div class="g-val c-dim" id="gLoadVal">--</div>
-        </div>
-        <div class="g-chart"><svg class="g-svg" id="gLoadChart" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-      </section>
+      <div class="v4-side">
+        <div class="v4-card"><div class="l">배터리</div><div class="v" id="v4Volt">--</div></div>
+        <div class="v4-card"><div class="l">주행시간</div><div class="v" id="v4TripTime">00:00</div></div>
+        <div class="v4-card"><div class="l">평균 연비</div><div class="v" id="v4AvgFuel">--.-<span class="u">km/L</span></div></div>
+      </div>
     </main>
 
-    <div class="v2-footnote">
-      <span>예열 상태 · 임도 과열 감시용 (최근 3분 실시간 추이 그래프 · 파랑=부하 / 주황=스로틀)</span>
-      <span class="foot-mode">4모드 · 엔진·컨디션 그래프</span>
+    <footer class="v4-foot">야간 눈부심 최소화 · 핵심 숫자 전용 모드</footer>
+  </section>
+
+  <!-- ==================== VIEW 5 : P27 컬러 HUD ==================== -->
+  <section class="view" id="view5" aria-label="모드 5 P27 컬러 HUD">
+    <header class="topbar">
+      <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드 5</button>
+      <div class="stat-pill eco-pill" data-eco data-level="none">
+        <div class="lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
+        <span class="pill-txt" data-eco-text>에코 --</span>
+      </div>
+      <div class="stat-pill cvt-pill" data-cvt data-level="none">
+        <span class="pill-cap">CVT</span>
+        <span class="cvt4"><span class="cl low" data-cvt-low>저</span><span class="cl ok" data-cvt-ok>적</span><span class="cl warn" data-cvt-warn>주</span><span class="cl danger" data-cvt-danger>위</span></span>
+        <span class="pill-txt" data-cvt-text>--</span>
+      </div>
+      <span class="tb-grow"></span>
+      <button class="btn gear-btn" data-open-settings>⚙ 세팅</button>
+    </header>
+
+    <main class="v5-main">
+      <div class="v5-left">
+        <div class="v5-rings">
+          <div class="v5-ring">
+            <svg id="d5RpmSvg" viewBox="0 0 150 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <linearGradient id="g5RpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#22d3ee"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="v5-ring-center">
+              <div class="v5-ring-num c-cyan" id="v5Rpm">--</div>
+              <div class="v5-ring-unit">RPM</div>
+              <div class="v5-ring-cap">엔진 회전</div>
+            </div>
+          </div>
+          <div class="v5-ring">
+            <svg id="d5FuelSvg" viewBox="0 0 150 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <linearGradient id="g5FuelGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#16a34a"/>
+                  <stop offset="100%" stop-color="#34d399"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="v5-ring-center">
+              <div class="v5-ring-num c-green" id="v5AvgFuel">--.-</div>
+              <div class="v5-ring-unit">km/L</div>
+              <div class="v5-ring-cap">평균 연비</div>
+            </div>
+          </div>
+        </div>
+        <div class="v5-compass">
+          <svg class="v5-compass-arrow" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="17" fill="#0a1119" stroke="#22324a" stroke-width="2"/>
+            <g id="v5CompassArrow" transform="rotate(0 20 20)">
+              <polygon points="20,6 25,20 15,20" fill="#ef4444"/>
+              <polygon points="20,34 25,20 15,20" fill="#475569"/>
+            </g>
+            <circle cx="20" cy="20" r="2.2" fill="#e2e8f0"/>
+          </svg>
+          <div class="v5-compass-dir" id="v5CompassDir">--</div>
+          <div class="v5-compass-deg" id="v5CompassDeg">나침반 대기</div>
+        </div>
+      </div>
+
+      <div class="v5-right">
+        <div class="v5-info" id="v5Info">엔진 부하 -- · 외기 -- · 주행시간 --</div>
+        <div class="v5-speed-box">
+          <div class="v5-speed-num dim-val" id="v5Speed">--</div>
+          <div class="v5-speed-unit">KM/H</div>
+        </div>
+        <div class="v5-bottom">
+          <div class="v5-volt">
+            <div class="l">전압 (VLT)</div>
+            <div class="v" id="v5Volt">--</div>
+          </div>
+          <div class="v5-bars">
+            <div class="v5-bar-row">
+              <div class="v5-bar-head"><span>냉각수</span><b class="c-green" id="v5Cool">--</b></div>
+              <div class="v5-bar-track"><div class="v5-bar-fill green-bg" id="v5CoolBar"></div></div>
+            </div>
+            <div class="v5-bar-row">
+              <div class="v5-bar-head"><span>CVT 오일</span><b class="c-cyan" id="v5Cvt">--</b></div>
+              <div class="v5-bar-track"><div class="v5-bar-fill cyan-bg" id="v5CvtBar"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== VIEW 6 : 세로 풀사이즈 (S23 울트라) ==================== -->
+  <section class="view" id="view6" aria-label="모드 6 세로 풀사이즈 S23 울트라">
+    <header class="topbar">
+      <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드 6</button>
+      <div class="stat-pill eco-pill" data-eco data-level="none">
+        <div class="lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
+        <span class="pill-txt" data-eco-text>에코 --</span>
+      </div>
+      <div class="stat-pill cvt-pill" data-cvt data-level="none">
+        <span class="pill-cap">CVT</span>
+        <span class="cvt4"><span class="cl low" data-cvt-low>저</span><span class="cl ok" data-cvt-ok>적</span><span class="cl warn" data-cvt-warn>주</span><span class="cl danger" data-cvt-danger>위</span></span>
+        <span class="pill-txt" data-cvt-text>--</span>
+      </div>
+      <span class="tb-grow"></span>
+      <button class="btn gear-btn" data-open-settings>⚙ 세팅</button>
+    </header>
+
+    <div class="v6-wrap">
+      <div class="v6-clock" id="v6Clock">--</div>
+
+      <div class="v6-gauge">
+        <svg class="dial-svg" id="d6SpdSvg" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="g6SpdGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="v6-speed-center">
+          <div class="v6-speed-num dim-val" id="v6Speed">--</div>
+          <div class="v6-speed-unit">KM/H</div>
+          <div class="v6-speed-sub">OBD2 실속도</div>
+        </div>
+      </div>
+
+      <div class="v6-rpm-card">
+        <div class="v6-rpm-top"><span class="l">RPM</span><span class="v" id="v6Rpm">--<small>rpm</small></span></div>
+        <div class="v6-rpm-segs" id="v6RpmSegs"></div>
+      </div>
+
+      <div class="card v6-cvt">
+        <div class="v6-cvt-top">
+          <div>
+            <div class="v6-cvt-title">CVT 미션오일 온도</div>
+            <div class="v6-cvt-state" id="v6CvtState">연결 대기</div>
+          </div>
+          <div class="v6-cvt-val c-none" id="v6Cvt">--</div>
+        </div>
+        <div class="v6-cvt-bar"><i></i><i></i><i></i><i></i><span class="v6-cvt-marker hide" id="v6CvtMarker"></span></div>
+      </div>
+
+      <div class="v6-grid">
+        <div class="v6-tile"><div class="tl">냉각수 CLT</div><div class="tv c-green" id="v6Cool">--</div><div class="ts" id="v6CoolSub">연결 대기</div></div>
+        <div class="v6-tile"><div class="tl">배터리 전압</div><div class="tv c-amber" id="v6Volt">--</div><div class="ts" id="v6VoltSub">연결 대기</div></div>
+        <div class="v6-tile"><div class="tl">엔진 부하</div><div class="tv c-cyan" id="v6Load">--</div><div class="ts" id="v6LoadSub">스로틀 --</div></div>
+        <div class="v6-tile"><div class="tl">외기 온도</div><div class="tv c-cyan" id="v6Ambient">--</div><div class="ts" id="v6AmbientSub">외기 센서</div></div>
+      </div>
+
+      <div class="v6-strip">
+        <div><span class="sl">주행시간</span><span class="sv" id="v6TripTime">00:00</span></div>
+        <div><span class="sl">주행거리</span><span class="sv c-cyan" id="v6TripDist">0.0 km</span></div>
+        <div><span class="sl">평균 연비</span><span class="sv c-green" id="v6AvgFuel">--.-</span></div>
+        <div><span class="sl">흡기온도</span><span class="sv c-purple" id="v6Intake">--</span></div>
+      </div>
     </div>
   </section>
 
@@ -905,101 +1120,112 @@ window.addEventListener('unhandledrejection', function (e) {
       <div class="left">
         <button class="btn" id="setBackBtn">← 돌아가기</button>
       </div>
-      <div class="set-title"><span class="t-long">세팅 · 스캐너 · 고장코드 · 반전 스위치</span><span class="t-short">⚙ 세팅</span></div>
+      <div class="set-title">⚙ 세팅</div>
       <div></div>
     </header>
 
     <div class="set-grid">
-      <!-- 1. OBD2 스캐너 설정 -->
+      <!-- 1. 블루투스 연결 -->
       <section class="set-card c1">
-        <h2>1. OBD2 스캐너 설정</h2>
-        <div class="set-row conn-row">
-          <span class="set-conn" id="setConnBadge"><span class="dot"></span><span id="setConnText">연결 안 됨</span></span>
-          <button class="btn blue" id="setRescanBtn">다시 스캔</button>
-          <button class="btn danger" id="setDisconnectBtn" disabled>연결 끊기</button>
-        </div>
+        <h2>1. 블루투스 연결 · Infocar-OH-02</h2>
+        <div class="set-conn" id="setConnBadge"><span class="dot"></span><span id="setConnText">연결 안 됨</span></div>
+        <button class="btn blue big-btn" id="setBtConnectBtn">🔵 블루투스 연결</button>
         <div class="set-row">
-          <button class="btn" id="setDiagToggle" aria-expanded="false">UUID · 통신 로그 보기</button>
-          <button class="btn" id="setCopyLogBtn">로그 복사</button>
+          <button class="btn danger" id="setDisconnectBtn" disabled>연결 끊기</button>
+          <button class="btn" id="setRescanBtn">다시 스캔</button>
         </div>
+        <div class="set-hint">앱을 열면 저장된 Infocar-OH-02에 자동 재연결을 먼저 시도해요. 권한·보안 때문에 자동 연결이 안 되면 위의 [블루투스 연결] 버튼을 한 번 누르면 돼요.</div>
       </section>
 
-      <!-- 2. 고장코드(DTC) 오류 검색 -->
+      <!-- 2. 소리 · 수평계 -->
       <section class="set-card c2">
-        <h2>2. 고장코드(DTC) 오류 검색</h2>
+        <h2>2. 소리 · 수평계</h2>
+        <button class="sw-item" id="setSoundSwitch" role="switch" aria-checked="true">
+          <span class="sw-name">경고음 (소리 ON/OFF)</span>
+          <span class="switch on"><span class="sw-txt">ON</span><span class="knob"></span></span>
+        </button>
+        <div class="set-sub">수평계 민감도 (엔진 잔진동·살짝 흔들림 방지)</div>
+        <div class="seg3" id="setSensGroup">
+          <button class="seg-btn" data-sens="low">둔감</button>
+          <button class="seg-btn" data-sens="mid">보통</button>
+          <button class="seg-btn" data-sens="high">민감</button>
+        </div>
         <div class="set-row">
-          <button class="btn green" id="setReadDtcBtn">오류 코드 검색 (03)</button>
-          <button class="btn danger" id="setClearDtcBtn">오류 코드 삭제 (04)</button>
+          <button class="sw-item" id="setPitchInv" role="switch" aria-checked="true">
+            <span class="sw-name">앞뒤 반전</span>
+            <span class="switch on"><span class="sw-txt">ON</span><span class="knob"></span></span>
+          </button>
+          <button class="sw-item" id="setRollInv" role="switch" aria-checked="false">
+            <span class="sw-name">좌우 반전</span>
+            <span class="switch"><span class="sw-txt">OFF</span><span class="knob"></span></span>
+          </button>
+        </div>
+        <button class="btn" id="setZeroBtn">수평계 0점 맞추기</button>
+      </section>
+
+      <!-- 3. 고장코드 · 데모 -->
+      <section class="set-card c3">
+        <h2>3. 고장코드 · 데모 · 주행 기록</h2>
+        <div class="set-row">
+          <button class="btn green" id="setReadDtcBtn">고장코드 조회 (03)</button>
+          <button class="btn danger" id="setClearDtcBtn">고장코드 삭제 (04)</button>
         </div>
         <div class="set-result dim" id="setDtcResult">최근 결과: 아직 검색 안 함</div>
         <div class="set-codes" id="setDtcCodes"></div>
-      </section>
-
-      <!-- 3. 수평계 방향 반전 스위치 -->
-      <section class="set-card c3">
-        <h2>3. 수평계 방향 반전 스위치 (자동 저장)</h2>
-        <button class="sw-item" id="setPitchInv" role="switch" aria-checked="true">
-          <span class="sw-name">앞뒤 반전 (오르막 · 내리막)</span>
-          <span class="switch on"><span class="sw-txt">ON</span><span class="knob"></span></span>
-        </button>
-        <button class="sw-item" id="setRollInv" role="switch" aria-checked="false">
-          <span class="sw-name">좌우 반전 (좌 · 우 기울기)</span>
-          <span class="switch"><span class="sw-txt">OFF</span><span class="knob"></span></span>
-        </button>
-      </section>
-
-      <!-- 4. 기타 기능 · CVT 미션오일 테스트 -->
-      <section class="set-card c4">
-        <h2>4. 기타 기능 · CVT 미션오일 테스트</h2>
         <div class="set-row">
-          <button class="sw-item" id="setSoundSwitch" role="switch" aria-checked="true">
-            <span class="sw-name">경고음</span>
-            <span class="switch on"><span class="sw-txt">ON</span><span class="knob"></span></span>
-          </button>
           <button class="sw-item" id="setDemoSwitch" role="switch" aria-checked="false">
             <span class="sw-name">데모 모드</span>
             <span class="switch"><span class="sw-txt">OFF</span><span class="knob"></span></span>
           </button>
+          <button class="btn" id="setTripResetBtn">주행 기록 초기화</button>
         </div>
+        <div class="set-hint" id="setCvtStatus">CVT 미션오일 온도: 연결되면 백그라운드에서 자동으로 찾아 5초마다 조회해요.</div>
+      </section>
+
+      <!-- 4. 통신 로그 -->
+      <section class="set-card c4">
+        <h2>4. 통신 로그 · 진단</h2>
         <div class="set-row">
-          <button class="btn" id="setZeroBtn">수평계 0점 맞추기</button>
-          <button class="btn purple" id="setCvtBtn">CVT 온도 테스트</button>
+          <button class="btn" id="setDiagToggle" aria-expanded="false">통신 로그 보기</button>
+          <button class="btn" id="setCopyLogBtn">로그 복사</button>
         </div>
-        <div class="set-result dim" id="setCvtResult">CVT 온도 테스트를 눌러 미션오일 온도를 확인하세요</div>
+        <div class="set-hint">BLE 진단 · UUID 확인 · 수동 명령(AT/PID)용 접이식 패널이에요. 필요할 때만 펼쳐 보세요.</div>
       </section>
     </div>
 
-    <!-- 접이식 진단 패널 (기존 BLE 진단 · UUID 스캐너) -->
+    <!-- 접이식 진단 패널 -->
     <section class="diag-panel" id="setDiagPanel" hidden>
       <div class="diag-head">
         <span class="diag-title">BLE 진단 · UUID · 통신 로그</span>
         <span class="pill" id="setBleStatus">BLE 대기</span>
         <span class="muted" id="setDevName">연결된 기기 없음</span>
+        <span class="tb-grow" style="flex:1"></span>
+        <button class="btn sm" id="setClearLogBtn">로그 지우기</button>
       </div>
-      <div class="v3-warn" id="setBrowserWarn" hidden>
+      <div class="diag-warn" id="setBrowserWarn" hidden>
         ⚠️ 이 브라우저에서는 Web Bluetooth를 사용할 수 없어요 — <strong>삼성 인터넷 또는 크롬</strong>에서 열어 주세요.
         (피클 앱 내부 웹뷰에서는 블루투스·기울기 센서가 차단됩니다. HTTPS 주소: <strong>https://ybpyun74.github.io/qm6-obd2/</strong>)
       </div>
       <div class="diag-grid">
-        <section class="v3-card services">
-          <div class="v3-card-head">
+        <section class="diag-card diag-services">
+          <div class="diag-card-head">
             <span>발견된 GATT 서비스 / 특성</span>
             <span class="muted">실제 연결 시 채워짐</span>
           </div>
           <div class="uuid-hint">후보 UUID: FFF0 · FFE0 · 18F0 · Nordic UART · E7810A71 · BEF8D6C9 외</div>
           <div class="services-list" id="setServicesList">
-            <div class="empty">🔵 <b>다시 스캔</b>으로 <b>Infocar-OH-02</b> 같은 OBD2 BLE 어댑터를 연결하면 모든 GATT Service UUID · Characteristic UUID · 속성(notify/write/read)이 여기에 표시됩니다.</div>
+            <div class="empty">🔵 <b>블루투스 연결</b>로 <b>Infocar-OH-02</b> 같은 OBD2 BLE 어댑터를 연결하면 모든 GATT Service UUID · Characteristic UUID · 속성(notify/write/read)이 여기에 표시됩니다.</div>
           </div>
         </section>
         <div class="diag-right">
-          <section class="v3-card log-card">
-            <div class="v3-card-head">
+          <section class="diag-card diag-log-card">
+            <div class="diag-card-head">
               <span>실시간 TX/RX 로그</span>
-              <span><button class="btn sm" id="setClearLogBtn">지우기</button></span>
+              <span class="muted" id="setLogCount"></span>
             </div>
-            <div class="log" id="setLog"></div>
+            <div class="diag-log" id="setLog"></div>
           </section>
-          <section class="v3-card cmd-card">
+          <section class="diag-card diag-cmd-card">
             <form id="setCmdForm" autocomplete="off">
               <input id="setCmdInput" type="text" placeholder="AT 명령 또는 PID (예: ATSH 7E1, 22 11 0C, 010C, 0105)" autocomplete="off" spellcheck="false" enterkeyhint="send">
               <button class="btn primary" type="submit">전송</button>
@@ -1022,8 +1248,8 @@ window.addEventListener('unhandledrejection', function (e) {
     </section>
 
     <div class="set-note">
-      <span>※ 상단 [세팅] 버튼을 누를 때만 열려서 주행 화면은 깔끔하게 유지돼요.</span>
-      <span>서버 없음 · 사용량 0% · 설정은 이 기기에 저장</span>
+      <span>※ 서버 없음 · 사용량 0% · 설정(모드·소리·민감도·반전·0점)은 이 기기에 저장돼요.</span>
+      <span>QM6 OBD2 v5</span>
     </div>
   </section>
 </div>
@@ -1034,7 +1260,7 @@ window.addEventListener('unhandledrejection', function (e) {
     <div class="menu-head">
       <div>
         <div class="menu-title">QM6 OBD2 · 수평계 HUD</div>
-        <div class="menu-sub" id="menuState">현재 1모드 · 데모 OFF</div>
+        <div class="menu-sub" id="menuState">현재 모드 1 · 데모 OFF</div>
       </div>
       <button class="btn" id="menuCloseBtn" aria-label="메뉴 닫기">✕</button>
     </div>
@@ -1042,37 +1268,42 @@ window.addEventListener('unhandledrejection', function (e) {
     <div class="menu-section-title">화면 모드 (즉시 전환)</div>
     <div class="mode-list">
       <button class="mode-option active" data-set-mode="1">
-        <b>1모드</b>
-        <span><strong>OBD2 전용 풀 HUD</strong><small>RPM 아크 게이지 · 실속도 · 냉각수·전압 · 엔진부하·스로틀·흡기·순간연비</small></span>
+        <b>모드 1</b>
+        <span><strong>일반 · 스포츠 듀얼 클러스터</strong><small>좌 RPM 원형 게이지 · 우 실속도 원형 게이지 · 중앙 CVT 온도 · 하단 냉각수·부하·전압</small></span>
       </button>
       <button class="mode-option" data-set-mode="2">
-        <b>2모드</b>
-        <span><strong>오프로드 수평계 + OBD2 통합 HUD</strong><small>QM6 SUV ROLL·PITCH 수평계(앞뒤·좌우 반전 스위치) + RPM·냉각수·전압·고장코드 스트립</small></span>
+        <b>모드 2</b>
+        <span><strong>오프로드 수평계</strong><small>QM6 SUV 뒷모습·측면 실루엣 ROLL·PITCH + 상단 0점 맞추기 + RPM·냉각수·배터리·CVT 온도</small></span>
       </button>
       <button class="mode-option" data-set-mode="3">
-        <b>3모드</b>
-        <span><strong>고속도로 크루즈</strong><small>순간·평균 연비 · 초대형 OBD 실속도 · 냉각수·전압 · 주행시간·거리·RPM·고장코드</small></span>
+        <b>모드 3</b>
+        <span><strong>고속도로 크루즈</strong><small>초대형 실속도 · 평균/순간 연비 · 주행거리·최고속도 · 냉각수·CVT·전압</small></span>
       </button>
       <button class="mode-option" data-set-mode="4">
-        <b>4모드</b>
-        <span><strong>엔진 · 컨디션 그래프</strong><small>최근 3분 냉각수 · CVT 미션오일 · 배터리 전압 · 엔진부하·스로틀 추이</small></span>
+        <b>모드 4</b>
+        <span><strong>야간 미니멀 레드 HUD</strong><small>블랙 배경 · 레드 아크 대형 속도 · CVT·냉각수·평균 연비 최소 정보</small></span>
+      </button>
+      <button class="mode-option" data-set-mode="5">
+        <b>모드 5</b>
+        <span><strong>P27 컬러 HUD</strong><small>듀얼 미니 링(RPM·평균 연비) · 실속도 · 나침반 · 전압·냉각수·CVT</small></span>
+      </button>
+      <button class="mode-option" data-set-mode="6">
+        <b>모드 6</b>
+        <span><strong>세로 풀사이즈 (S23 울트라)</strong><small>세로 화면 전용(590×1280) · 대형 속도계 · RPM 바 · CVT · 냉각수·전압·부하·외기</small></span>
       </button>
     </div>
 
-    <div class="menu-section-title">시뮬레이션 · 소리 · 세팅</div>
+    <div class="menu-section-title">시뮬레이션 · 세팅</div>
     <div class="menu-row">
       <button class="btn wide" id="menuDemoBtn">🧪 데모 OFF → 켜기</button>
-      <button class="btn wide sound-btn" data-sound-toggle>🔊 소리 ON</button>
-    </div>
-    <div class="menu-row" style="margin-top:8px">
-      <button class="btn wide" id="menuSettingsBtn">⚙ 세팅 열기 (스캐너 · 고장코드 · 반전 · CVT)</button>
+      <button class="btn wide" id="menuSettingsBtn">⚙ 세팅 열기</button>
     </div>
 
     <div class="menu-note">
-      · 실제 OBD2 연결과 기울기 센서는 <strong>삼성 인터넷 또는 크롬</strong>에서 열어야 동작합니다(HTTPS). 피클 앱 내부 웹뷰는 블루투스·기울기 센서를 막습니다.<br>
-      · <strong>데모</strong>는 차에 타지 않아도 1~4모드 게이지·신호등·RPM·경사각·CVT 그래프 움직임을 확인하는 가상 값이며, 앱을 새로 열면 자동으로 꺼집니다(운전 중 오인 방지).<br>
-      · 수평계 방향 반전(앞뒤/좌우)과 CVT 세션·후보는 자동 저장됩니다.<br>
-      · 서버를 쓰지 않아 <strong>사용량 0%</strong> · 설정(모드·소리·0점·반전)은 이 기기에만 저장됩니다.
+      · 실제 OBD2 연결과 기울기·나침반 센서는 <strong>삼성 인터넷 또는 크롬</strong>에서 열어야 동작합니다(HTTPS). 피클 앱 내부 웹뷰는 블루투스·기울기 센서를 막습니다.<br>
+      · 앱을 열면 저장된 <strong>Infocar-OH-02</strong>에 자동 재연결을 먼저 시도하고, 안 되면 <strong>⚙ 세팅 → [블루투스 연결]</strong>을 한 번 누르면 됩니다. 연결되면 CVT 미션오일 온도는 백그라운드에서 자동 조회됩니다.<br>
+      · <strong>데모</strong>는 차에 타지 않아도 6개 모드의 게이지·신호등·수평계·CVT를 확인하는 가상 값이며, 앱을 새로 열면 자동으로 꺼집니다(운전 중 오인 방지).<br>
+      · 서버를 쓰지 않아 <strong>사용량 0%</strong> · 설정(모드·소리·민감도·0점·반전)은 이 기기에만 저장됩니다.
     </div>
 
     <button class="btn primary wide" id="menuCloseBtn2">닫기 · 계기판 보기</button>
@@ -1090,6 +1321,7 @@ window.addEventListener('unhandledrejection', function (e) {
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function pad2(n) { return String(n).padStart(2, '0'); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function numOrNull(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
   var UNSUPPORTED = Symbol('unsupported');
 
   var STORE_MODE = 'qm6_obd2_mode_v1';
@@ -1099,7 +1331,16 @@ window.addEventListener('unhandledrejection', function (e) {
   var STORE_INV_ROLL = 'qm6_obd2_inv_roll_v1';
   var STORE_CVT_CAND = 'qm6_obd2_cvt_cand_v1';
   var STORE_CVT_SESSION = 'qm6_obd2_cvt_session_v1';
-  var HIST_MAX = 180;
+  var STORE_TILT_SENS = 'qm6_obd2_tilt_sens_v1';
+  var STORE_BT_ID = 'qm6_obd2_bt_id_v1';
+  var STORE_BT_NAME = 'qm6_obd2_bt_name_v1';
+
+  // ---------- 수평계 민감도 프리셋 (LPF 알파 + ±데드존) ----------
+  var TILT_PRESETS = {
+    low:  { alpha: 0.025, dz: 2.0, label: '둔감' },
+    mid:  { alpha: 0.06,  dz: 1.5, label: '보통' },
+    high: { alpha: 0.16,  dz: 0.8, label: '민감' }
+  };
 
   // ---------- BLE candidate UUIDs ----------
   var BLE_SERVICES = [
@@ -1130,21 +1371,26 @@ window.addEventListener('unhandledrejection', function (e) {
   var WRITE_CHAR_PREFS = ['0000fff2', '0000ffe1', '0000ffe9', '0000fff1', '0000ffe5', '6e400002', 'e7810a72', 'bef8d6c9', '49535343-8841'];
   var NOTIFY_CHAR_PREFS = ['0000fff1', '0000ffe1', '0000ffe4', '0000ffe2', '0000ffe5', '6e400003', 'e7810a71', 'bef8d6c9', '49535343-aca3'];
 
+  function emptyData() {
+    return { rpm: null, speed: null, coolant: null, volt: null, load: null, throttle: null, intake: null, ambient: null, maf: null, fuel: null, cvt: null, dtc: [] };
+  }
+
   // ---------- state ----------
   var state = {
-    mode: (function () { var m = localStorage.getItem(STORE_MODE); return (m === '1' || m === '2' || m === '3' || m === '4') ? m : '1'; })(),
+    mode: (function () { var m = localStorage.getItem(STORE_MODE); return (m === '1' || m === '2' || m === '3' || m === '4' || m === '5' || m === '6') ? m : '1'; })(),
     soundOn: localStorage.getItem(STORE_SOUND) !== '0',
     invPitch: localStorage.getItem(STORE_INV_PITCH) !== '0', // 앞뒤 반전: 실차 확인됨 → 기본 ON
     invRoll: localStorage.getItem(STORE_INV_ROLL) === '1',  // 좌우 반전: 기본 OFF
+    tiltSens: (function () { var s = localStorage.getItem(STORE_TILT_SENS); return TILT_PRESETS[s] ? s : 'low'; })(),
     demo: false,
     demoTimer: null,
     demoT: 0,
-    demoData: { rpm: null, speed: null, coolant: null, volt: null, load: null, throttle: null, intake: null, ambient: null, maf: null, fuel: null, cvt: null, dtc: [] },
+    demoData: emptyData(),
     demoCalibRoll: 0,
     demoCalibPitch: 0,
     demoRawRoll: -4,
     demoRawPitch: -14,
-    live: { rpm: null, speed: null, coolant: null, volt: null, load: null, throttle: null, intake: null, ambient: null, maf: null, fuel: null, cvt: null, dtc: [] },
+    live: emptyData(),
     obd: {
       connected: false, connecting: false, demoBle: false,
       device: null, server: null, writeChar: null, notifyChar: null, name: '',
@@ -1163,14 +1409,15 @@ window.addEventListener('unhandledrejection', function (e) {
         var c = localStorage.getItem(STORE_CVT_CAND) || '';
         if (!cand && /^cand[1-4]$/.test(c)) cand = c;
       } catch (_) {}
-      return { session: sess, candidate: cand, testing: false, disabled: false, failCount: 0, lastQuery: 0, last: null };
+      return { session: sess, candidate: cand, disabled: false, failCount: 0, lastQuery: 0, lastDetect: 0, detectFails: 0, last: null };
     })(),
-    trip: { sec: 0, dist: 0, fuelL: 0 },
+    trip: { sec: 0, dist: 0, fuelL: 0, maxSpeed: 0 },
     tripLastTs: 0,
-    history: [], lastSampleTs: 0,
     roll: 0, pitch: 0, rawRoll: 0, rawPitch: 0,
     calibRoll: 0, calibPitch: 0,
     hasOrientation: false, hasMotion: false, permAsked: false,
+    heading: null, hasHeading: false,
+    ecoRate: 0, ecoPrevThr: null, ecoPrevTs: 0,
     lastBeep: 0, lastBeepLevel: 'safe', lastVibe: 0,
     audioCtx: null
   };
@@ -1292,7 +1539,7 @@ window.addEventListener('unhandledrejection', function (e) {
     for (var i = 0; i < els.length; i++) els[i].setAttribute('stroke', col);
   }
 
-  // ---------- RPM gauge geometry ----------
+  // ---------- dial geometry ----------
   function polar(cx, cy, r, deg) {
     var a = deg * Math.PI / 180;
     return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
@@ -1303,23 +1550,78 @@ window.addEventListener('unhandledrejection', function (e) {
     var large = (endDeg - startDeg) > 180 ? 1 : 0;
     return 'M ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
   }
-  function initRpmGauge() {
-    var trackD = arcPath(130, 130, 99, 135, 405);
-    $('rpmTrack').setAttribute('d', trackD);
-    $('rpmRed').setAttribute('d', arcPath(130, 130, 99, 135 + 270 * 0.75, 405));
-    var val = $('rpmVal');
-    val.setAttribute('d', trackD);
-    val.setAttribute('pathLength', '1000');
+  function svgEl(tag, attrs) {
+    var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (var k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  // 원형 게이지 빌더: 트랙 · 레드존 · 눈금/숫자 · 값 아크
+  function makeDial(svgId, o) {
+    var svg = $(svgId);
+    if (!svg) return null;
+    var cx = o.cx, cy = o.cy, r = o.r;
+    var start = o.start != null ? o.start : 135;
+    var sweep = o.sweep != null ? o.sweep : 270;
+    var min = o.min, max = o.max;
+    function ang(v) { return start + sweep * (clamp(v, min, max) - min) / (max - min); }
+    var w = o.width;
+    svg.appendChild(svgEl('path', { d: arcPath(cx, cy, r, start, start + sweep), fill: 'none', stroke: o.track || '#18222f', 'stroke-width': w, 'stroke-linecap': 'round' }));
+    if (o.redFrom != null) {
+      svg.appendChild(svgEl('path', { d: arcPath(cx, cy, r, ang(o.redFrom), start + sweep), fill: 'none', stroke: o.redColor || '#ef4444', 'stroke-width': w, 'stroke-linecap': 'butt', opacity: o.redOpacity != null ? o.redOpacity : 0.95 }));
+    }
+    var minor = o.minor || ((max - min) / 20);
+    var major = o.major || minor * 5;
+    var g = svgEl('g', {});
+    var tickLo = o.tickLo || '#5b6c80';
+    var tickHi = o.tickHi || '#cbd5e1';
+    var nTicks = Math.round((max - min) / minor);
+    for (var i = 0; i <= nTicks; i++) {
+      var v = min + i * minor;
+      var deg = ang(v);
+      var isMajor = Math.abs((v - min) / major - Math.round((v - min) / major)) < 1e-6;
+      var r1 = r - w / 2 - 2;
+      var r2 = r1 - (isMajor ? (o.majorLen || 10) : (o.minorLen || 5));
+      var p1 = polar(cx, cy, r1, deg), p2 = polar(cx, cy, r2, deg);
+      g.appendChild(svgEl('line', { x1: p1[0].toFixed(1), y1: p1[1].toFixed(1), x2: p2[0].toFixed(1), y2: p2[1].toFixed(1), stroke: isMajor ? tickHi : tickLo, 'stroke-width': isMajor ? (o.majorW || 2.1) : 1.1, 'stroke-linecap': 'round', opacity: isMajor ? 0.95 : 0.55 }));
+      if (o.labels && isMajor) {
+        var lr = r - w / 2 - (o.majorLen || 10) - (o.labelGap || 13);
+        var lp = polar(cx, cy, lr, deg);
+        var txt = svgEl('text', { x: lp[0].toFixed(1), y: (lp[1] + (o.labelDy || 4)).toFixed(1), 'text-anchor': 'middle', 'font-size': o.labelSize || 11, 'font-weight': 700, fill: o.labelColor || '#9fb0c3' });
+        txt.textContent = String(Math.round(v));
+        g.appendChild(txt);
+      }
+    }
+    svg.appendChild(g);
+    var val = svgEl('path', { d: arcPath(cx, cy, r, start, start + sweep), fill: 'none', stroke: o.color || '#38bdf8', 'stroke-width': w, 'stroke-linecap': 'round', 'pathLength': 1000 });
     val.style.strokeDasharray = '0 1000';
     val.style.opacity = '0';
-    var s = '';
-    for (var i = 0; i <= 8; i++) {
-      var deg = 135 + (270 * i) / 8;
-      var a = polar(130, 130, 86, deg);
-      var b = polar(130, 130, 80, deg);
-      s += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + (i >= 6 ? '#7f1d1d' : '#2b3b50') + '" stroke-width="2" stroke-linecap="round"/>';
-    }
-    $('rpmTicks').innerHTML = s;
+    svg.appendChild(val);
+    return {
+      set: function (v, colorOverride) {
+        if (v == null || !isFinite(v)) { val.style.opacity = '0'; return; }
+        var f = clamp((v - min) / (max - min), 0, 1);
+        var len = f * 1000;
+        val.style.strokeDasharray = len.toFixed(1) + ' 1000';
+        val.style.opacity = len > 4 ? '1' : '0';
+        if (colorOverride) val.setAttribute('stroke', colorOverride); else val.setAttribute('stroke', o.color || '#38bdf8');
+      }
+    };
+  }
+
+  var dials = {};
+  function initDials() {
+    dials.rpm1 = makeDial('d1RpmSvg', { cx: 150, cy: 150, r: 118, width: 22, min: 0, max: 8, minor: 0.25, major: 1, redFrom: 6, labels: true, labelSize: 13, labelGap: 15, color: 'url(#g1RpmGrad)', tickHi: '#cbd5e1', majorLen: 11, minorLen: 5 });
+    dials.spd1 = makeDial('d1SpdSvg', { cx: 150, cy: 150, r: 118, width: 22, min: 0, max: 220, minor: 10, major: 20, redFrom: 180, labels: true, labelSize: 13, labelGap: 14, color: 'url(#g1SpdGrad)', tickHi: '#cbd5e1', majorLen: 11, minorLen: 5 });
+    dials.spd3 = makeDial('d3SpdSvg', { cx: 150, cy: 150, r: 118, width: 24, min: 0, max: 240, minor: 10, major: 40, redFrom: 170, labels: false, color: 'url(#g3SpdGrad)', tickHi: '#93e6c8', tickLo: '#2f6a58', majorLen: 12, minorLen: 6 });
+    dials.spd4 = makeDial('d4SpdSvg', { cx: 150, cy: 150, r: 112, width: 15, min: 0, max: 200, minor: 10, major: 20, labels: true, labelSize: 12, labelGap: 15, color: '#ef4444', track: '#241012', tickHi: '#c97d82', tickLo: '#5a2a2e', majorLen: 9, minorLen: 5, labelColor: '#b0656b' });
+    dials.rpm5 = makeDial('d5RpmSvg', { cx: 75, cy: 75, r: 56, width: 11, min: 0, max: 8, minor: 0.5, major: 2, labels: false, color: 'url(#g5RpmGrad)', tickHi: '#9fc7e8', tickLo: '#3a556e', majorLen: 7, minorLen: 3, majorW: 1.8 });
+    dials.fuel5 = makeDial('d5FuelSvg', { cx: 75, cy: 75, r: 56, width: 11, min: 0, max: 25, minor: 1, major: 5, labels: false, color: 'url(#g5FuelGrad)', tickHi: '#9fe3c8', tickLo: '#365c4c', majorLen: 7, minorLen: 3, majorW: 1.8 });
+    dials.spd6 = makeDial('d6SpdSvg', { cx: 150, cy: 150, r: 120, width: 20, min: 0, max: 220, minor: 10, major: 20, redFrom: 180, labels: true, labelSize: 13, labelGap: 14, color: 'url(#g6SpdGrad)', tickHi: '#e2e8f0', majorLen: 11, minorLen: 5 });
+  }
+
+  // ---------- RPM 게이지 (v4 호환 이름, 모드 1) ----------
+  function initRpmGauge() {
+    // mode 1 dials are built in initDials()
   }
 
   // ---------- ruler for mode 2 ----------
@@ -1345,117 +1647,209 @@ window.addEventListener('unhandledrejection', function (e) {
     svg.innerHTML = s;
   }
 
-  // ---------- rendering ----------
+  // ---------- portait RPM segments ----------
+  var RPM_SEGS = 30;
+  function initRpmSegments() {
+    var el = $('v6RpmSegs');
+    if (!el) return;
+    var s = '';
+    for (var i = 0; i < RPM_SEGS; i++) s += '<i></i>';
+    el.innerHTML = s;
+  }
+
+  // ---------- formatting ----------
+  var WEEK_KR = ['일', '월', '화', '수', '목', '금', '토'];
+  var lastClockText = '';
+  function clockText() {
+    var d = new Date();
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + WEEK_KR[d.getDay()] + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtTripShort(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    if (s < 3600) return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+    var h = Math.floor(s / 3600);
+    return (h < 10 ? '0' + h : String(h)) + ':' + pad2(Math.floor((s % 3600) / 60)) + ':' + pad2(s % 60);
+  }
+  function fmtTripLong(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    return pad2(Math.floor(s / 3600)) + ':' + pad2(Math.floor((s % 3600) / 60)) + ':' + pad2(s % 60);
+  }
+  function avgFuel() {
+    return (state.trip.dist > 0.02 && state.trip.fuelL > 0.004) ? (state.trip.dist / state.trip.fuelL) : null;
+  }
+  function fmtAvg(avg) { return avg != null && isFinite(avg) ? avg.toFixed(1) : '--.-'; }
+  function fmtTemp(v, digits) {
+    if (v == null || !isFinite(v)) return '--';
+    return (digits ? v.toFixed(digits) : Math.round(v)) + '°C';
+  }
+
+  function cvtState(t) {
+    if (t == null || !isFinite(t)) return { key: 'none', text: '--', label: '연결 대기', cls: 'c-none' };
+    var r = Math.round(t);
+    if (r < 50) return { key: 'low', text: r + '°C 저온', label: '저온 · 예열 중 (<50°C)', cls: 'c-low' };
+    if (r < 90) return { key: 'ok', text: r + '°C 적정', label: '적정 (50~89°C)', cls: 'c-ok' };
+    if (r < 100) return { key: 'warn', text: r + '°C 주의', label: '주의 (90~99°C)', cls: 'c-warn' };
+    return { key: 'danger', text: r + '°C 위험', label: '위험 (100°C↑)', cls: 'c-danger' };
+  }
+
+  function coolLevel(c) {
+    if (c == null || !isFinite(c)) return 'none';
+    var r = Math.round(c);
+    if (r >= 108) return 'danger';
+    if (r >= 102) return 'warn';
+    if (r < 70) return 'low';
+    return 'ok';
+  }
+  function voltLevel(v) {
+    if (v == null || !isFinite(v)) return 'none';
+    var r = Math.round(v * 10) / 10;
+    if (r < 11.2) return 'danger';
+    if (r <= 11.8) return 'warn';
+    return 'ok';
+  }
+
+  // ---------- eco 연비 신호등 (RPM · 엔진 부하 · 스로틀 + 급가속 변화율) ----------
+  function ecoState(d) {
+    if (d.rpm == null && d.load == null && d.throttle == null) {
+      state.ecoRate = 0; state.ecoPrevThr = null;
+      return { level: 'none', text: '에코 --' };
+    }
+    var now = Date.now();
+    var thr = d.throttle;
+    if (thr != null) {
+      if (state.ecoPrevThr != null) {
+        var dts = Math.max(0.05, (now - state.ecoPrevTs) / 1000);
+        var rate = (thr - state.ecoPrevThr) / dts;
+        state.ecoRate = Math.max(state.ecoRate * Math.pow(0.25, dts), rate);
+      }
+      state.ecoPrevThr = thr; state.ecoPrevTs = now;
+    } else {
+      state.ecoRate = 0; state.ecoPrevThr = null;
+    }
+    var need = 0;
+    if (d.load != null) need = Math.max(need, d.load / 72);
+    if (thr != null) need = Math.max(need, thr / 50);
+    if (d.rpm != null) need = Math.max(need, (d.rpm - 1200) / 3200);
+    if (need >= 1 || state.ecoRate > 70) return { level: 'danger', text: '에코 급가속·고부하' };
+    if (need <= 0.6) return { level: 'good', text: '에코 좋음' };
+    return { level: 'mid', text: '에코 보통' };
+  }
+
+  function headingInfo(h) {
+    if (h == null || !isFinite(h)) return { en: '--', kr: '방위 없음', deg: null };
+    var hh = ((h % 360) + 360) % 360;
+    var dirs = [['N', '북'], ['NE', '북동'], ['E', '동'], ['SE', '남동'], ['S', '남'], ['SW', '남서'], ['W', '서'], ['NW', '북서']];
+    var idx = Math.round(hh / 45) % 8;
+    return { en: dirs[idx][0], kr: dirs[idx][1], deg: Math.round(hh) };
+  }
+
+  // ---------- 렌더링 ----------
   function currentData() { return state.demo ? state.demoData : state.live; }
 
-  function renderLamps(lightsId, textId, st) {
-    var w = $(lightsId);
-    if (!w) return;
-    var lamps = w.querySelectorAll('.lamp');
-    if (lamps.length >= 3) {
-      lamps[0].className = 'lamp g' + (st.level === 'safe' ? ' on' : '');
-      lamps[1].className = 'lamp y' + (st.level === 'warn' ? ' on' : '');
-      lamps[2].className = 'lamp r' + (st.level === 'danger' ? ' on' : '');
-    }
-    if (textId) {
-      var t = $(textId);
-      if (!t) return;
-      var text, cls = '';
-      if (st.level === 'none') {
-        if (state.obd.connecting) text = 'OBD 연결 중…';
-        else text = 'OBD 연결 대기 · ≡ 모드에서 데모 ON';
-      } else if (st.level === 'safe') {
-        text = '정상 주행 · 이상 코드 ' + st.dtcCount + '건'; cls = 'safe';
-      } else if (st.level === 'warn') {
-        text = '주의 · ' + st.reason; cls = 'warn';
-      } else {
-        text = '위험 · ' + st.reason; cls = 'danger';
+  function renderTopbar(data) {
+    var eco = ecoState(data);
+    var pills = document.querySelectorAll('[data-eco]');
+    for (var i = 0; i < pills.length; i++) {
+      var p = pills[i];
+      if (p.dataset.level !== eco.level) p.dataset.level = eco.level;
+      var lamps = p.querySelectorAll('.lamp');
+      if (lamps.length >= 3) {
+        lamps[0].className = 'lamp g' + (eco.level === 'good' ? ' on' : '');
+        lamps[1].className = 'lamp y' + (eco.level === 'mid' ? ' on' : '');
+        lamps[2].className = 'lamp r' + (eco.level === 'danger' ? ' on' : '');
       }
-      t.textContent = text;
-      t.className = 'lights-text ' + cls;
+      var et = p.querySelector('[data-eco-text]');
+      if (et && et.textContent !== eco.text) et.textContent = eco.text;
+    }
+    var cs = cvtState(data.cvt);
+    var cps = document.querySelectorAll('[data-cvt]');
+    var keys = ['low', 'ok', 'warn', 'danger'];
+    for (var j = 0; j < cps.length; j++) {
+      var q = cps[j];
+      if (q.dataset.level !== cs.key) q.dataset.level = cs.key;
+      for (var k = 0; k < keys.length; k++) {
+        var el = q.querySelector('[data-cvt-' + keys[k] + ']');
+        if (el) el.classList.toggle('on', cs.key === keys[k]);
+      }
+      var ct = q.querySelector('[data-cvt-text]');
+      if (ct && ct.textContent !== cs.text) ct.textContent = cs.text;
     }
   }
 
-  function estimateFuel(d) {
-    if (d.speed == null || d.speed < 3) return null;
-    var lh;
-    if (d.maf != null && d.maf > 0.5) lh = d.maf * 3600 / (15.6 * 510); // LPG 15.6:1, 510 g/L
-    else if (d.rpm != null && d.load != null) lh = 0.35 + d.rpm * (d.load / 100) * 0.0074;
-    else return null;
-    if (!lh || lh < 0.2) return null;
-    return clamp(d.speed / lh, 0, 99.9);
+  function setText(id, txt) {
+    var el = $(id);
+    if (el && el.textContent !== txt) el.textContent = txt;
+  }
+  function setHTML(id, html) {
+    var el = $(id);
+    if (el && el.innerHTML !== html) el.innerHTML = html;
+  }
+  function setClass(id, cls) {
+    var el = $(id);
+    if (el && el.className !== cls) el.className = cls;
   }
 
-  function renderMode1(data, st) {
-    // rpm
-    var hasRpm = data.rpm != null;
-    $('v1Rpm').textContent = hasRpm ? Math.round(data.rpm).toLocaleString('ko-KR') : '--';
-    var rpm = hasRpm ? clamp(data.rpm, 0, 8000) : 0;
-    var len = (rpm / 8000) * 1000;
-    var arc = $('rpmVal');
-    arc.style.strokeDasharray = len.toFixed(1) + ' 1000';
-    arc.style.opacity = len > 8 ? '1' : '0';
-    arc.setAttribute('stroke', (hasRpm && data.rpm >= 6000) ? '#f87171' : 'url(#rpmGrad)');
-
-    // speed
-    var sp = $('v1Speed');
-    sp.textContent = data.speed != null ? Math.round(data.speed) : '--';
-    sp.classList.toggle('dim-val', data.speed == null);
-
-    // coolant
+  function renderMode1(data, st, avg) {
+    // RPM dial
+    setText('v1Rpm', data.rpm != null ? Math.round(data.rpm).toLocaleString('ko-KR') : '--');
+    if (dials.rpm1) dials.rpm1.set(data.rpm != null ? data.rpm / 1000 : null, (data.rpm != null && data.rpm >= 6000) ? '#f87171' : 'url(#g1RpmGrad)');
+    // Speed dial
+    setText('v1Speed', data.speed != null ? Math.round(data.speed) : '--');
+    if (dials.spd1) dials.spd1.set(data.speed, (data.speed != null && data.speed >= 180) ? '#f87171' : 'url(#g1SpdGrad)');
+    // clock
+    var ck = clockText();
+    if (ck !== lastClockText) {
+      lastClockText = ck;
+      setText('v1Clock', ck);
+      setText('v6Clock', ck + ' · QM6 2.0 LPe');
+    }
+    // CVT card
+    var cvt = data.cvt;
+    var cs = cvtState(cvt);
+    setText('v1Cvt', cvt != null && isFinite(cvt) ? Math.round(cvt) + '°C' : '--');
+    setClass('v1Cvt', 'v1-cvt-val ' + cs.cls);
+    setText('v1CvtState', cvt != null && isFinite(cvt) ? cs.label : '연결 대기');
+    setClass('v1CvtState', 'v1-cvt-state ' + cs.cls);
+    var mk = $('v1CvtMarker');
+    if (mk) {
+      if (cvt != null && isFinite(cvt)) { mk.classList.remove('hide'); mk.style.left = (clamp(cvt / 120, 0, 1) * 100).toFixed(1) + '%'; }
+      else mk.classList.add('hide');
+    }
+    // mini cards
+    setText('v1TripTime', fmtTripShort(state.trip.sec));
+    setText('v1TripDist', state.trip.dist.toFixed(1) + ' km');
+    setText('v1AvgFuel', fmtAvg(avg));
+    setText('v1Ambient', data.ambient != null ? Math.round(data.ambient) + '°C' : '--');
+    setText('v1Intake', data.intake != null ? Math.round(data.intake) + '°C' : '--');
+    var codes = data.dtc || [];
+    var hasAny = data.rpm != null || data.speed != null || data.coolant != null || data.volt != null;
+    if (!hasAny && codes.length === 0) { setText('v1Dtc', '--'); }
+    else if (codes.length === 0) { setText('v1Dtc', '0건 정상'); }
+    else { setText('v1Dtc', codes.length + '건 확인'); }
+    // bottom bars
     var cool = data.coolant;
-    var cCard = $('v1CoolCard');
-    $('v1Cool').textContent = cool != null ? Math.round(cool) + '°C' : '--';
-    cCard.classList.remove('warn', 'danger');
-    cCard.classList.toggle('nodata', cool == null);
-    var csub = '연결 대기';
-    if (cool != null) {
-      var coolR = Math.round(cool);
-      if (coolR >= 108) { cCard.classList.add('danger'); csub = '위험 · 108°C↑ 즉시 정차'; }
-      else if (coolR >= 102) { cCard.classList.add('warn'); csub = '주의 · 102°C↑'; }
-      else if (coolR < 70) { csub = '데워지는 중'; }
-      else if (coolR > 98) { csub = '조금 높음 · 주의 기준 102°C↑'; }
-      else { csub = '적정 (85~98°C)'; }
+    var cl = coolLevel(cool);
+    setText('v1Cool', fmtTemp(cool));
+    setClass('v1Cool', 'bbar-v ' + (cl === 'danger' || cl === 'warn' ? 'c-amber' : cl === 'low' ? 'c-cyan' : cl === 'none' ? 'c-dim' : 'c-green'));
+    var cb = $('v1CoolBar');
+    if (cb) {
+      cb.style.width = cool != null ? (clamp((cool - 50) / 80, 0, 1) * 100).toFixed(1) + '%' : '0%';
+      cb.className = 'bbar-fill ' + (cl === 'danger' ? 'red-bg' : cl === 'warn' ? 'amber-bg' : cl === 'low' ? 'cyan-bg' : 'green-bg');
     }
-    $('v1CoolSub').textContent = csub;
-
-    // voltage
+    var load = data.load, thr = data.throttle;
+    setText('v1Load', load != null ? Math.round(load) + '%' : '--');
+    setText('v1Thr', thr != null ? Math.round(thr) + '%' : '--');
+    var lb = $('v1LoadBar');
+    if (lb) lb.style.width = load != null ? clamp(load, 0, 100).toFixed(1) + '%' : '0%';
     var v = data.volt;
-    var vCard = $('v1VoltCard');
-    $('v1Volt').textContent = v != null ? v.toFixed(1) + 'V' : '--';
-    vCard.classList.remove('warn', 'danger');
-    vCard.classList.toggle('nodata', v == null);
-    var vsub = '연결 대기';
-    if (v != null) {
-      var vR = Math.round(v * 10) / 10;
-      if (vR < 11.2) { vCard.classList.add('danger'); vsub = '위험 · 배터리 점검'; }
-      else if (vR <= 11.8) { vCard.classList.add('warn'); vsub = '주의 · 11.8V↓'; }
-      else { vsub = '충전 정상'; }
+    var vl = voltLevel(v);
+    setText('v1Volt', v != null ? v.toFixed(1) + 'V' : '--');
+    setClass('v1Volt', 'bbar-v ' + (vl === 'danger' || vl === 'warn' ? 'c-red' : vl === 'none' ? 'c-dim' : 'c-amber'));
+    var vb = $('v1VoltBar');
+    if (vb) {
+      vb.style.width = v != null ? (clamp((v - 10) / 6, 0, 1) * 100).toFixed(1) + '%' : '0%';
+      vb.className = 'bbar-fill ' + (vl === 'danger' || vl === 'warn' ? 'red-bg' : 'amber-bg');
     }
-    $('v1VoltSub').textContent = vsub;
-
-    // right rows
-    var load = data.load;
-    $('v1Load').textContent = load != null ? Math.round(load) + '%' : '--';
-    $('v1LoadSub').textContent = load == null ? '연결 대기' : (load < 40 ? '여유' : load < 70 ? '보통' : load < 90 ? '높음' : '최대');
-    $('v1LoadCard').classList.toggle('nodata', load == null);
-
-    var thr = data.throttle;
-    $('v1Thr').textContent = thr != null ? Math.round(thr) + '%' : '--';
-    $('v1ThrSub').textContent = thr == null ? '연결 대기' : (thr < 5 ? '아이들' : thr < 25 ? '정속 주행' : thr < 60 ? '가속' : '급가속');
-    $('v1ThrCard').classList.toggle('nodata', thr == null);
-
-    var intake = data.intake;
-    $('v1Intake').textContent = intake != null ? Math.round(intake) + '°C' : '--';
-    $('v1IntakeSub').textContent = intake == null ? '연결 대기' : (data.ambient != null ? '외기 ' + Math.round(data.ambient) + '°C' : '흡기 온도');
-    $('v1IntakeCard').classList.toggle('nodata', intake == null);
-
-    var fuel = data.fuel != null ? data.fuel : estimateFuel(data);
-    $('v1Fuel').textContent = fuel != null ? fuel.toFixed(1) : '--';
-    $('v1FuelSub').textContent = 'km/L (추정)';
-    $('v1FuelCard').classList.toggle('nodata', fuel == null);
-
-    $('v1DtcBtn').textContent = '고장코드 ' + st.dtcCount;
   }
 
   function setBar(id, absDeg, level, angle) {
@@ -1468,36 +1862,40 @@ window.addEventListener('unhandledrejection', function (e) {
     el.style.transform = 'translateY(-50%) rotate(' + clamp(angle * 0.25, -10, 10).toFixed(1) + 'deg)';
   }
 
-  function renderMode2(data, st) {
-    $('v2Speed').textContent = data.speed != null ? Math.round(data.speed) : '--';
+  function renderMode2(data, st, avg) {
+    setText('v2Speed', data.speed != null ? Math.round(data.speed) : '--');
 
     var rpm = data.rpm;
     var eRpm = $('v2Rpm');
-    eRpm.textContent = rpm != null ? Math.round(rpm).toLocaleString('ko-KR') : '--';
-    eRpm.className = 'sv ' + (rpm == null ? 'dim' : (rpm >= 6000 ? 'red' : 'cyan'));
+    if (eRpm) {
+      eRpm.textContent = rpm != null ? Math.round(rpm).toLocaleString('ko-KR') : '--';
+      eRpm.className = 'sv ' + (rpm == null ? 'dim' : (rpm >= 6000 ? 'red' : 'cyan'));
+    }
 
     var cool = data.coolant;
     var eCool = $('v2Cool');
-    eCool.textContent = cool != null ? Math.round(cool) + '°C' : '--';
-    var coolR2 = cool != null ? Math.round(cool) : null;
-    eCool.className = 'sv ' + (cool == null ? 'dim' : (coolR2 >= 108 ? 'red' : coolR2 >= 102 ? 'amber' : 'green'));
+    if (eCool) {
+      eCool.textContent = cool != null ? Math.round(cool) + '°C' : '--';
+      var coolR2 = cool != null ? Math.round(cool) : null;
+      eCool.className = 'sv ' + (cool == null ? 'dim' : (coolR2 >= 108 ? 'red' : coolR2 >= 102 ? 'amber' : 'green'));
+    }
 
     var v = data.volt;
     var eVolt = $('v2Volt');
-    eVolt.textContent = v != null ? v.toFixed(1) + 'V' : '--';
-    var vR2 = v != null ? Math.round(v * 10) / 10 : null;
-    eVolt.className = 'sv ' + (v == null ? 'dim' : (vR2 < 11.2 ? 'red' : vR2 <= 11.8 ? 'amber' : 'blue'));
-
-    var codes = data.dtc || [];
-    var eDtc = $('v2Dtc');
-    var hasAny = data.rpm != null || data.speed != null || data.coolant != null || data.volt != null;
-    if (!hasAny && codes.length === 0) {
-      eDtc.textContent = '--'; eDtc.className = 'sv dim';
-    } else if (codes.length === 0) {
-      eDtc.textContent = '0건 정상'; eDtc.className = 'sv green';
-    } else {
-      eDtc.textContent = codes.length + '건 확인'; eDtc.className = 'sv amber';
+    if (eVolt) {
+      eVolt.textContent = v != null ? v.toFixed(1) + 'V' : '--';
+      var vR2 = v != null ? Math.round(v * 10) / 10 : null;
+      eVolt.className = 'sv ' + (v == null ? 'dim' : (vR2 < 11.2 ? 'red' : vR2 <= 11.8 ? 'amber' : 'blue'));
     }
+
+    var cvt = data.cvt;
+    var eCvt = $('v2Cvt');
+    if (eCvt) {
+      var cs = cvtState(cvt);
+      eCvt.textContent = cvt != null && isFinite(cvt) ? Math.round(cvt) + '°C' : '--';
+      eCvt.className = 'sv ' + (cvt == null ? 'dim' : (cs.key === 'danger' ? 'red' : cs.key === 'warn' ? 'amber' : cs.key === 'ok' ? 'green' : 'blue'));
+    }
+    setText('v2AvgFuel', '평균 연비 ' + fmtAvg(avg) + ' km/L');
 
     // ---- tilt (반전 스위치 반영) ----
     var td = tiltDisplay();
@@ -1506,33 +1904,195 @@ window.addEventListener('unhandledrejection', function (e) {
     var ar = Math.abs(r), ap = Math.abs(p);
 
     var rCard = $('v2RollCard');
-    rCard.classList.remove('safe', 'warn', 'danger'); rCard.classList.add(ts.rollLevel);
+    if (rCard) { rCard.classList.remove('safe', 'warn', 'danger'); rCard.classList.add(ts.rollLevel); }
     var rDir = ar < 0.8 ? '수평' : (r < 0 ? '← 좌' : '우 →');
-    $('v2RollText').textContent = pad2(Math.round(ar)) + '° ' + rDir;
-    $('v2RollText').className = 'v2-headline ' + ts.rollLevel;
-    $('v2RollLabel').textContent = 'ROLL · ' + (ts.rollLevel === 'danger' ? '좌우 위험' : ts.rollLevel === 'warn' ? '좌우 주의' : '안전');
-    $('v2RollLabel').className = 'v2-label ' + ts.rollLevel;
-    $('v2RollCar').setAttribute('transform', 'rotate(' + clamp(r, -40, 40).toFixed(1) + ' 110 110)');
+    var rT = $('v2RollText');
+    if (rT) { rT.textContent = pad2(Math.round(ar)) + '° ' + rDir; rT.className = 'v2-headline ' + ts.rollLevel; }
+    var rL = $('v2RollLabel');
+    if (rL) { rL.textContent = 'ROLL · ' + (ts.rollLevel === 'danger' ? '좌우 위험' : ts.rollLevel === 'warn' ? '좌우 주의' : '안전'); rL.className = 'v2-label ' + ts.rollLevel; }
+    var rCar = $('v2RollCar');
+    if (rCar) rCar.setAttribute('transform', 'rotate(' + clamp(r, -40, 40).toFixed(1) + ' 110 110)');
 
     var pCard = $('v2PitchCard');
-    pCard.classList.remove('safe', 'warn', 'danger'); pCard.classList.add(ts.pitchLevel);
+    if (pCard) { pCard.classList.remove('safe', 'warn', 'danger'); pCard.classList.add(ts.pitchLevel); }
     var pDir = ap < 0.8 ? '수평' : (p > 0 ? '오르막 ▲' : '내리막 ▼');
-    $('v2PitchText').textContent = pad2(Math.round(ap)) + '° ' + pDir;
-    $('v2PitchText').className = 'v2-headline ' + ts.pitchLevel;
-    $('v2PitchLabel').textContent = 'PITCH · ' + (ts.pitchLevel === 'danger' ? ts.pitchKind + '각 위험' : ts.pitchLevel === 'warn' ? ts.pitchKind + '각 주의' : '안전');
-    $('v2PitchLabel').className = 'v2-label ' + ts.pitchLevel;
-    $('v2PitchCar').setAttribute('transform', 'rotate(' + clamp(p, -40, 40).toFixed(1) + ' 110 110)');
+    var pT = $('v2PitchText');
+    if (pT) { pT.textContent = pad2(Math.round(ap)) + '° ' + pDir; pT.className = 'v2-headline ' + ts.pitchLevel; }
+    var pL = $('v2PitchLabel');
+    if (pL) { pL.textContent = 'PITCH · ' + (ts.pitchLevel === 'danger' ? ts.pitchKind + '각 위험' : ts.pitchLevel === 'warn' ? ts.pitchKind + '각 주의' : '안전'); pL.className = 'v2-label ' + ts.pitchLevel; }
+    var pCar = $('v2PitchCar');
+    if (pCar) pCar.setAttribute('transform', 'rotate(' + clamp(p, -40, 40).toFixed(1) + ' 110 110)');
 
     setBar('v2RollBar', ar, ts.rollLevel, r);
     setBar('v2PitchBar', ap, ts.pitchLevel, p);
     setCarColor('v2RollCar', ts.rollLevel);
     setCarColor('v2PitchCar', ts.pitchLevel);
 
+    // ruler is ±40°; keep pointer within the drawn scale
     var ry = 160 - (clamp(r, -40, 40) / 40) * 130;
     var py = 160 - (clamp(p, -40, 40) / 40) * 130;
     var rp = $('v2RollPtr'), pp = $('v2PitchPtr');
     if (rp) rp.setAttribute('points', '25,' + ry.toFixed(1) + ' 12,' + (ry - 6).toFixed(1) + ' 12,' + (ry + 6).toFixed(1));
     if (pp) pp.setAttribute('points', '95,' + py.toFixed(1) + ' 108,' + (py - 6).toFixed(1) + ' 108,' + (py + 6).toFixed(1));
+  }
+
+  function renderMode3(data, st, avg) {
+    var inst = (data.fuel != null && isFinite(data.fuel)) ? data.fuel : estimateFuel(data);
+    setText('v3AvgFuel', fmtAvg(avg));
+    setText('v3InstFuel', inst != null ? inst.toFixed(1) : '--.-');
+    setText('v3TripTime', fmtTripLong(state.trip.sec));
+    setHTML('v3TripDist', state.trip.dist.toFixed(1) + '<span class="u">km</span>');
+    var ms = state.trip.maxSpeed;
+    setHTML('v3MaxSpeed', ms > 0 ? Math.round(ms) + '<span class="u">km/h</span>' : '--');
+
+    var sp = $('v3Speed');
+    if (sp) {
+      sp.textContent = data.speed != null ? Math.round(data.speed) : '--';
+      sp.classList.toggle('dim-val', data.speed == null);
+    }
+    if (dials.spd3) dials.spd3.set(data.speed, (data.speed != null && data.speed >= 180) ? '#f87171' : 'url(#g3SpdGrad)');
+
+    var rpm = data.rpm, cvt = data.cvt;
+    setText('v3Pill', 'RPM ' + (rpm != null ? Math.round(rpm).toLocaleString('ko-KR') : '--') + ' · CVT ' + (cvt != null ? Math.round(cvt) + '°C' : '--'));
+
+    var cool = data.coolant;
+    setText('v3Cool', cool != null ? Math.round(cool) + '°C' : '--');
+    var cl = coolLevel(cool);
+    setClass('v3Cool', 'tv ' + (cl === 'danger' || cl === 'warn' ? 'c-amber' : cl === 'low' ? 'c-cyan' : cl === 'none' ? 'c-dim' : 'c-green'));
+    var cs = cvtState(cvt);
+    setText('v3Cvt', cvt != null && isFinite(cvt) ? Math.round(cvt) + '°C' : '--');
+    setClass('v3Cvt', 'tv ' + (cvt == null ? 'c-dim' : cs.cls));
+    var v = data.volt;
+    var vl = voltLevel(v);
+    setText('v3Volt', v != null ? v.toFixed(1) + 'V' : '--');
+    setClass('v3Volt', 'tv ' + (vl === 'danger' || vl === 'warn' ? 'c-red' : vl === 'none' ? 'c-dim' : 'c-amber'));
+  }
+
+  function renderMode4(data, st, avg) {
+    setText('v4Rpm', data.rpm != null ? Math.round(data.rpm).toLocaleString('ko-KR') : '--');
+    setText('v4Cvt', data.cvt != null && isFinite(data.cvt) ? Math.round(data.cvt) + '°C' : '--');
+    setText('v4Cool', data.coolant != null ? Math.round(data.coolant) + '°C' : '--');
+    var sp = $('v4Speed');
+    if (sp) {
+      sp.textContent = data.speed != null ? Math.round(data.speed) : '--';
+      sp.classList.toggle('dim-val', data.speed == null);
+    }
+    if (dials.spd4) dials.spd4.set(data.speed);
+    setText('v4Volt', data.volt != null ? data.volt.toFixed(1) + 'V' : '--');
+    setText('v4TripTime', fmtTripShort(state.trip.sec));
+    setHTML('v4AvgFuel', avg != null ? avg.toFixed(1) + '<span class="u">km/L</span>' : '--.-<span class="u">km/L</span>');
+  }
+
+  function renderMode5(data, st, avg) {
+    var rpm = data.rpm;
+    setText('v5Rpm', rpm != null ? Math.round(rpm).toLocaleString('ko-KR') : '--');
+    if (dials.rpm5) dials.rpm5.set(rpm != null ? rpm / 1000 : null, (rpm != null && rpm >= 6000) ? '#f87171' : 'url(#g5RpmGrad)');
+    setText('v5AvgFuel', fmtAvg(avg));
+    if (dials.fuel5) dials.fuel5.set(avg, avg == null ? undefined : (avg < 6 ? '#fbbf24' : 'url(#g5FuelGrad)'));
+
+    // compass
+    var h = state.hasHeading ? headingInfo(state.heading) : headingInfo(null);
+    var arrow = $('v5CompassArrow');
+    if (arrow) arrow.setAttribute('transform', 'rotate(' + (h.deg != null ? h.deg.toFixed(1) : 0) + ' 20 20)');
+    setText('v5CompassDir', h.en);
+    setText('v5CompassDeg', h.deg != null ? h.deg + '° · ' + h.kr : '나침반 대기');
+
+    var load = data.load, amb = data.ambient;
+    setText('v5Info', '엔진 부하 ' + (load != null ? Math.round(load) + '%' : '--') + ' · 외기 ' + (amb != null ? Math.round(amb) + '°C' : '--') + ' · 주행시간 ' + fmtTripShort(state.trip.sec));
+
+    var sp = $('v5Speed');
+    if (sp) {
+      sp.textContent = data.speed != null ? Math.round(data.speed) : '--';
+      sp.classList.toggle('dim-val', data.speed == null);
+    }
+    var v = data.volt;
+    setText('v5Volt', v != null ? v.toFixed(1) + 'V' : '--');
+    var cool = data.coolant;
+    setText('v5Cool', fmtTemp(cool));
+    var cl = coolLevel(cool);
+    setClass('v5Cool', 'c-' + (cl === 'danger' || cl === 'warn' ? 'amber' : cl === 'low' ? 'cyan' : cl === 'none' ? 'dim' : 'green'));
+    var cbar = $('v5CoolBar');
+    if (cbar) {
+      cbar.style.width = cool != null ? (clamp((cool - 50) / 80, 0, 1) * 100).toFixed(1) + '%' : '0%';
+      cbar.className = 'v5-bar-fill ' + (cl === 'danger' ? 'red-bg' : cl === 'warn' ? 'amber-bg' : cl === 'low' ? 'cyan-bg' : 'green-bg');
+    }
+    var cvt = data.cvt;
+    var cs = cvtState(cvt);
+    setText('v5Cvt', cvt != null && isFinite(cvt) ? Math.round(cvt) + '°C' + (cs.key === 'ok' ? ' 적정' : cs.key === 'low' ? ' 저온' : cs.key === 'warn' ? ' 주의' : ' 위험') : '--');
+    setClass('v5Cvt', 'c-' + (cvt == null ? 'dim' : cs.key === 'ok' ? 'green' : cs.key === 'low' ? 'cyan' : cs.key === 'warn' ? 'amber' : 'red'));
+    var cvtbar = $('v5CvtBar');
+    if (cvtbar) {
+      cvtbar.style.width = cvt != null && isFinite(cvt) ? (clamp(cvt / 120, 0, 1) * 100).toFixed(1) + '%' : '0%';
+      cvtbar.className = 'v5-bar-fill ' + (cs.key === 'danger' ? 'red-bg' : cs.key === 'warn' ? 'amber-bg' : cs.key === 'low' ? 'cyan-bg' : cs.key === 'ok' ? 'green-bg' : 'cyan-bg');
+    }
+  }
+
+  function renderMode6(data, st, avg) {
+    var sp = $('v6Speed');
+    if (sp) {
+      sp.textContent = data.speed != null ? Math.round(data.speed) : '--';
+      sp.classList.toggle('dim-val', data.speed == null);
+    }
+    if (dials.spd6) dials.spd6.set(data.speed, (data.speed != null && data.speed >= 180) ? '#f87171' : 'url(#g6SpdGrad)');
+
+    var rpm = data.rpm;
+    setHTML('v6Rpm', (rpm != null ? Math.round(rpm).toLocaleString('ko-KR') : '--') + '<small>rpm</small>');
+    var segs = $('v6RpmSegs');
+    if (segs) {
+      var lit = rpm != null ? clamp(Math.round((rpm / 8000) * RPM_SEGS), 0, RPM_SEGS) : 0;
+      var kids = segs.children;
+      for (var i = 0; i < kids.length; i++) {
+        var want = i < lit ? ('lit' + (i >= Math.round(RPM_SEGS * 0.75) ? ' red' : '')) : '';
+        if (kids[i].className !== want) kids[i].className = want;
+      }
+    }
+
+    var cvt = data.cvt;
+    var cs = cvtState(cvt);
+    setText('v6Cvt', cvt != null && isFinite(cvt) ? Math.round(cvt) + '°C' : '--');
+    setClass('v6Cvt', 'v6-cvt-val ' + cs.cls);
+    setText('v6CvtState', cvt != null && isFinite(cvt) ? cs.label : '연결 대기');
+    setClass('v6CvtState', 'v6-cvt-state ' + (cs.key === 'none' ? '' : cs.cls));
+    var mk = $('v6CvtMarker');
+    if (mk) {
+      if (cvt != null && isFinite(cvt)) { mk.classList.remove('hide'); mk.style.left = (clamp(cvt / 120, 0, 1) * 100).toFixed(1) + '%'; }
+      else mk.classList.add('hide');
+    }
+
+    var cool = data.coolant;
+    var cl = coolLevel(cool);
+    setText('v6Cool', fmtTemp(cool));
+    setClass('v6Cool', 'tv ' + (cl === 'danger' || cl === 'warn' ? 'c-amber' : cl === 'low' ? 'c-cyan' : cl === 'none' ? 'c-dim' : 'c-green'));
+    setText('v6CoolSub', cool == null ? '연결 대기' : cl === 'danger' ? '과열 · 즉시 정차' : cl === 'warn' ? '주의 · 102°C↑' : cl === 'low' ? '데워지는 중' : '정상 적정 온도');
+
+    var v = data.volt;
+    var vl = voltLevel(v);
+    setText('v6Volt', v != null ? v.toFixed(1) + 'V' : '--');
+    setClass('v6Volt', 'tv ' + (vl === 'danger' || vl === 'warn' ? 'c-red' : vl === 'none' ? 'c-dim' : 'c-amber'));
+    setText('v6VoltSub', v == null ? '연결 대기' : vl === 'danger' ? '위험 · 배터리 점검' : vl === 'warn' ? '주의 · 11.8V↓' : '충전 정상');
+
+    var load = data.load, thr = data.throttle;
+    setText('v6Load', load != null ? Math.round(load) + '%' : '--');
+    setText('v6LoadSub', '스로틀 ' + (thr != null ? Math.round(thr) + '%' : '--'));
+
+    var amb = data.ambient;
+    setText('v6Ambient', amb != null ? Math.round(amb) + '°C' : '--');
+    setText('v6AmbientSub', amb == null ? '외기 센서' : (amb <= 3 ? '겨울 저온 주의' : '외기 온도'));
+
+    setText('v6TripTime', fmtTripShort(state.trip.sec));
+    setText('v6TripDist', state.trip.dist.toFixed(1) + ' km');
+    setText('v6AvgFuel', fmtAvg(avg));
+    setText('v6Intake', data.intake != null ? Math.round(data.intake) + '°C' : '--');
+  }
+
+  function estimateFuel(d) {
+    if (d.speed == null || d.speed < 3) return null;
+    var lh;
+    if (d.maf != null && d.maf > 0.5) lh = d.maf * 3600 / (15.6 * 510); // LPG 15.6:1, 510 g/L
+    else if (d.rpm != null && d.load != null) lh = 0.35 + d.rpm * (d.load / 100) * 0.0074;
+    else return null;
+    if (!lh || lh < 0.2) return null;
+    return clamp(d.speed / lh, 0, 99.9);
   }
 
   function updateAlarm(level) {
@@ -1557,15 +2117,7 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
 
-  // ---------- mode 3 : 고속도로 크루즈 ----------
-  function fmtTripTime(sec) {
-    var s = Math.max(0, Math.floor(sec));
-    var h = Math.floor(s / 3600);
-    var m = Math.floor((s % 3600) / 60);
-    return pad2(h) + ':' + pad2(m);
-  }
-  function numOrNull(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
-
+  // ---------- trip (주행시간·거리·연료·최고속도) ----------
   function tickTrip() {
     var now = performance.now();
     if (!state.tripLastTs) state.tripLastTs = now;
@@ -1576,6 +2128,7 @@ window.addEventListener('unhandledrejection', function (e) {
     var d = currentData();
     if (d.speed == null || !isFinite(d.speed)) return;
     var sp = d.speed;
+    if (sp > state.trip.maxSpeed) state.trip.maxSpeed = sp;
     var dk = sp * dt / 3600;
     if (sp > 0.8) state.trip.sec += dt;
     state.trip.dist += dk;
@@ -1583,210 +2136,26 @@ window.addEventListener('unhandledrejection', function (e) {
     if (sp > 0.8 && f != null && f > 0.5) state.trip.fuelL += dk / f;
   }
   function resetTrip(silent) {
-    state.trip = { sec: 0, dist: 0, fuelL: 0 };
+    state.trip = { sec: 0, dist: 0, fuelL: 0, maxSpeed: 0 };
     state.tripLastTs = performance.now();
     if (!silent) toast('주행 기록 초기화');
-  }
-
-  function renderMode3(data, st) {
-    var inst = (data.fuel != null && isFinite(data.fuel)) ? data.fuel : estimateFuel(data);
-    $('v3InstFuel').textContent = inst != null ? inst.toFixed(1) : '--';
-    $('v3InstCard').classList.toggle('nodata', inst == null);
-
-    var avg = (state.trip.dist > 0.05 && state.trip.fuelL > 0.01) ? state.trip.dist / state.trip.fuelL : null;
-    $('v3AvgFuel').textContent = avg != null ? avg.toFixed(1) : '--';
-    $('v3AvgCard').classList.toggle('nodata', avg == null);
-
-    var sp = $('v3Speed');
-    sp.textContent = data.speed != null ? Math.round(data.speed) : '--';
-    sp.classList.toggle('dim-val', data.speed == null);
-
-    var cool = data.coolant;
-    $('v3Cool').textContent = cool != null ? Math.round(cool) + '°C' : '--';
-    var cc = $('v3CoolCard');
-    cc.classList.remove('warn', 'danger');
-    cc.classList.toggle('nodata', cool == null);
-    var csub = '연결 대기';
-    if (cool != null) {
-      var cr = Math.round(cool);
-      if (cr >= 108) { cc.classList.add('danger'); csub = '위험 · 108°C↑ 정차'; }
-      else if (cr >= 102) { cc.classList.add('warn'); csub = '주의 · 102°C↑'; }
-      else if (cr < 70) csub = '데워지는 중';
-      else if (cr > 98) csub = '조금 높음';
-      else csub = '정상';
-    }
-    $('v3CoolSub').textContent = csub;
-
-    var v = data.volt;
-    $('v3Volt').textContent = v != null ? v.toFixed(1) + 'V' : '--';
-    var vc = $('v3VoltCard');
-    vc.classList.remove('warn', 'danger');
-    vc.classList.toggle('nodata', v == null);
-    var vsub = '연결 대기';
-    if (v != null) {
-      var vr = Math.round(v * 10) / 10;
-      if (vr < 11.2) { vc.classList.add('danger'); vsub = '위험 · 배터리 점검'; }
-      else if (vr <= 11.8) { vc.classList.add('warn'); vsub = '주의 · 11.8V↓'; }
-      else vsub = '충전 정상';
-    }
-    $('v3VoltSub').textContent = vsub;
-
-    var hasData = data.speed != null || data.rpm != null || data.coolant != null || data.volt != null;
-    var eT = $('v3TripTime');
-    eT.textContent = fmtTripTime(state.trip.sec);
-    eT.className = 'sv' + (state.trip.sec > 0 ? '' : ' dim');
-    var eD = $('v3TripDist');
-    eD.textContent = state.trip.dist.toFixed(1) + ' km';
-    eD.className = 'sv ' + (state.trip.dist > 0.01 ? 'blue' : 'dim');
-
-    var rpm = data.rpm;
-    var eRpm = $('v3Rpm');
-    eRpm.textContent = rpm != null ? Math.round(rpm).toLocaleString('ko-KR') : '--';
-    eRpm.className = 'sv ' + (rpm == null ? 'dim' : (rpm >= 6000 ? 'red' : 'amber'));
-
-    var codes = data.dtc || [];
-    var eDtc = $('v3Dtc');
-    if (!hasData && codes.length === 0) { eDtc.textContent = '--'; eDtc.className = 'sv dim'; }
-    else if (codes.length === 0) { eDtc.textContent = '0건 정상'; eDtc.className = 'sv green'; }
-    else { eDtc.textContent = codes.length + '건 확인'; eDtc.className = 'sv amber'; }
-  }
-
-  // ---------- mode 4 : 엔진 · 컨디션 그래프 (최근 3분 = 180 샘플) ----------
-  function sampleHistory() {
-    var now = performance.now();
-    if (!(state.demo || state.obd.connected)) { state.lastSampleTs = now; return; }
-    if (now - state.lastSampleTs < 1000) return;
-    state.lastSampleTs = now;
-    var d = currentData();
-    state.history.push({
-      cool: numOrNull(d.coolant), cvt: numOrNull(d.cvt), volt: numOrNull(d.volt),
-      load: numOrNull(d.load), throttle: numOrNull(d.throttle)
-    });
-    if (state.history.length > HIST_MAX) state.history.shift();
-  }
-
-  function drawChart(svgId, specs) {
-    var svg = $(svgId);
-    if (!svg) return;
-    var w = svg.clientWidth, h = svg.clientHeight;
-    if (w < 20 || h < 20) return;
-    var vb = '0 0 ' + w + ' ' + h;
-    if (svg.getAttribute('viewBox') !== vb) svg.setAttribute('viewBox', vb);
-    var hist = state.history, n = hist.length;
-    var padT = 4, padB = 4, padL = 2, padR = 3;
-    var innerH = h - padT - padB;
-    var stepX = (w - padL - padR) / (HIST_MAX - 1);
-    var out = '';
-    for (var g = 1; g <= 3; g++) {
-      var gy = padT + innerH * g / 4;
-      out += '<line x1="0" y1="' + gy.toFixed(1) + '" x2="' + w + '" y2="' + gy.toFixed(1) + '" stroke="#142031" stroke-width="1"/>';
-    }
-    for (var s = 0; s < specs.length; s++) {
-      var sp = specs[s];
-      var segs = [], cur = [], lastPt = null;
-      for (var i = 0; i < n; i++) {
-        var v = hist[i][sp.key];
-        var x = w - padR - (n - 1 - i) * stepX;
-        if (v == null || !isFinite(v)) { if (cur.length > 1) segs.push(cur); cur = []; continue; }
-        var y = padT + (1 - (clamp(v, sp.min, sp.max) - sp.min) / (sp.max - sp.min)) * innerH;
-        cur.push(x.toFixed(1) + ',' + y.toFixed(1));
-        lastPt = [x, y];
-      }
-      if (cur.length > 1) segs.push(cur);
-      for (var k = 0; k < segs.length; k++) {
-        out += '<polyline fill="none" stroke="' + sp.color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.95" points="' + segs[k].join(' ') + '"/>';
-      }
-      if (lastPt) out += '<circle cx="' + lastPt[0].toFixed(1) + '" cy="' + lastPt[1].toFixed(1) + '" r="3.8" fill="' + sp.color + '"/>';
-    }
-    svg.innerHTML = out;
-  }
-
-  function renderMode4(data, st) {
-    // 1. 냉각수
-    var cool = data.coolant;
-    var el = $('gCoolVal');
-    var coolCls = 'c-dim', coolCol = '#34d399';
-    if (cool == null) { el.textContent = '--'; }
-    else {
-      var c = Math.round(cool);
-      el.textContent = c + '°C';
-      if (c >= 108) { coolCls = 'c-red'; coolCol = '#f87171'; }
-      else if (c >= 102) { coolCls = 'c-amber'; coolCol = '#fbbf24'; }
-      else if (c < 70) { coolCls = 'c-blue'; coolCol = '#38bdf8'; }
-      else { coolCls = 'c-green'; coolCol = '#34d399'; }
-    }
-    el.className = 'g-val ' + coolCls;
-
-    // 2. CVT
-    var cvt = data.cvt;
-    var el2 = $('gCvtVal'), sub2 = $('gCvtSub');
-    var cvtCls = 'c-dim', cvtCol = '#475569';
-    if (cvt != null && isFinite(cvt)) {
-      el2.textContent = Math.round(cvt) + '°C';
-      var cvtState;
-      if (cvt < 50) { cvtCls = 'c-blue'; cvtCol = '#38bdf8'; cvtState = '저온 · 예열 중 (<50°C)'; }
-      else if (cvt < 90) { cvtCls = 'c-green'; cvtCol = '#34d399'; cvtState = '적정 (50~89°C)'; }
-      else if (cvt < 100) { cvtCls = 'c-amber'; cvtCol = '#fbbf24'; cvtState = '주의 (90~99°C)'; }
-      else { cvtCls = 'c-red'; cvtCol = '#f87171'; cvtState = '위험 (100°C↑)'; }
-      sub2.textContent = cvtState + ' · 적정 50~89 · 주의 90~99 · 위험 100↑';
-      sub2.className = 'g-sub';
-    } else {
-      el2.textContent = '--';
-      sub2.textContent = '미측정 · 세팅에서 테스트';
-      sub2.className = 'g-sub c-amber';
-    }
-    el2.className = 'g-val ' + cvtCls;
-
-    // 3. 배터리 전압
-    var v = data.volt;
-    var el3 = $('gVoltVal');
-    var vCls = 'c-dim', vCol = '#38bdf8';
-    if (v == null) { el3.textContent = '--'; }
-    else {
-      el3.textContent = v.toFixed(1) + 'V';
-      if (v < 11.2) { vCls = 'c-red'; vCol = '#f87171'; }
-      else if (v <= 11.8) { vCls = 'c-amber'; vCol = '#fbbf24'; }
-      else { vCls = 'c-cyan'; vCol = '#38bdf8'; }
-    }
-    el3.className = 'g-val ' + vCls;
-
-    // 4. 엔진 부하 · 스로틀
-    var load = data.load, thr = data.throttle, intake = data.intake, amb = data.ambient;
-    var el4 = $('gLoadVal'), sub4 = $('gLoadSub');
-    if (load != null && isFinite(load)) { el4.textContent = Math.round(load) + '%'; el4.className = 'g-val c-cyan'; }
-    else { el4.textContent = '--'; el4.className = 'g-val c-dim'; }
-    var parts = [];
-    parts.push('흡기 ' + (intake != null ? Math.round(intake) + '°C' : '--'));
-    if (amb != null) parts.push('외기 ' + Math.round(amb) + '°C');
-    parts.push('스로틀 ' + (thr != null ? Math.round(thr) + '%' : '--'));
-    sub4.textContent = parts.join(' · ');
-
-    if (document.body.dataset.mode === '4') {
-      drawChart('gCoolChart', [{ key: 'cool', min: 50, max: 115, color: coolCol }]);
-      drawChart('gCvtChart', [{ key: 'cvt', min: 0, max: 120, color: cvtCol }]);
-      drawChart('gVoltChart', [{ key: 'volt', min: 10.5, max: 15.5, color: vCol }]);
-      drawChart('gLoadChart', [
-        { key: 'load', min: 0, max: 100, color: '#38bdf8' },
-        { key: 'throttle', min: 0, max: 100, color: '#fbbf24' }
-      ]);
-    }
   }
 
   function renderAll() {
     var data = currentData();
     var st = computeStatus(data);
-    sampleHistory();
     tickTrip();
-    renderLamps('v1Lights', 'v1LightsText', st);
-    renderLamps('v2Lights', null, st);
-    renderLamps('v3Lights', null, st);
-    renderLamps('v4Lights', null, st);
-    renderMode1(data, st);
-    renderMode2(data, st);
-    renderMode3(data, st);
-    renderMode4(data, st);
+    var avg = avgFuel();
+    renderTopbar(data);
+    renderMode1(data, st, avg);
+    renderMode2(data, st, avg);
+    renderMode3(data, st, avg);
+    renderMode4(data, st, avg);
+    renderMode5(data, st, avg);
+    renderMode6(data, st, avg);
     updateObdBadges();
     updateMenuState();
+    updateCvtStatusUI();
     var view = document.body.dataset.mode;
     if (view !== 'settings') {
       var lvl = st.level;
@@ -1804,9 +2173,11 @@ window.addEventListener('unhandledrejection', function (e) {
     state.demoT = 0;
     state.demoCalibRoll = 0;
     state.demoCalibPitch = 0;
-    state.demoData = { rpm: 2150, speed: 68, coolant: 89, volt: 14.2, load: 34, throttle: 18, intake: 24, ambient: 8, maf: null, fuel: 11.8, cvt: 25, dtc: [] };
+    state.demoData = { rpm: 2150, speed: 68, coolant: 89, volt: 13.2, load: 34, throttle: 12, intake: 18, ambient: -5, maf: null, fuel: 12.8, cvt: 32, dtc: [] };
     state.roll = -4; state.pitch = -14;
     state.demoRawRoll = -4; state.demoRawPitch = -14;
+    state.heading = 315; state.hasHeading = true;
+    state.ecoRate = 0; state.ecoPrevThr = null;
     state.demoTimer = setInterval(demoTick, 100);
   }
   function stopDemoLoop() {
@@ -1820,35 +2191,35 @@ window.addEventListener('unhandledrejection', function (e) {
     d.rpm = 2150 + k * (480 * Math.sin(t * 0.55) + 140 * Math.sin(t * 2.3));
     d.speed = 68 + k * (22 * Math.sin(t * 0.35) + 3 * Math.sin(t * 1.7));
     d.load = 34 + k * (14 * Math.sin(t * 0.5));
-    d.throttle = clamp(18 + k * (7 * Math.sin(t * 0.55)), 2, 90);
-    d.intake = 24 + k * (2.5 * Math.sin(t * 0.25));
-    d.ambient = 8;
+    d.throttle = clamp(12 + k * (7 * Math.sin(t * 0.55)), 2, 90);
+    d.intake = 18 + k * (2.5 * Math.sin(t * 0.25));
+    d.ambient = -5;
     var tc = Math.max(0, t - 4);
     d.coolant = 89 + k * 10 * (1 - Math.cos(tc * 0.16)); // slowly climbs to ~109°C then cools
     var dip = 0;
     if (t > 20) {
       var ph = (t - 20) % 30;
-      if (ph < 4) dip = 3.1 * (1 - Math.cos(ph / 4 * Math.PI * 2)) / 2; // brief voltage sag to ~11.1V
+      if (ph < 4) dip = 2.1 * (1 - Math.cos(ph / 4 * Math.PI * 2)) / 2; // brief voltage sag to ~11.1V
     }
-    d.volt = 14.2 + k * 0.18 * Math.sin(t * 0.4) - dip;
+    d.volt = 13.2 + k * 0.25 * Math.sin(t * 0.4) - dip;
     d.dtc = (t > 55 && t < 70) ? ['P0133'] : [];
     d.maf = null;
     var lh = 0.35 + d.rpm * (d.load / 100) * 0.0074;
     d.fuel = d.speed / lh;
-    // 데모 CVT 미션오일: 25°C → 78°C로 서서히 상승
-    d.cvt = t < 2 ? 25 : clamp(25 + 53 * (1 - Math.exp(-(t - 2) / 38)) + 0.6 * Math.sin(t * 0.25), 20, 80);
+    // 데모 CVT 미션오일: 32°C → 78°C로 서서히 상승
+    d.cvt = t < 2 ? 32 : clamp(32 + 46 * (1 - Math.exp(-(t - 2) / 38)) + 0.6 * Math.sin(t * 0.25), 30, 80);
 
     state.demoRawRoll = -4 + k * 9 * Math.sin(t * 0.28);
     state.demoRawPitch = -14 - k * 7 * Math.sin(t * 0.22);
     state.roll = state.demoRawRoll - state.demoCalibRoll;
     state.pitch = state.demoRawPitch - state.demoCalibPitch;
+    state.heading = (315 + 30 * Math.sin(t * 0.18) + 360) % 360;
   }
 
   function setDemo(on) {
     if (on) {
       if (state.obd.connected || state.obd.connecting || state.obd.demoBle) disconnectBle(true);
       state.demo = true;
-      state.history = []; state.lastSampleTs = 0;
       resetTrip(true);
       startDemoLoop();
       ensureAudioCtx();
@@ -1857,7 +2228,8 @@ window.addEventListener('unhandledrejection', function (e) {
       stopDemoLoop();
       if (state.obd.demoBle) disconnectBle(true);
       state.roll = 0; state.pitch = 0;
-      state.history = []; state.lastSampleTs = 0;
+      state.heading = null; state.hasHeading = false;
+      state.ecoRate = 0; state.ecoPrevThr = null;
       resetTrip(true);
     }
     if (state.demo) updateSensorHint(false);
@@ -1880,11 +2252,19 @@ window.addEventListener('unhandledrejection', function (e) {
     setSwitchState(sw, state.demo);
     document.body.classList.toggle('demo-on', state.demo);
   }
+  var MODE_NAMES = {
+    '1': '모드 1 · 일반·스포츠 듀얼 클러스터',
+    '2': '모드 2 · 오프로드 수평계',
+    '3': '모드 3 · 고속도로 크루즈',
+    '4': '모드 4 · 야간 미니멀 레드 HUD',
+    '5': '모드 5 · P27 컬러 HUD',
+    '6': '모드 6 · 세로 풀사이즈 (S23 울트라)',
+    'settings': '⚙ 세팅'
+  };
   function updateMenuState() {
-    var names = { '1': '1모드 · OBD2 전용 풀 HUD', '2': '2모드 · 오프로드 수평계 + OBD2 HUD', '3': '3모드 · 고속도로 크루즈', '4': '4모드 · 엔진·컨디션 그래프', 'settings': '⚙ 세팅' };
     var view = document.body.dataset.mode || state.mode;
     var el = $('menuState');
-    if (el) el.textContent = '현재 ' + (names[view] || names[state.mode] || state.mode) + ' · 데모 ' + (state.demo ? 'ON' : 'OFF');
+    if (el) el.textContent = '현재 ' + (MODE_NAMES[view] || MODE_NAMES[state.mode] || state.mode) + ' · 데모 ' + (state.demo ? 'ON' : 'OFF');
   }
 
   // ---------- menu / mode / settings ----------
@@ -1897,14 +2277,14 @@ window.addEventListener('unhandledrejection', function (e) {
   }
   function setMode(mode, silent) {
     mode = String(mode);
-    if (['1', '2', '3', '4'].indexOf(mode) === -1) mode = '1';
+    if (['1', '2', '3', '4', '5', '6'].indexOf(mode) === -1) mode = '1';
     state.mode = mode;
     localStorage.setItem(STORE_MODE, mode);
     document.body.dataset.mode = mode;
     syncMenuActive();
     updateMenuState();
     if (!silent) closeMenu();
-    if (state.mode === '2') {
+    if (mode === '2' || mode === '5') {
       requestSensors();
       if (state.demo) updateSensorHint(false);
       setTimeout(checkSensorAvailability, 1600);
@@ -1924,7 +2304,7 @@ window.addEventListener('unhandledrejection', function (e) {
     setMode(state.mode, true);
   }
 
-  // ---------- 수평계 방향 반전 스위치 ----------
+  // ---------- switches ----------
   function setSwitchState(btn, on) {
     if (!btn) return;
     btn.setAttribute('aria-checked', on ? 'true' : 'false');
@@ -1951,14 +2331,21 @@ window.addEventListener('unhandledrejection', function (e) {
     renderAll();
   }
 
+  // ---------- 수평계 민감도 ----------
+  function syncSensButtons() {
+    var btns = document.querySelectorAll('.seg-btn[data-sens]');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].dataset.sens === state.tiltSens);
+  }
+  function setTiltSens(s) {
+    if (!TILT_PRESETS[s]) return;
+    state.tiltSens = s;
+    try { localStorage.setItem(STORE_TILT_SENS, s); } catch (_) {}
+    syncSensButtons();
+    toast('수평계 민감도: ' + TILT_PRESETS[s].label + ' (데드존 ±' + TILT_PRESETS[s].dz + '°)');
+  }
+
   // ---------- sound ----------
   function syncSoundButtons() {
-    var btns = document.querySelectorAll('[data-sound-toggle]');
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      b.textContent = state.soundOn ? '🔊 소리 ON' : '🔇 무음';
-      b.classList.toggle('on', state.soundOn);
-    }
     var sw = $('setSoundSwitch');
     setSwitchState(sw, state.soundOn);
   }
@@ -1991,19 +2378,34 @@ window.addEventListener('unhandledrejection', function (e) {
   function applyFilteredAngles(nextRawRoll, nextRawPitch) {
     state.rawRoll = nextRawRoll;
     state.rawPitch = nextRawPitch;
-    var targetRoll = nextRawRoll - state.calibRoll;
-    var targetPitch = nextRawPitch - state.calibPitch;
-    targetRoll = clamp(targetRoll, -45, 45);
-    targetPitch = clamp(targetPitch, -45, 45);
-    if (Math.abs(targetRoll) < 0.8) targetRoll = 0;
-    if (Math.abs(targetPitch) < 0.8) targetPitch = 0;
-    var alpha = 0.065;
+    var preset = TILT_PRESETS[state.tiltSens] || TILT_PRESETS.low;
+    var targetRoll = clamp(nextRawRoll - state.calibRoll, -45, 45);
+    var targetPitch = clamp(nextRawPitch - state.calibPitch, -45, 45);
+    if (Math.abs(targetRoll) < preset.dz) targetRoll = 0;
+    if (Math.abs(targetPitch) < preset.dz) targetPitch = 0;
+    var alpha = preset.alpha;
     state.roll = state.roll + alpha * (targetRoll - state.roll);
     state.pitch = state.pitch + alpha * (targetPitch - state.pitch);
+    if (Math.abs(state.roll) < 0.05) state.roll = 0;
+    if (Math.abs(state.pitch) < 0.05) state.pitch = 0;
+  }
+
+  function updateHeading(hd) {
+    if (hd == null || !isFinite(hd)) return;
+    hd = ((hd % 360) + 360) % 360;
+    if (!state.hasHeading || state.heading == null) {
+      state.heading = hd; state.hasHeading = true; return;
+    }
+    var diff = ((hd - state.heading + 540) % 360) - 180;
+    state.heading = (state.heading + diff * 0.22 + 360) % 360;
   }
 
   function onDeviceOrientation(e) {
     if (state.demo) return;
+    var hd = null;
+    if (typeof e.webkitCompassHeading === 'number' && isFinite(e.webkitCompassHeading)) hd = e.webkitCompassHeading;
+    else if ((e.absolute === true || e.type === 'deviceorientationabsolute') && typeof e.alpha === 'number' && isFinite(e.alpha)) hd = (360 - e.alpha) % 360;
+    if (hd != null) updateHeading(hd);
     if (state.hasMotion) return;
     if (e.beta == null && e.gamma == null) return;
     state.hasOrientation = true;
@@ -2101,7 +2503,9 @@ window.addEventListener('unhandledrejection', function (e) {
     toast('0점 보정 저장 (' + state.calibRoll.toFixed(1) + '° / ' + state.calibPitch.toFixed(1) + '°)');
   }
 
-  // ---------- BLE / ELM327 ----------
+  // ============================================================
+  //  BLE / ELM327 (v4 실차 검증 직렬화 그대로 유지)
+  // ============================================================
   var PROPS_ORDER = ['read', 'write', 'writeWithoutResponse', 'notify', 'indicate'];
   function propsToObj(p) {
     var o = {};
@@ -2195,28 +2599,37 @@ window.addEventListener('unhandledrejection', function (e) {
     state.obd.serviceDump = dump.join('\n');
   }
 
+  var cvtStatusTextCache = '';
+  function updateCvtStatusUI() {
+    var el = $('setCvtStatus');
+    if (!el) return;
+    var txt;
+    var si = cvtSessionInfo(state.cvt.session), ci = cvtCandInfo(state.cvt.candidate);
+    if (state.cvt.disabled) txt = 'CVT 미션오일 온도: 연속 실패로 잠시 멈춤 · 자동으로 다시 찾아요 (세팅의 [블루투스 연결]로 재시도 가능)';
+    else if (si && ci) txt = 'CVT 자동 조회: ' + si.label + ' · ' + ci.label + ' · 5초마다 백그라운드 조회';
+    else if (state.obd.connected && !state.demo) txt = 'CVT 미션오일 온도: 백그라운드에서 자동 탐색 중…';
+    else txt = 'CVT 미션오일 온도: 연결되면 백그라운드에서 자동으로 찾아 5초마다 조회해요.';
+    if (txt !== cvtStatusTextCache) { cvtStatusTextCache = txt; el.textContent = txt; }
+  }
+
   function updateObdBadges() {
     var demo = state.demo, conn = state.obd.connected, conn2 = state.obd.connecting;
     var name = state.obd.name || 'Infocar-OH-02';
-    var badges = document.querySelectorAll('[data-obd-badge]');
-    for (var i = 0; i < badges.length; i++) {
-      var b = badges[i];
-      var t = b.querySelector('[data-obd-badge-text]');
-      b.classList.remove('connected', 'connecting', 'demo');
-      if (!t) continue;
-      if (demo) { b.classList.add('demo'); t.textContent = '데모 · OBD2'; }
-      else if (conn) { b.classList.add('connected'); t.textContent = name; }
-      else if (conn2) { b.classList.add('connecting'); t.textContent = '연결 중…'; }
-      else { t.textContent = 'OBD 연결'; }
-    }
     // 설정 카드 1 · 연결 상태 배지
     var sb = $('setConnBadge'), sbt = $('setConnText');
     if (sb && sbt) {
       sb.classList.remove('connected', 'connecting', 'demo');
-      if (demo) { sb.classList.add('demo'); sbt.textContent = '데모 연결 (가상 OBD)'; }
+      if (demo) { sb.classList.add('demo'); sbt.textContent = '데모 모드 (가상 OBD)'; }
       else if (conn) { sb.classList.add('connected'); sbt.textContent = name + ' 연결됨'; }
       else if (conn2) { sb.classList.add('connecting'); sbt.textContent = '연결 중…'; }
       else { sbt.textContent = '연결 안 됨'; }
+    }
+    var bt = $('setBtConnectBtn');
+    if (bt) {
+      if (demo) { bt.disabled = true; bt.textContent = '🧪 데모 모드 · 연결 불필요'; }
+      else if (conn) { bt.disabled = true; bt.textContent = '✅ ' + name + ' 연결됨'; }
+      else if (conn2) { bt.disabled = true; bt.textContent = '연결 중…'; }
+      else { bt.disabled = false; bt.textContent = '🔵 블루투스 연결'; }
     }
     var rescan = $('setRescanBtn');
     if (rescan) rescan.disabled = conn2;
@@ -2253,7 +2666,7 @@ window.addEventListener('unhandledrejection', function (e) {
       if (warn) warn.hidden = false;
       addLog('SYS', '이 브라우저는 Web Bluetooth를 지원하지 않습니다 (피클 앱 웹뷰 등). 삼성 인터넷 또는 크롬에서 열어 주세요.');
     } else {
-      addLog('SYS', 'Web Bluetooth 지원 확인됨 · ⚙ 세팅 → 다시 스캔을 누르세요.');
+      addLog('SYS', 'Web Bluetooth 지원 확인됨 · 앱을 열면 저장된 Infocar-OH-02에 자동 재연결을 먼저 시도합니다.');
     }
     updateObdBadges();
   }
@@ -2504,7 +2917,7 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
 
-  // 폴링 대기 타이머 — CVT 테스트 시작 시 clearTimeout으로 완전히 멈출 수 있게 추적한다
+  // 폴링 대기 타이머 — 연결 해제 시 clearTimeout으로 완전히 멈출 수 있게 추적한다
   function pollWait(ms) {
     return new Promise(function (resolve) {
       if (state.obd.pollTimer) clearTimeout(state.obd.pollTimer);
@@ -2541,9 +2954,14 @@ window.addEventListener('unhandledrejection', function (e) {
           if (fc >= 3) state.obd.unsupported.add('ATRV');
         }
       }
-      // CVT 미션오일 온도 자동 조회 (5초 간격 · 성공한 후보만)
-      if (state.obd.connected && !state.demo && state.obd.pollGen === gen && state.cvt.candidate && state.cvt.session && !state.cvt.disabled && !state.obd.cvtLock && Date.now() - state.cvt.lastQuery >= 5000) {
+      // CVT 미션오일 온도 자동 조회 (5초 간격 · 저장된 세션/후보가 있을 때)
+      if (state.obd.connected && !state.demo && state.obd.pollGen === gen && !state.obd.cvtLock && state.cvt.session && state.cvt.candidate && !state.cvt.disabled && Date.now() - state.cvt.lastQuery >= 5000) {
         await queryCvtAuto(gen);
+      }
+      // 저장된 세션/후보가 없거나 연속 실패로 멈췄으면 백그라운드 자동 탐색 (처음엔 8초 간격, 3회 실패 후엔 60초 간격)
+      if (state.obd.connected && !state.demo && state.obd.pollGen === gen && !state.obd.cvtLock && (!state.cvt.session || !state.cvt.candidate || state.cvt.disabled)) {
+        var gap = (state.cvt.detectFails >= 3) ? 60000 : 8000;
+        if (Date.now() - state.cvt.lastDetect >= gap) await detectCvtAuto(gen);
       }
       cycle++;
       if (cycle > 0 && cycle % 30 === 0 && state.obd.connected && state.obd.pollGen === gen) {
@@ -2553,7 +2971,7 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
 
-  // ---------- CVT 미션오일 온도 테스트 (7E1 → 7E9) ----------
+  // ---------- CVT 미션오일 온도 (7E1 → 7E9 · 세션 A/B/C · 후보 1~4) ----------
   function parseCvtCand1(raw, cmd) {
     var ex = extractBytes(raw, cmd || '22 11 0C');
     var b = ex.bytes;
@@ -2667,25 +3085,13 @@ window.addEventListener('unhandledrejection', function (e) {
     try { localStorage.setItem(STORE_CVT_SESSION, sess + '|' + cand); } catch (_) {}
     try { localStorage.setItem(STORE_CVT_CAND, cand); } catch (_) {}
   }
-  function setCvtResult(text, kind) {
-    var el = $('setCvtResult');
-    if (!el) return;
-    el.textContent = text;
-    el.className = 'set-result' + (kind ? ' ' + kind : (kind === '' ? '' : ' dim'));
-  }
-  function updateCvtButtons() {
-    var b = $('setCvtBtn');
-    if (!b) return;
-    b.disabled = state.cvt.testing;
-    b.textContent = state.cvt.testing ? '테스트 중…' : 'CVT 온도 테스트';
-  }
   async function cvtRaw(cmd, timeout) {
     addLog('TX', cmd);
     var raw;
     try { raw = await sendElm(cmd, timeout || 1600); }
     catch (e) { addLog('ERR', cmd + ' 실패: ' + (e && e.message ? e.message : e)); throw e; }
     var cl = cleanResp(raw, cmd);
-    addLog('RX', cl ? cl.replace(/\n/g, ' / ') : '(빈 응급)');
+    addLog('RX', cl ? cl.replace(/\n/g, ' / ') : '(빈 응답)');
     return raw;
   }
   async function waitCvtUnlock() {
@@ -2723,7 +3129,6 @@ window.addEventListener('unhandledrejection', function (e) {
     return null;
   }
   // 기본 헤더 복원: 세션 종료(짧은 타임아웃 10 01) → ATSH 7DF → ATAR
-  // (빈 ATCRA 명령이 ELM '?' 오류를 내던 버그 제거)
   async function restoreDefaultHeader(quiet) {
     var run = async function (cmd, t) {
       if (quiet) { return sendElm(cmd, t); }
@@ -2733,6 +3138,8 @@ window.addEventListener('unhandledrejection', function (e) {
     try { await run('ATSH 7DF', 1400); } catch (_) {}
     try { await run('ATAR', 1400); } catch (_) {}
   }
+
+  // 저장된 세션/후보로 5초마다 조회
   async function queryCvtAuto(gen) {
     if (!state.obd.connected || state.demo || state.obd.cvtLock) return;
     var sessId = state.cvt.session, candId = state.cvt.candidate;
@@ -2777,124 +3184,72 @@ window.addEventListener('unhandledrejection', function (e) {
       state.cvt.failCount = (state.cvt.failCount || 0) + 1;
       if (state.cvt.failCount >= 4) {
         state.cvt.disabled = true;
-        logOnce('cvt_auto_off', 'CVT 자동 조회 일시중지 (연속 실패) · 세팅의 CVT 온도 테스트로 다시 확인하세요');
-        if (document.body.dataset.mode === 'settings') setCvtResult('CVT 자동 조회 일시중지 · CVT 온도 테스트를 다시 눌러 주세요', 'warn');
+        state.cvt.detectFails = 0;
+        state.cvt.lastDetect = Date.now();
+        logOnce('cvt_auto_off', 'CVT 자동 조회 일시중지 (연속 실패) · 백그라운드 자동 탐색으로 다시 찾아요');
       }
     }
   }
 
-  async function runCvtTest() {
-    if (state.cvt.testing) return;
-    ensureAudioCtx();
-    state.cvt.testing = true;
-    updateCvtButtons();
+  // 백그라운드 자동 탐색 (연결 후 세션 A/B/C → 후보 1~4 순서로 찾아 저장)
+  async function detectCvtAuto(gen) {
+    if (!state.obd.connected || state.demo || state.obd.cvtLock) return;
+    if (state.obd.pollGen !== gen) return;
+    state.obd.cvtLock = true;
+    state.cvt.lastDetect = Date.now();
+    var found = null;
     try {
-      if (state.demo) {
-        setCvtResult('테스트 중… (데모 · 7E1 → 7E9 → 10 C0 → 22 11 0C)', 'dim');
-        addLog('SYS', '🧪 CVT 온도 테스트 (데모) · ATSH 7E1 → ATCRA 7E9 → 10 C0 → 22 11 0C → 후보 1');
-        addLog('TX', 'ATSH 7E1'); addLog('RX', 'OK'); await sleep(50);
-        addLog('TX', 'ATCRA 7E9'); addLog('RX', 'OK'); await sleep(50);
-        addLog('TX', '10 C0'); addLog('RX', '50 C0'); await sleep(50);
-        addLog('TX', '22 11 0C');
-        var demoCvt = state.demoData.cvt != null ? state.demoData.cvt : 25;
-        var hx = toHex2(clamp(Math.round(demoCvt + 40), 0, 255));
-        addLog('RX', '62 11 0C ' + hx);
-        await sleep(50);
-        addLog('TX', '10 01'); addLog('RX', '50 01'); await sleep(40);
-        addLog('TX', 'ATSH 7DF'); addLog('RX', 'OK'); await sleep(40);
-        addLog('TX', 'ATAR'); addLog('RX', 'OK');
-        state.cvt.session = 'A';
-        state.cvt.candidate = 'cand1';
-        state.cvt.disabled = false; state.cvt.failCount = 0; state.cvt.lastQuery = 0;
-        state.cvt.last = { ok: true, temp: demoCvt, cand: 'cand1', session: 'A', at: Date.now() };
-        saveCvtChoice('A', 'cand1');
-        setCvtResult('✅ CVT 미션오일 온도 ' + demoCvt.toFixed(1) + '°C · 세션 A (10 C0) · 후보 1 (22 11 0C · 데모)', '');
-        toast('CVT 온도 테스트 성공 (데모) · ' + demoCvt.toFixed(1) + '°C');
-        return;
-      }
-      if (!state.obd.connected) {
-        addLog('SYS', 'CVT 온도 테스트: OBD 미연결 상태');
-        setCvtResult('먼저 OBD2를 연결해 주세요 (카드 1의 다시 스캔)', 'warn');
-        toast('먼저 OBD를 연결해 주세요');
-        return;
-      }
-      setCvtResult('테스트 중… (7E1 → 7E9 → 진단 세션 → 후보 1~4 확인)', 'dim');
-      await waitCvtUnlock();
-      state.obd.cvtLock = true;
-      // 폴링 타이머를 완전히 정지하고, 진행 중인 명령(폴링 포함)이 끝날 때까지 대기 — 최대 1500ms + 250ms 여유
-      stopPollTimer();
-      await Promise.race([state.obd.queue.catch(function () {}), sleep(1500)]);
-      await sleep(250);
-      state.obd.rxBuf = '';
-      var okTemp = null, okCand = null, okSess = null, ambHex = null;
-      try {
-        addLog('SYS', 'CVT 온도 테스트 시작 (ATSH 7E1 → ATCRA 7E9 → 진단 세션 오픈)');
-        await cvtRaw('ATH0', 1200);
-        await cvtRaw('ATSH 7E1', 1200);
-        await cvtRaw('ATCRA 7E9', 1200);
-        okSess = await openCvtSessionLogged();
-        if (okSess) {
-          for (var ci = 0; ci < CVT_CANDS.length && okTemp == null; ci++) {
-            var c = CVT_CANDS[ci];
-            try {
-              var raw = await cvtRaw(c.cmd, 2200);
-              var neg = cvtNegative(raw, c.cmd);
-              if (neg) {
-                addLog('SYS', c.label + ' → 부정 응답 (7F ' + toHex2(neg.sid) + ' ' + toHex2(neg.nrc) + ' ' + cvtNrcText(neg.nrc) + ') · 다음 후보');
-                continue;
-              }
-              var p = parseCvtCandidate(c.id, raw);
-              if (p && typeof p === 'object' && p.ambiguous) {
-                ambHex = p.hex;
-                addLog('SYS', c.label + ' 응답 모호(1바이트/2바이트 해석 모두 가능) → 원시 HEX ' + p.hex + ' · 로그 공유 필요');
-                continue;
-              }
-              if (typeof p === 'number' && isFinite(p)) { okTemp = p; okCand = c.id; }
-              else addLog('SYS', c.label + ' 응답 해석 불가(형식 불일치) · 다음 후보');
-            } catch (e) {
-              addLog('ERR', c.label + ' 실패: ' + (e && e.message ? e.message : e));
+      addLog('SYS', 'CVT 온도 자동 탐색 시작 (백그라운드 · ATH0 → ATSH 7E1 → ATCRA 7E9 → 진단 세션 → 후보 1~4)');
+      try { await cvtRaw('ATH0', 1000); } catch (_) {}
+      try { await cvtRaw('ATSH 7E1', 1200); } catch (_) {}
+      try { await cvtRaw('ATCRA 7E9', 1200); } catch (_) {}
+      var sess = await openCvtSessionLogged();
+      if (sess) {
+        for (var ci = 0; ci < CVT_CANDS.length && !found; ci++) {
+          var c = CVT_CANDS[ci];
+          if (!state.obd.connected || state.demo || state.obd.pollGen !== gen) break;
+          try {
+            var raw = await cvtRaw(c.cmd, 2200);
+            var neg = cvtNegative(raw, c.cmd);
+            if (neg) {
+              logOnce('cvt_auto_neg_' + c.id, 'CVT 자동 탐색 ' + c.label + ' → 부정 응답 (7F ' + toHex2(neg.sid) + ' ' + toHex2(neg.nrc) + ' ' + cvtNrcText(neg.nrc) + ')');
+              continue;
             }
+            var p = parseCvtCandidate(c.id, raw);
+            if (p && typeof p === 'object' && p.ambiguous) {
+              logOnce('cvt_auto_amb', 'CVT 자동 탐색 후보 응답 모호 · 원시 HEX ' + p.hex);
+              continue;
+            }
+            if (typeof p === 'number' && isFinite(p)) { found = { sess: sess, cand: c.id, temp: p }; break; }
+            logOnce('cvt_auto_fmt_' + c.id, 'CVT 자동 탐색 ' + c.label + ' 응답 해석 불가(형식 불일치)');
+          } catch (e) {
+            logOnce('cvt_auto_err_' + c.id, 'CVT 자동 탐색 ' + c.label + ' 실패: ' + (e && e.message ? e.message : e));
           }
-        } else {
-          addLog('ERR', '진단 세션 오픈 실패: 10 C0 · 10 03 · 10 81 모두 부정 응답');
         }
-      } catch (e) {
-        addLog('ERR', 'CVT 테스트 오류: ' + (e && e.message ? e.message : e));
-      } finally {
-        // 끝나면 반드시 기본 헤더(10 01 → ATSH 7DF → ATAR)로 복원 → 버퍼 비움 → 폴링 재개
-        await restoreDefaultHeader();
-        state.obd.rxBuf = '';
-        state.obd.cvtLock = false;
-      }
-      if (okTemp != null) {
-        state.cvt.session = okSess;
-        state.cvt.candidate = okCand;
-        state.cvt.disabled = false; state.cvt.failCount = 0; state.cvt.lastQuery = 0;
-        state.live.cvt = okTemp;
-        state.cvt.last = { ok: true, temp: okTemp, cand: okCand, session: okSess, at: Date.now() };
-        saveCvtChoice(okSess, okCand);
-        var label = cvtSessionInfo(okSess).label + ' · ' + cvtCandInfo(okCand).label;
-        setCvtResult('✅ CVT 미션오일 온도 ' + okTemp.toFixed(1) + '°C · ' + label + ' · 5초마다 자동 조회', '');
-        addLog('SYS', 'CVT 온도 테스트 성공: ' + okTemp.toFixed(1) + '°C · ' + label + ' → 기본 헤더(ATSH 7DF / ATAR) 복원 완료');
-        toast('CVT 온도 ' + okTemp.toFixed(1) + '°C · 자동 조회 시작');
       } else {
-        state.cvt.last = { ok: false, at: Date.now() };
-        if (!okSess) {
-          setCvtResult('진단 세션 실패(10 C0·10 03·10 81 모두 거부) — 로그 복사로 공유해 주세요', 'warn');
-          toast('CVT 진단 세션 실패 · 로그 복사로 공유해 주세요');
-        } else if (ambHex) {
-          setCvtResult('후보 4 응답이 모호함 — 원시 HEX ' + ambHex + ' · 로그 복사로 공유해 주세요', 'warn');
-          toast('CVT 응답 모호 · 로그 복사로 공유해 주세요');
-        } else {
-          setCvtResult('CVT 온도 응답 없음 — 로그 복사로 공유해 주세요', 'warn');
-          toast('CVT 응답 없음 · 로그 복사로 공유해 주세요');
-        }
-        addLog('ERR', 'CVT 온도 테스트 실패: 후보 1~4 모두 유효한 응답 없음 · 기본 헤더 복원 완료');
+        logOnce('cvt_auto_nosess', 'CVT 자동 탐색: 진단 세션 실패 (10 C0 · 10 03 · 10 81 모두 거부) · 잠시 후 재시도');
       }
+    } catch (e) {
+      logOnce('cvt_auto_exc', 'CVT 자동 탐색 오류: ' + (e && e.message ? e.message : e));
     } finally {
-      state.cvt.testing = false;
-      updateCvtButtons();
-      renderAll();
+      try { await restoreDefaultHeader(); } catch (_) {}
+      state.obd.rxBuf = '';
+      state.obd.cvtLock = false;
+    }
+    if (found) {
+      state.cvt.session = found.sess;
+      state.cvt.candidate = found.cand;
+      state.cvt.disabled = false;
+      state.cvt.failCount = 0;
+      state.cvt.detectFails = 0;
+      state.cvt.lastQuery = Date.now();
+      state.live.cvt = found.temp;
+      state.cvt.last = { ok: true, temp: found.temp, cand: found.cand, session: found.sess, at: Date.now() };
+      saveCvtChoice(found.sess, found.cand);
+      addLog('SYS', '✅ CVT 미션오일 온도 자동 조회 성공: ' + found.temp.toFixed(1) + '°C · ' + cvtSessionInfo(found.sess).label + ' · ' + cvtCandInfo(found.cand).label + ' → 5초마다 자동 조회');
+      toast('CVT 미션오일 온도 ' + found.temp.toFixed(0) + '°C 자동 인식');
+    } else {
+      state.cvt.detectFails = (state.cvt.detectFails || 0) + 1;
     }
   }
 
@@ -2928,11 +3283,15 @@ window.addEventListener('unhandledrejection', function (e) {
     var gen = state.obd.pollGen;
     state.obd.unsupported.clear();
     state.obd.failCount.clear();
+    state.obd.logOnceKeys.clear();
     state.obd.cvtLock = false;
     state.cvt.failCount = 0;
     state.cvt.disabled = false;
     state.cvt.lastQuery = 0;
-    addLog('SYS', '초기화 완료 · OBD 폴링 시작 (' + (state.obd.name || '어댑터') + ')');
+    state.cvt.lastDetect = 0;
+    state.cvt.detectFails = 0;
+    state.ecoRate = 0; state.ecoPrevThr = null;
+    addLog('SYS', '초기화 완료 · OBD 폴링 시작 (' + (state.obd.name || '어댑터') + ') · CVT 온도는 백그라운드 자동 조회');
     pollLoop(gen);
     setTimeout(function () {
       if (state.obd.connected && state.obd.pollGen === gen) readDtc(false);
@@ -2961,17 +3320,15 @@ window.addEventListener('unhandledrejection', function (e) {
     stopPollTimer();
     state.obd.unsupported.clear();
     state.obd.failCount.clear();
-    state.live.rpm = null; state.live.speed = null; state.live.coolant = null; state.live.volt = null;
-    state.live.load = null; state.live.throttle = null; state.live.intake = null; state.live.ambient = null;
-    state.live.maf = null; state.live.fuel = null; state.live.cvt = null; state.live.dtc = [];
-    state.history = []; state.lastSampleTs = 0;
+    state.live = emptyData();
     state.obd.cvtLock = false;
+    state.ecoRate = 0; state.ecoPrevThr = null;
     updateObdBadges();
   }
 
   function onBleDisconnected() {
     if (state.obd.manualDisconnect) { state.obd.manualDisconnect = false; return; }
-    addLog('SYS', '기기 연결이 끊어졌어요 (' + (state.obd.name || 'OBD') + ')');
+    addLog('SYS', '기기 연결이 끊어졌어요 (' + (state.obd.name || 'OBD') + ') · 다음에 앱을 열면 자동 재연결을 시도해요');
     toast('OBD 연결이 끊어졌어요');
     resetBleState();
     renderAll();
@@ -3060,6 +3417,17 @@ window.addEventListener('unhandledrejection', function (e) {
     await initElm();
   }
 
+  async function connectDevice(device) {
+    state.obd.connecting = true;
+    state.obd.device = device;
+    state.obd.name = device.name || 'Infocar-OH-02';
+    try { localStorage.setItem(STORE_BT_ID, device.id || ''); localStorage.setItem(STORE_BT_NAME, state.obd.name); } catch (_) {}
+    updateObdBadges();
+    device.addEventListener('gattserverdisconnected', onBleDisconnected);
+    await openGatt(device);
+  }
+
+  // ⚙ 세팅의 큰 [블루투스 연결] 버튼 (원터치)
   async function connectBLE() {
     if (state.obd.connecting || state.obd.connected) return;
     if (state.demo) {
@@ -3076,12 +3444,8 @@ window.addEventListener('unhandledrejection', function (e) {
     addLog('SYS', '🔵 블루투스 기기 선택 창을 여는 중…');
     try {
       var device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BLE_SERVICES });
-      state.obd.device = device;
-      state.obd.name = device.name || 'IO180-OH';
-      addLog('SYS', '기기 선택됨: ' + state.obd.name);
-      device.addEventListener('gattserverdisconnected', onBleDisconnected);
-      updateObdBadges();
-      await openGatt(device);
+      addLog('SYS', '기기 선택됨: ' + (device.name || 'IO180-OH'));
+      await connectDevice(device);
     } catch (err) {
       state.obd.connecting = false;
       updateObdBadges();
@@ -3100,6 +3464,45 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
 
+  // 앱 실행 시: navigator.bluetooth.getDevices() 지원 시 저장된 Infocar-OH-02 자동 재연결 먼저 시도
+  async function tryAutoReconnect() {
+    if (state.demo || state.obd.connected || state.obd.connecting) return;
+    if (!navigator.bluetooth) return;
+    if (typeof navigator.bluetooth.getDevices !== 'function') {
+      addLog('SYS', '이 브라우저는 자동 재연결(getDevices) 미지원 · ⚙ 세팅의 [블루투스 연결]을 눌러 주세요');
+      return;
+    }
+    var devs = [];
+    try { devs = await navigator.bluetooth.getDevices(); }
+    catch (e) {
+      addLog('SYS', '자동 재연결 권한 확인 불가(' + ((e && e.name) || '오류') + ') · ⚙ 세팅의 [블루투스 연결]을 눌러 주세요');
+      return;
+    }
+    if (!devs || !devs.length) {
+      addLog('SYS', '저장된 블루투스 기기 없음 · ⚙ 세팅의 [블루투스 연결]을 눌러 연결해 주세요');
+      return;
+    }
+    var savedId = '';
+    try { savedId = localStorage.getItem(STORE_BT_ID) || ''; } catch (_) {}
+    var pick = null;
+    for (var i = 0; i < devs.length; i++) if (savedId && devs[i].id === savedId) pick = devs[i];
+    if (!pick) for (i = 0; i < devs.length; i++) if (/infocar|oh-?02|obd|elm/i.test(devs[i].name || '')) pick = devs[i];
+    if (!pick && devs.length === 1) pick = devs[0];
+    if (!pick) {
+      addLog('SYS', '저장된 Infocar-OH-02 기기를 찾지 못함 · ⚙ 세팅의 [블루투스 연결]을 눌러 주세요');
+      return;
+    }
+    addLog('SYS', '🔄 저장된 기기 자동 재연결 시도: ' + (pick.name || 'Infocar-OH-02'));
+    try {
+      await connectDevice(pick);
+    } catch (e) {
+      addLog('SYS', '자동 재연결 실패(' + ((e && e.name) || '오류') + ') · ⚙ 세팅의 [블루투스 연결]을 눌러 주세요');
+      state.obd.connecting = false;
+      resetBleState();
+      renderAll();
+    }
+  }
+
   // ---------- demo BLE simulation ----------
   function demoElmReply(cmd) {
     var c = String(cmd || '').toUpperCase().replace(/\s+/g, '');
@@ -3113,8 +3516,8 @@ window.addEventListener('unhandledrejection', function (e) {
     if (c === '1003') return '50 03';
     if (c === '1081') return '7F 10 12';
     if (c === '1001') return '50 01';
-    if (c === 'ATRV') return (d.volt != null ? d.volt : 14.2).toFixed(1) + 'V';
-    if (c === '22110C') return '62 11 0C ' + hex2((d.cvt != null ? d.cvt : 25) + 40);
+    if (c === 'ATRV') return (d.volt != null ? d.volt : 13.2).toFixed(1) + 'V';
+    if (c === '22110C') return '62 11 0C ' + hex2((d.cvt != null ? d.cvt : 32) + 40);
     if (c === '2103') return 'NO DATA';
     if (c === '222205') return 'NO DATA';
     if (c === '222101') return 'NO DATA';
@@ -3193,7 +3596,7 @@ window.addEventListener('unhandledrejection', function (e) {
     }
     if (!state.obd.connected) {
       if (fromUI) {
-        setDtcUI(null, '먼저 OBD2를 연결해 주세요 (카드 1의 다시 스캔)', 'warn');
+        setDtcUI(null, '먼저 OBD2를 연결해 주세요 (세팅의 [블루투스 연결])', 'warn');
         toast('먼저 OBD를 연결해 주세요');
       }
       return;
@@ -3284,7 +3687,6 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
 
-
   async function manualCommand(cmd) {
     cmd = String(cmd || '').trim().toUpperCase();
     if (!cmd) return;
@@ -3297,7 +3699,7 @@ window.addEventListener('unhandledrejection', function (e) {
       return;
     }
     if (!state.obd.connected) {
-      addLog('ERR', '아직 연결되지 않았어요 · ⚙ 세팅 → 다시 스캔을 먼저 눌러 주세요');
+      addLog('ERR', '아직 연결되지 않았어요 · ⚙ 세팅 → [블루투스 연결]을 먼저 눌러 주세요');
       toast('먼저 OBD를 연결해 주세요');
       return;
     }
@@ -3358,7 +3760,7 @@ window.addEventListener('unhandledrejection', function (e) {
     if (!p || !b) return;
     p.hidden = !open;
     b.setAttribute('aria-expanded', open ? 'true' : 'false');
-    b.textContent = open ? 'UUID · 통신 로그 숨기기' : 'UUID · 통신 로그 보기';
+    b.textContent = open ? '통신 로그 숨기기' : '통신 로그 보기';
     if (open && p.scrollIntoView) {
       try { p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
     }
@@ -3392,33 +3794,17 @@ window.addEventListener('unhandledrejection', function (e) {
     $('menuDemoBtn').addEventListener('click', function () { toggleDemo(); closeMenu(); });
     $('menuSettingsBtn').addEventListener('click', function () { ensureAudioCtx(); openSettings(); });
 
-    // sound
-    var soundBtns = document.querySelectorAll('[data-sound-toggle]');
-    for (var s = 0; s < soundBtns.length; s++) {
-      soundBtns[s].addEventListener('click', function (e) { e.stopPropagation(); toggleSound(); });
-    }
-
-    // OBD connection badges (1~4모드 상단)
-    var badges = document.querySelectorAll('[data-obd-badge]');
-    for (var b = 0; b < badges.length; b++) {
-      badges[b].addEventListener('click', function () {
-        if (state.demo) { toast('데모 ON 중 · ⚙ 세팅에서 데모를 끄면 실제 연결할 수 있어요'); return; }
-        if (state.obd.connected || state.obd.connecting) disconnectBle();
-        else connectBLE();
-      });
-    }
-
     // settings open buttons
     var setOpeners = document.querySelectorAll('[data-open-settings]');
     for (var o = 0; o < setOpeners.length; o++) {
       setOpeners[o].addEventListener('click', function (e) { e.stopPropagation(); ensureAudioCtx(); openSettings(); });
     }
 
-    // mode 1 고장코드 버튼 → 세팅에서 DTC 검색
-    $('v1DtcBtn').addEventListener('click', function () {
-      openSettings();
-      setTimeout(function () { readDtc(true); }, 120);
-    });
+    // 0점 맞추기 (모드 2 상단 버튼 · 세팅 버튼)
+    var zeroBtns = document.querySelectorAll('[data-zero-btn]');
+    for (var z = 0; z < zeroBtns.length; z++) {
+      zeroBtns[z].addEventListener('click', function (e) { e.stopPropagation(); ensureAudioCtx(); calibrateZero(); });
+    }
 
     // mode 3 주행 기록 초기화
     var tr = $('v3TripReset');
@@ -3426,6 +3812,7 @@ window.addEventListener('unhandledrejection', function (e) {
 
     // ---------- settings view ----------
     $('setBackBtn').addEventListener('click', closeSettings);
+    $('setBtConnectBtn').addEventListener('click', function () { ensureAudioCtx(); connectBLE(); });
     $('setRescanBtn').addEventListener('click', rescanBle);
     $('setDisconnectBtn').addEventListener('click', function () { disconnectBle(); });
     $('setDiagToggle').addEventListener('click', function () {
@@ -3440,7 +3827,11 @@ window.addEventListener('unhandledrejection', function (e) {
     $('setSoundSwitch').addEventListener('click', function () { ensureAudioCtx(); toggleSound(); });
     $('setDemoSwitch').addEventListener('click', function () { toggleDemo(); });
     $('setZeroBtn').addEventListener('click', function () { ensureAudioCtx(); calibrateZero(); });
-    $('setCvtBtn').addEventListener('click', runCvtTest);
+    $('setTripResetBtn').addEventListener('click', function () { resetTrip(); });
+    var sensBtns = document.querySelectorAll('.seg-btn[data-sens]');
+    for (var sb = 0; sb < sensBtns.length; sb++) {
+      sensBtns[sb].addEventListener('click', function () { setTiltSens(this.dataset.sens); });
+    }
     $('setClearLogBtn').addEventListener('click', function () { clearLog(); toast('로그를 지웠어요'); });
     $('setCmdForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -3473,27 +3864,28 @@ window.addEventListener('unhandledrejection', function (e) {
 
   // ---------- init ----------
   function init() {
-    initRpmGauge();
+    initDials();
     initRuler();
+    initRpmSegments();
     bindEvents();
     initSensors();
     setMode(state.mode, true);
     syncSoundButtons();
+    syncSensButtons();
     syncDemoUI();
     syncInvSwitches();
-    updateCvtButtons();
     checkBleSupport();
     updateObdBadges();
-    var si0 = cvtSessionInfo(state.cvt.session), ci0 = cvtCandInfo(state.cvt.candidate);
-    if (si0 && ci0) setCvtResult('저장된 CVT 설정: ' + si0.label + ' · ' + ci0.label + ' · 연결되면 5초마다 자동 조회', 'dim');
-    else setCvtResult('CVT 온도 테스트를 눌러 미션오일 온도를 확인하세요', 'dim');
     renderAll();
     setInterval(renderAll, 100);
+    // 앱 실행 시 저장된 Infocar-OH-02 자동 재연결 먼저 시도 (실패하면 ⚙ 세팅의 큰 [블루투스 연결] 버튼)
+    setTimeout(tryAutoReconnect, 600);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
 </script>
 </body>
 </html>

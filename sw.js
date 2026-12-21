@@ -1,4 +1,4 @@
-const CACHE = 'qm6-obd2-v4';
+const CACHE = 'qm6-obd2-v5';
 const CORE = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (e) => {

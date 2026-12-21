@@ -1,12 +1,12 @@
 {
   "name": "QM6 OBD2 · 수평계 HUD",
   "short_name": "QM6 OBD2",
-  "description": "QM6 LPe 전용 OBD2 HUD 4모드 · 오프로드 QM6 SUV 수평계 · 고속도로 크루즈 · 엔진·컨디션 그래프 · 세팅(스캐너·DTC·CVT 테스트)",
+  "description": "QM6 LPe 전용 OBD2 HUD 6모드 · 일반·스포츠 듀얼 클러스터 · 오프로드 수평계 · 고속도로 크루즈 · 야간 미니멀 레드 HUD · P27 컬러 HUD · 세로 풀사이즈(S23 울트라) · CVT 온도 자동 조회 · 세팅",
   "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#06090e",
   "theme_color": "#06090e",
   "icons": [
