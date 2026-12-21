@@ -431,10 +431,9 @@ body[data-mode="4"] .app { background: #000; }
 .set-card.c1 h2 { color: #7dd3fc; }
 .set-card.c2 { border-color: rgba(52, 211, 153, .55); }
 .set-card.c2 h2 { color: #6ee7b7; }
+.set-card.c2 { grid-row: span 2; }
 .set-card.c3 { border-color: rgba(251, 191, 36, .6); }
 .set-card.c3 h2 { color: #fcd34d; }
-.set-card.c4 { border-color: rgba(167, 139, 250, .6); }
-.set-card.c4 h2 { color: #c4b5fd; }
 .set-row { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
 .set-row > * { flex: 1 1 0; min-width: 0; }
 .set-row .btn { padding: 9px 8px; font-size: clamp(11px, 1.6vh, 14px); text-align: center; border-radius: 11px; }
@@ -447,8 +446,6 @@ body[data-mode="4"] .app { background: #000; }
 .set-conn.connected .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
 .set-conn.connecting { border-color: rgba(251, 191, 36, .7); color: #fde68a; }
 .set-conn.connecting .dot { background: var(--amber); animation: blink .5s infinite alternate; }
-.set-conn.demo { border-color: rgba(251, 191, 36, .8); background: rgba(251, 191, 36, .12); color: #fde68a; }
-.set-conn.demo .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
 .set-result { border: 1px solid #1c3a30; background: #0a1411; color: #86efac; border-radius: 10px; padding: 8px 11px; font-size: clamp(11px, 1.6vh, 13.5px); font-weight: 700; line-height: 1.4; word-break: break-word; }
 .set-result.warn { border-color: rgba(251, 191, 36, .55); background: rgba(251, 191, 36, .08); color: #fde68a; }
 .set-result.err { border-color: rgba(248, 113, 113, .6); background: rgba(248, 113, 113, .08); color: #fca5a5; }
@@ -469,8 +466,13 @@ body[data-mode="4"] .app { background: #000; }
 .seg-btn { flex: 1 1 0; appearance: none; border: 1.5px solid #26364c; background: #0a1119; color: #9fb0c3; border-radius: 11px; padding: 9px 6px; font-size: clamp(11px, 1.6vh, 14px); font-weight: 800; cursor: pointer; font-family: inherit; text-align: center; }
 .seg-btn.on { border-color: var(--green); background: rgba(52, 211, 153, .14); color: #a7f3d0; box-shadow: 0 0 10px rgba(52, 211, 153, .2); }
 .set-note { flex: none; display: flex; justify-content: space-between; gap: 10px; font-size: clamp(10px, 1.45vh, 12px); color: #8294a8; font-weight: 600; padding: 2px 4px 0; }
-.diag-panel { flex: none; display: flex; flex-direction: column; gap: 8px; border: 1.5px solid #22324a; border-radius: 16px; background: #0a1119; padding: 10px 12px 12px; }
-.diag-panel[hidden] { display: none; }
+.ver-tap { cursor: pointer; -webkit-user-select: none; user-select: none; }
+.diag-modal { position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 12, .78); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 14px; }
+.diag-modal[hidden] { display: none; }
+.diag-sheet { width: min(1100px, 96vw); max-height: 94vh; max-height: 94dvh; overflow-y: auto; background: #0d151f; border: 1.5px solid var(--line2); border-radius: 20px; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+.diag-sheet.log-focus .diag-grid { grid-template-columns: 1fr; height: clamp(280px, 60vh, 560px); }
+.diag-sheet.log-focus .diag-services, .diag-sheet.log-focus .diag-cmd-card { display: none; }
+.diag-sheet.log-focus .diag-right { grid-template-rows: 1fr; }
 .diag-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .diag-head .diag-title { font-size: clamp(12px, 1.8vh, 15px); font-weight: 800; color: #cbd5e1; }
 .diag-head .muted { color: #7d8ea3; font-size: 11.5px; font-weight: 600; }
@@ -534,7 +536,6 @@ body[data-mode="4"] .app { background: #000; }
 .mode-option.active b { background: var(--cyan); color: #04121c; }
 .menu-row { display: flex; gap: 8px; }
 .btn.wide { flex: 1 1 0; padding: 10px; font-size: 13px; }
-.btn.demo-on { border-color: var(--amber); color: #fde68a; background: rgba(251, 191, 36, .12); }
 .menu-note { margin: 9px 0 11px; font-size: 11.5px; color: #8ea0b5; line-height: 1.6; background: #0a1119; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
 .menu-note strong { color: #dbe7f3; }
 .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: rgba(15, 23, 35, .96); border: 1.5px solid var(--cyan); color: #e2f1ff; border-radius: 999px; padding: 9px 18px; font-size: 13px; font-weight: 700; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: 92vw; text-align: center; }
@@ -546,7 +547,7 @@ body[data-mode="4"] .app { background: #000; }
   .view { gap: 6px; }
   .v1-main, .v1-bottom, .v2-main, .v3-main, .v4-main, .set-grid, .diag-grid { gap: 7px; }
   .v1-center, .v1-mini-grid, .v1-bottom, .v2-strip, .v3-col, .v4-side, .v5-right, .v5-left, .v5-bottom, .diag-right { gap: 6px; }
-  .card, .v2-card, .ruler-card, .strip-cell, .diag-card, .set-card, .diag-panel, .v3-card, .mini-card, .bbar, .dial-card, .v3-gauge-card { border-radius: 12px; }
+  .card, .v2-card, .ruler-card, .strip-cell, .diag-card, .set-card, .diag-sheet, .v3-card, .mini-card, .bbar, .dial-card, .v3-gauge-card { border-radius: 12px; }
   .strip-cell { padding: 5px 11px; }
   .btn.mode-open, .btn.gear-btn, .btn.zero-btn, .stat-pill { height: 34px; }
   .btn.mode-open, .btn.gear-btn, .btn.zero-btn { padding: 0 11px; }
@@ -574,7 +575,9 @@ body[data-mode="4"] .app { background: #000; }
   .cl { width: 21px; height: 21px; font-size: 10px; }
   .cvt4 { gap: 3px; }
   .set-grid { grid-template-columns: 1fr; }
+  .set-card.c2 { grid-row: auto; }
   .diag-grid { grid-template-columns: 1fr; height: auto; }
+  .diag-sheet.log-focus .diag-grid { height: auto; }
   .diag-services { min-height: 200px; }
   .diag-log { min-height: 160px; }
   .set-note { flex-direction: column; gap: 3px; }
@@ -1137,9 +1140,17 @@ window.addEventListener('unhandledrejection', function (e) {
         <div class="set-hint">앱을 열면 저장된 Infocar-OH-02에 자동 재연결을 먼저 시도해요. 권한·보안 때문에 자동 연결이 안 되면 위의 [블루투스 연결] 버튼을 한 번 누르면 돼요.</div>
       </section>
 
-      <!-- 2. 소리 · 수평계 -->
+      <!-- 2. 주행 · 화면 설정 -->
       <section class="set-card c2">
-        <h2>2. 소리 · 수평계</h2>
+        <h2>2. 주행 · 화면 설정</h2>
+        <button class="sw-item" id="setRotateSwitch" role="switch" aria-checked="true">
+          <span class="sw-name">자동 회전 (세로 = 모드 6)</span>
+          <span class="switch on"><span class="sw-txt">ON</span><span class="knob"></span></span>
+        </button>
+        <button class="sw-item" id="setWakeSwitch" role="switch" aria-checked="true">
+          <span class="sw-name">화면 꺼짐 방지</span>
+          <span class="switch on"><span class="sw-txt">ON</span><span class="knob"></span></span>
+        </button>
         <button class="sw-item" id="setSoundSwitch" role="switch" aria-checked="true">
           <span class="sw-name">경고음 (소리 ON/OFF)</span>
           <span class="switch on"><span class="sw-txt">ON</span><span class="knob"></span></span>
@@ -1163,9 +1174,9 @@ window.addEventListener('unhandledrejection', function (e) {
         <button class="btn" id="setZeroBtn">수평계 0점 맞추기</button>
       </section>
 
-      <!-- 3. 고장코드 · 데모 -->
+      <!-- 3. 고장코드 · 주행 기록 -->
       <section class="set-card c3">
-        <h2>3. 고장코드 · 데모 · 주행 기록</h2>
+        <h2>3. 고장코드 · 주행 기록</h2>
         <div class="set-row">
           <button class="btn green" id="setReadDtcBtn">고장코드 조회 (03)</button>
           <button class="btn danger" id="setClearDtcBtn">고장코드 삭제 (04)</button>
@@ -1173,34 +1184,24 @@ window.addEventListener('unhandledrejection', function (e) {
         <div class="set-result dim" id="setDtcResult">최근 결과: 아직 검색 안 함</div>
         <div class="set-codes" id="setDtcCodes"></div>
         <div class="set-row">
-          <button class="sw-item" id="setDemoSwitch" role="switch" aria-checked="false">
-            <span class="sw-name">데모 모드</span>
-            <span class="switch"><span class="sw-txt">OFF</span><span class="knob"></span></span>
-          </button>
           <button class="btn" id="setTripResetBtn">주행 기록 초기화</button>
         </div>
         <div class="set-hint" id="setCvtStatus">CVT 미션오일 온도: 연결되면 백그라운드에서 자동으로 찾아 5초마다 조회해요.</div>
       </section>
-
-      <!-- 4. 통신 로그 -->
-      <section class="set-card c4">
-        <h2>4. 통신 로그 · 진단</h2>
-        <div class="set-row">
-          <button class="btn" id="setDiagToggle" aria-expanded="false">통신 로그 보기</button>
-          <button class="btn" id="setCopyLogBtn">로그 복사</button>
-        </div>
-        <div class="set-hint">BLE 진단 · UUID 확인 · 수동 명령(AT/PID)용 접이식 패널이에요. 필요할 때만 펼쳐 보세요.</div>
-      </section>
     </div>
 
-    <!-- 접이식 진단 패널 -->
-    <section class="diag-panel" id="setDiagPanel" hidden>
+    <!-- 숨김 진단/로그 패널 (하단 버전 5연타로 열림) -->
+    <div class="diag-modal" id="setDiagPanel" hidden>
+      <div class="diag-sheet" role="dialog" aria-modal="true" aria-label="BLE 진단 · 통신 로그">
       <div class="diag-head">
         <span class="diag-title">BLE 진단 · UUID · 통신 로그</span>
         <span class="pill" id="setBleStatus">BLE 대기</span>
         <span class="muted" id="setDevName">연결된 기기 없음</span>
         <span class="tb-grow" style="flex:1"></span>
+        <button class="btn sm" id="setLogViewBtn" aria-expanded="false">로그 보기</button>
+        <button class="btn sm" id="setCopyLogBtn">로그 복사</button>
         <button class="btn sm" id="setClearLogBtn">로그 지우기</button>
+        <button class="btn sm primary" id="setDiagCloseBtn">닫기</button>
       </div>
       <div class="diag-warn" id="setBrowserWarn" hidden>
         ⚠️ 이 브라우저에서는 Web Bluetooth를 사용할 수 없어요 — <strong>삼성 인터넷 또는 크롬</strong>에서 열어 주세요.
@@ -1245,11 +1246,12 @@ window.addEventListener('unhandledrejection', function (e) {
           </section>
         </div>
       </div>
-    </section>
+      </div>
+    </div>
 
     <div class="set-note">
-      <span>※ 서버 없음 · 사용량 0% · 설정(모드·소리·민감도·반전·0점)은 이 기기에 저장돼요.</span>
-      <span>QM6 OBD2 v5</span>
+      <span>※ 서버 없음 · 사용량 0% · 설정(모드·소리·민감도·반전·0점·회전)은 이 기기에 저장돼요.</span>
+      <span id="setVersionText" class="ver-tap">QM6 OBD2 v5.1</span>
     </div>
   </section>
 </div>
@@ -1260,7 +1262,7 @@ window.addEventListener('unhandledrejection', function (e) {
     <div class="menu-head">
       <div>
         <div class="menu-title">QM6 OBD2 · 수평계 HUD</div>
-        <div class="menu-sub" id="menuState">현재 모드 1 · 데모 OFF</div>
+        <div class="menu-sub" id="menuState">현재 모드 1</div>
       </div>
       <button class="btn" id="menuCloseBtn" aria-label="메뉴 닫기">✕</button>
     </div>
@@ -1293,16 +1295,14 @@ window.addEventListener('unhandledrejection', function (e) {
       </button>
     </div>
 
-    <div class="menu-section-title">시뮬레이션 · 세팅</div>
+    <div class="menu-section-title">세팅</div>
     <div class="menu-row">
-      <button class="btn wide" id="menuDemoBtn">🧪 데모 OFF → 켜기</button>
       <button class="btn wide" id="menuSettingsBtn">⚙ 세팅 열기</button>
     </div>
 
     <div class="menu-note">
       · 실제 OBD2 연결과 기울기·나침반 센서는 <strong>삼성 인터넷 또는 크롬</strong>에서 열어야 동작합니다(HTTPS). 피클 앱 내부 웹뷰는 블루투스·기울기 센서를 막습니다.<br>
       · 앱을 열면 저장된 <strong>Infocar-OH-02</strong>에 자동 재연결을 먼저 시도하고, 안 되면 <strong>⚙ 세팅 → [블루투스 연결]</strong>을 한 번 누르면 됩니다. 연결되면 CVT 미션오일 온도는 백그라운드에서 자동 조회됩니다.<br>
-      · <strong>데모</strong>는 차에 타지 않아도 6개 모드의 게이지·신호등·수평계·CVT를 확인하는 가상 값이며, 앱을 새로 열면 자동으로 꺼집니다(운전 중 오인 방지).<br>
       · 서버를 쓰지 않아 <strong>사용량 0%</strong> · 설정(모드·소리·민감도·0점·반전)은 이 기기에만 저장됩니다.
     </div>
 
@@ -1334,6 +1334,9 @@ window.addEventListener('unhandledrejection', function (e) {
   var STORE_TILT_SENS = 'qm6_obd2_tilt_sens_v1';
   var STORE_BT_ID = 'qm6_obd2_bt_id_v1';
   var STORE_BT_NAME = 'qm6_obd2_bt_name_v1';
+  var STORE_AUTO_ROTATE = 'qm6_obd2_auto_rotate_v1';
+  var STORE_WAKE_LOCK = 'qm6_obd2_wake_lock_v1';
+  var STORE_LAST_LAND = 'qm6_obd2_last_land_mode_v1';
 
   // ---------- 수평계 민감도 프리셋 (LPF 알파 + ±데드존) ----------
   var TILT_PRESETS = {
@@ -1382,17 +1385,12 @@ window.addEventListener('unhandledrejection', function (e) {
     invPitch: localStorage.getItem(STORE_INV_PITCH) !== '0', // 앞뒤 반전: 실차 확인됨 → 기본 ON
     invRoll: localStorage.getItem(STORE_INV_ROLL) === '1',  // 좌우 반전: 기본 OFF
     tiltSens: (function () { var s = localStorage.getItem(STORE_TILT_SENS); return TILT_PRESETS[s] ? s : 'low'; })(),
-    demo: false,
-    demoTimer: null,
-    demoT: 0,
-    demoData: emptyData(),
-    demoCalibRoll: 0,
-    demoCalibPitch: 0,
-    demoRawRoll: -4,
-    demoRawPitch: -14,
+    autoRotate: localStorage.getItem(STORE_AUTO_ROTATE) !== '0', // 자동 회전 (세로 = 모드 6): 기본 ON
+    wakeLockOn: localStorage.getItem(STORE_WAKE_LOCK) !== '0',   // 화면 꺼짐 방지: 기본 ON
+    lastLandscapeMode: (function () { var m = localStorage.getItem(STORE_LAST_LAND); return (m === '1' || m === '2' || m === '3' || m === '4' || m === '5') ? m : '1'; })(),
     live: emptyData(),
     obd: {
-      connected: false, connecting: false, demoBle: false,
+      connected: false, connecting: false,
       device: null, server: null, writeChar: null, notifyChar: null, name: '',
       pending: null, queue: Promise.resolve(), lastWrite: null, pollGen: 0,
       rxBuf: '', pollTimer: null, pollWake: null,
@@ -1744,7 +1742,7 @@ window.addEventListener('unhandledrejection', function (e) {
   }
 
   // ---------- 렌더링 ----------
-  function currentData() { return state.demo ? state.demoData : state.live; }
+  function currentData() { return state.live; }
 
   function renderTopbar(data) {
     var eco = ecoState(data);
@@ -2102,7 +2100,7 @@ window.addEventListener('unhandledrejection', function (e) {
       if (now - state.lastBeep > (state.lastBeepLevel === 'danger' ? 1700 : 350)) {
         state.lastBeep = now; state.lastBeepLevel = 'danger';
         playBeep('danger');
-        if (!state.demo && navigator.vibrate && now - state.lastVibe > 2300) {
+        if (navigator.vibrate && now - state.lastVibe > 2300) {
           state.lastVibe = now;
           try { navigator.vibrate([150, 70, 150]); } catch (_) {}
         }
@@ -2124,7 +2122,7 @@ window.addEventListener('unhandledrejection', function (e) {
     var dt = clamp((now - state.tripLastTs) / 1000, 0, 2);
     state.tripLastTs = now;
     if (document.hidden) return;
-    if (!(state.demo || state.obd.connected)) return;
+    if (!state.obd.connected) return;
     var d = currentData();
     if (d.speed == null || !isFinite(d.speed)) return;
     var sp = d.speed;
@@ -2167,91 +2165,6 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
 
-  // ---------- demo simulation ----------
-  function startDemoLoop() {
-    stopDemoLoop();
-    state.demoT = 0;
-    state.demoCalibRoll = 0;
-    state.demoCalibPitch = 0;
-    state.demoData = { rpm: 2150, speed: 68, coolant: 89, volt: 13.2, load: 34, throttle: 12, intake: 18, ambient: -5, maf: null, fuel: 12.8, cvt: 32, dtc: [] };
-    state.roll = -4; state.pitch = -14;
-    state.demoRawRoll = -4; state.demoRawPitch = -14;
-    state.heading = 315; state.hasHeading = true;
-    state.ecoRate = 0; state.ecoPrevThr = null;
-    state.demoTimer = setInterval(demoTick, 100);
-  }
-  function stopDemoLoop() {
-    if (state.demoTimer) { clearInterval(state.demoTimer); state.demoTimer = null; }
-  }
-  function demoTick() {
-    state.demoT += 0.1;
-    var t = state.demoT;
-    var k = clamp((t - 4) / 6, 0, 1); // hold baseline values for the first 4s, then ease into motion
-    var d = state.demoData;
-    d.rpm = 2150 + k * (480 * Math.sin(t * 0.55) + 140 * Math.sin(t * 2.3));
-    d.speed = 68 + k * (22 * Math.sin(t * 0.35) + 3 * Math.sin(t * 1.7));
-    d.load = 34 + k * (14 * Math.sin(t * 0.5));
-    d.throttle = clamp(12 + k * (7 * Math.sin(t * 0.55)), 2, 90);
-    d.intake = 18 + k * (2.5 * Math.sin(t * 0.25));
-    d.ambient = -5;
-    var tc = Math.max(0, t - 4);
-    d.coolant = 89 + k * 10 * (1 - Math.cos(tc * 0.16)); // slowly climbs to ~109°C then cools
-    var dip = 0;
-    if (t > 20) {
-      var ph = (t - 20) % 30;
-      if (ph < 4) dip = 2.1 * (1 - Math.cos(ph / 4 * Math.PI * 2)) / 2; // brief voltage sag to ~11.1V
-    }
-    d.volt = 13.2 + k * 0.25 * Math.sin(t * 0.4) - dip;
-    d.dtc = (t > 55 && t < 70) ? ['P0133'] : [];
-    d.maf = null;
-    var lh = 0.35 + d.rpm * (d.load / 100) * 0.0074;
-    d.fuel = d.speed / lh;
-    // 데모 CVT 미션오일: 32°C → 78°C로 서서히 상승
-    d.cvt = t < 2 ? 32 : clamp(32 + 46 * (1 - Math.exp(-(t - 2) / 38)) + 0.6 * Math.sin(t * 0.25), 30, 80);
-
-    state.demoRawRoll = -4 + k * 9 * Math.sin(t * 0.28);
-    state.demoRawPitch = -14 - k * 7 * Math.sin(t * 0.22);
-    state.roll = state.demoRawRoll - state.demoCalibRoll;
-    state.pitch = state.demoRawPitch - state.demoCalibPitch;
-    state.heading = (315 + 30 * Math.sin(t * 0.18) + 360) % 360;
-  }
-
-  function setDemo(on) {
-    if (on) {
-      if (state.obd.connected || state.obd.connecting || state.obd.demoBle) disconnectBle(true);
-      state.demo = true;
-      resetTrip(true);
-      startDemoLoop();
-      ensureAudioCtx();
-    } else {
-      state.demo = false;
-      stopDemoLoop();
-      if (state.obd.demoBle) disconnectBle(true);
-      state.roll = 0; state.pitch = 0;
-      state.heading = null; state.hasHeading = false;
-      state.ecoRate = 0; state.ecoPrevThr = null;
-      resetTrip(true);
-    }
-    if (state.demo) updateSensorHint(false);
-    else checkSensorAvailability();
-    syncDemoUI();
-    syncSoundButtons();
-    updateObdBadges();
-    renderAll();
-    toast(on ? '데모 ON · 가상 주행 시뮬레이션' : '데모 OFF');
-  }
-  function toggleDemo() { setDemo(!state.demo); }
-
-  function syncDemoUI() {
-    var b = $('menuDemoBtn');
-    if (b) {
-      b.textContent = state.demo ? '🧪 데모 ON → 끄기' : '🧪 데모 OFF → 켜기';
-      b.classList.toggle('demo-on', state.demo);
-    }
-    var sw = $('setDemoSwitch');
-    setSwitchState(sw, state.demo);
-    document.body.classList.toggle('demo-on', state.demo);
-  }
   var MODE_NAMES = {
     '1': '모드 1 · 일반·스포츠 듀얼 클러스터',
     '2': '모드 2 · 오프로드 수평계',
@@ -2264,7 +2177,7 @@ window.addEventListener('unhandledrejection', function (e) {
   function updateMenuState() {
     var view = document.body.dataset.mode || state.mode;
     var el = $('menuState');
-    if (el) el.textContent = '현재 ' + (MODE_NAMES[view] || MODE_NAMES[state.mode] || state.mode) + ' · 데모 ' + (state.demo ? 'ON' : 'OFF');
+    if (el) el.textContent = '현재 ' + (MODE_NAMES[view] || MODE_NAMES[state.mode] || state.mode);
   }
 
   // ---------- menu / mode / settings ----------
@@ -2279,14 +2192,18 @@ window.addEventListener('unhandledrejection', function (e) {
     mode = String(mode);
     if (['1', '2', '3', '4', '5', '6'].indexOf(mode) === -1) mode = '1';
     state.mode = mode;
-    localStorage.setItem(STORE_MODE, mode);
+    try { localStorage.setItem(STORE_MODE, mode); } catch (_) {}
+    if (mode !== '6') {
+      // 가로 모드(1~5)를 고르면 자동 회전 복귀용으로 기억
+      state.lastLandscapeMode = mode;
+      try { localStorage.setItem(STORE_LAST_LAND, mode); } catch (_) {}
+    }
     document.body.dataset.mode = mode;
     syncMenuActive();
     updateMenuState();
     if (!silent) closeMenu();
     if (mode === '2' || mode === '5') {
       requestSensors();
-      if (state.demo) updateSensorHint(false);
       setTimeout(checkSensorAvailability, 1600);
     }
     renderAll();
@@ -2362,6 +2279,69 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
 
+  // ---------- 자동 회전 (세로 = 모드 6) ----------
+  var rotTimer = null, lastPortrait = null;
+  function isPortraitViewport() { return window.innerHeight > window.innerWidth; }
+  function applyAutoRotate(force) {
+    var portrait = isPortraitViewport();
+    if (!force && lastPortrait === portrait) return;
+    lastPortrait = portrait;
+    if (!state.autoRotate) return;
+    var target = portrait ? '6' : state.lastLandscapeMode;
+    if (document.body.dataset.mode === 'settings') {
+      // 세팅 화면은 그대로 두고, 돌아갈 모드만 방향에 맞춰 기억
+      state.mode = target;
+      try { localStorage.setItem(STORE_MODE, target); } catch (_) {}
+      syncMenuActive();
+      updateMenuState();
+      return;
+    }
+    if (document.body.dataset.mode === target && state.mode === target) return;
+    setMode(target, true);
+  }
+  function onViewportChange() {
+    clearTimeout(rotTimer);
+    rotTimer = setTimeout(function () { applyAutoRotate(false); }, 160);
+  }
+  function initAutoRotate() {
+    window.addEventListener('resize', onViewportChange);
+    window.addEventListener('orientationchange', onViewportChange);
+    try {
+      var mq = window.matchMedia('(orientation: portrait)');
+      if (mq && mq.addEventListener) mq.addEventListener('change', onViewportChange);
+      else if (mq && mq.addListener) mq.addListener(onViewportChange);
+    } catch (_) {}
+    applyAutoRotate(true);
+  }
+  function syncRotateSwitch() { setSwitchState($('setRotateSwitch'), state.autoRotate); }
+  function toggleAutoRotate() {
+    state.autoRotate = !state.autoRotate;
+    try { localStorage.setItem(STORE_AUTO_ROTATE, state.autoRotate ? '1' : '0'); } catch (_) {}
+    syncRotateSwitch();
+    if (state.autoRotate) applyAutoRotate(true);
+    toast('자동 회전 ' + (state.autoRotate ? 'ON · 세로 = 모드 6' : 'OFF'));
+  }
+
+  // ---------- 화면 꺼짐 방지 (Wake Lock) ----------
+  function syncWakeSwitch() { setSwitchState($('setWakeSwitch'), state.wakeLockOn); }
+  function releaseWakeLock() {
+    var w = wakeLock;
+    wakeLock = null;
+    if (w && typeof w.release === 'function') { try { w.release().catch(function () {}); } catch (_) {} }
+  }
+  function toggleWakeLock() {
+    state.wakeLockOn = !state.wakeLockOn;
+    try { localStorage.setItem(STORE_WAKE_LOCK, state.wakeLockOn ? '1' : '0'); } catch (_) {}
+    syncWakeSwitch();
+    if (state.wakeLockOn) {
+      requestWakeLock();
+      toast('화면 꺼짐 방지 ON');
+    } else {
+      releaseWakeLock();
+      toast('화면 꺼짐 방지 OFF');
+    }
+  }
+
   // ---------- tilt sensors ----------
   function detectRealOrientation() {
     if (window.screen && screen.orientation && typeof screen.orientation.angle === 'number') {
@@ -2401,7 +2381,6 @@ window.addEventListener('unhandledrejection', function (e) {
   }
 
   function onDeviceOrientation(e) {
-    if (state.demo) return;
     var hd = null;
     if (typeof e.webkitCompassHeading === 'number' && isFinite(e.webkitCompassHeading)) hd = e.webkitCompassHeading;
     else if ((e.absolute === true || e.type === 'deviceorientationabsolute') && typeof e.alpha === 'number' && isFinite(e.alpha)) hd = (360 - e.alpha) % 360;
@@ -2426,7 +2405,6 @@ window.addEventListener('unhandledrejection', function (e) {
   }
 
   function onDeviceMotion(e) {
-    if (state.demo) return;
     var a = e.accelerationIncludingGravity;
     if (!a || (a.x == null && a.y == null && a.z == null)) return;
     var x = a.x || 0, y = a.y || 0, z = a.z || 0;
@@ -2456,7 +2434,7 @@ window.addEventListener('unhandledrejection', function (e) {
     var el = $('v2FootLeft');
     if (!el) return;
     if (missing) {
-      el.textContent = '⚠ 기울기 센서 신호 없음 · 삼성 인터넷/크롬에서 열어 주세요 (≡ 모드에서 데모 ON 가능)';
+      el.textContent = '⚠ 기울기 센서 신호 없음 · 삼성 인터넷/크롬에서 열어 주세요';
       el.style.color = '#fbbf24';
     } else {
       el.textContent = '※ 임도 주행 시 각도 + 엔진 과열·전압을 한 화면에서 동시 확인';
@@ -2465,7 +2443,7 @@ window.addEventListener('unhandledrejection', function (e) {
   }
   function checkSensorAvailability() {
     if (state.hasOrientation || state.hasMotion) { updateSensorHint(false); return; }
-    if (state.demo || state.mode !== '2') return;
+    if (state.mode !== '2') return;
     updateSensorHint(true);
   }
   function requestSensors() {
@@ -2488,14 +2466,6 @@ window.addEventListener('unhandledrejection', function (e) {
     requestSensors();
   }
   function calibrateZero() {
-    if (state.demo) {
-      state.demoCalibRoll = state.demoRawRoll;
-      state.demoCalibPitch = state.demoRawPitch;
-      state.roll = 0; state.pitch = 0;
-      renderAll();
-      toast('데모 0점 맞춤');
-      return;
-    }
     state.calibRoll = state.rawRoll;
     state.calibPitch = state.rawPitch;
     state.roll = 0; state.pitch = 0;
@@ -2607,48 +2577,44 @@ window.addEventListener('unhandledrejection', function (e) {
     var si = cvtSessionInfo(state.cvt.session), ci = cvtCandInfo(state.cvt.candidate);
     if (state.cvt.disabled) txt = 'CVT 미션오일 온도: 연속 실패로 잠시 멈춤 · 자동으로 다시 찾아요 (세팅의 [블루투스 연결]로 재시도 가능)';
     else if (si && ci) txt = 'CVT 자동 조회: ' + si.label + ' · ' + ci.label + ' · 5초마다 백그라운드 조회';
-    else if (state.obd.connected && !state.demo) txt = 'CVT 미션오일 온도: 백그라운드에서 자동 탐색 중…';
+    else if (state.obd.connected) txt = 'CVT 미션오일 온도: 백그라운드에서 자동 탐색 중…';
     else txt = 'CVT 미션오일 온도: 연결되면 백그라운드에서 자동으로 찾아 5초마다 조회해요.';
     if (txt !== cvtStatusTextCache) { cvtStatusTextCache = txt; el.textContent = txt; }
   }
 
   function updateObdBadges() {
-    var demo = state.demo, conn = state.obd.connected, conn2 = state.obd.connecting;
+    var conn = state.obd.connected, conn2 = state.obd.connecting;
     var name = state.obd.name || 'Infocar-OH-02';
     // 설정 카드 1 · 연결 상태 배지
     var sb = $('setConnBadge'), sbt = $('setConnText');
     if (sb && sbt) {
-      sb.classList.remove('connected', 'connecting', 'demo');
-      if (demo) { sb.classList.add('demo'); sbt.textContent = '데모 모드 (가상 OBD)'; }
-      else if (conn) { sb.classList.add('connected'); sbt.textContent = name + ' 연결됨'; }
+      sb.classList.remove('connected', 'connecting');
+      if (conn) { sb.classList.add('connected'); sbt.textContent = name + ' 연결됨'; }
       else if (conn2) { sb.classList.add('connecting'); sbt.textContent = '연결 중…'; }
       else { sbt.textContent = '연결 안 됨'; }
     }
     var bt = $('setBtConnectBtn');
     if (bt) {
-      if (demo) { bt.disabled = true; bt.textContent = '🧪 데모 모드 · 연결 불필요'; }
-      else if (conn) { bt.disabled = true; bt.textContent = '✅ ' + name + ' 연결됨'; }
+      if (conn) { bt.disabled = true; bt.textContent = '✅ ' + name + ' 연결됨'; }
       else if (conn2) { bt.disabled = true; bt.textContent = '연결 중…'; }
       else { bt.disabled = false; bt.textContent = '🔵 블루투스 연결'; }
     }
     var rescan = $('setRescanBtn');
     if (rescan) rescan.disabled = conn2;
     var disc = $('setDisconnectBtn');
-    if (disc) disc.disabled = !(conn || conn2 || state.obd.demoBle);
+    if (disc) disc.disabled = !(conn || conn2);
     // 진단 패널 · BLE 알약 + 기기명
     var pill = $('setBleStatus');
     if (pill) {
       pill.classList.remove('on', 'err');
-      if (state.obd.demoBle) { pill.classList.add('on'); pill.textContent = '🧪 데모 ELM 연결'; }
-      else if (conn) { pill.classList.add('on'); pill.textContent = '✅ 연결됨 · ' + name; }
+      if (conn) { pill.classList.add('on'); pill.textContent = '✅ 연결됨 · ' + name; }
       else if (conn2) { pill.textContent = '연결 중…'; }
       else if (!navigator.bluetooth) { pill.classList.add('err'); pill.textContent = 'BLE 미지원 브라우저'; }
       else { pill.textContent = 'BLE 대기'; }
     }
     var dev = $('setDevName');
     if (dev) {
-      if (state.obd.demoBle) dev.textContent = 'IO180-OH (데모)';
-      else if (conn) dev.textContent = name;
+      if (conn) dev.textContent = name;
       else dev.textContent = '연결된 기기 없음';
     }
   }
@@ -2934,16 +2900,16 @@ window.addEventListener('unhandledrejection', function (e) {
 
   async function pollLoop(gen) {
     var cycle = 0;
-    while (state.obd.connected && !state.demo && state.obd.pollGen === gen) {
+    while (state.obd.connected && state.obd.pollGen === gen) {
       for (var i = 0; i < PIDS.length; i++) {
-        if (!state.obd.connected || state.demo || state.obd.pollGen !== gen) break;
+        if (!state.obd.connected || state.obd.pollGen !== gen) break;
         while (state.obd.cvtLock && state.obd.connected && state.obd.pollGen === gen) await sleep(60);
-        if (!state.obd.connected || state.demo || state.obd.pollGen !== gen) break;
+        if (!state.obd.connected || state.obd.pollGen !== gen) break;
         var p = PIDS[i];
         if (state.obd.unsupported.has(p.cmd)) continue;
         await queryPid(p);
       }
-      if (state.obd.connected && !state.demo && state.obd.pollGen === gen && !state.obd.cvtLock && state.obd.unsupported.has('0142') && !state.obd.unsupported.has('ATRV')) {
+      if (state.obd.connected && state.obd.pollGen === gen && !state.obd.cvtLock && state.obd.unsupported.has('0142') && !state.obd.unsupported.has('ATRV')) {
         try {
           var raw = await sendElm('ATRV', 1200);
           var v = parseAtRv(raw);
@@ -2955,11 +2921,11 @@ window.addEventListener('unhandledrejection', function (e) {
         }
       }
       // CVT 미션오일 온도 자동 조회 (5초 간격 · 저장된 세션/후보가 있을 때)
-      if (state.obd.connected && !state.demo && state.obd.pollGen === gen && !state.obd.cvtLock && state.cvt.session && state.cvt.candidate && !state.cvt.disabled && Date.now() - state.cvt.lastQuery >= 5000) {
+      if (state.obd.connected && state.obd.pollGen === gen && !state.obd.cvtLock && state.cvt.session && state.cvt.candidate && !state.cvt.disabled && Date.now() - state.cvt.lastQuery >= 5000) {
         await queryCvtAuto(gen);
       }
       // 저장된 세션/후보가 없거나 연속 실패로 멈췄으면 백그라운드 자동 탐색 (처음엔 8초 간격, 3회 실패 후엔 60초 간격)
-      if (state.obd.connected && !state.demo && state.obd.pollGen === gen && !state.obd.cvtLock && (!state.cvt.session || !state.cvt.candidate || state.cvt.disabled)) {
+      if (state.obd.connected && state.obd.pollGen === gen && !state.obd.cvtLock && (!state.cvt.session || !state.cvt.candidate || state.cvt.disabled)) {
         var gap = (state.cvt.detectFails >= 3) ? 60000 : 8000;
         if (Date.now() - state.cvt.lastDetect >= gap) await detectCvtAuto(gen);
       }
@@ -3141,7 +3107,7 @@ window.addEventListener('unhandledrejection', function (e) {
 
   // 저장된 세션/후보로 5초마다 조회
   async function queryCvtAuto(gen) {
-    if (!state.obd.connected || state.demo || state.obd.cvtLock) return;
+    if (!state.obd.connected || state.obd.cvtLock) return;
     var sessId = state.cvt.session, candId = state.cvt.candidate;
     var sInfo = cvtSessionInfo(sessId), cInfo = cvtCandInfo(candId);
     if (!sInfo || !cInfo) return;
@@ -3193,7 +3159,7 @@ window.addEventListener('unhandledrejection', function (e) {
 
   // 백그라운드 자동 탐색 (연결 후 세션 A/B/C → 후보 1~4 순서로 찾아 저장)
   async function detectCvtAuto(gen) {
-    if (!state.obd.connected || state.demo || state.obd.cvtLock) return;
+    if (!state.obd.connected || state.obd.cvtLock) return;
     if (state.obd.pollGen !== gen) return;
     state.obd.cvtLock = true;
     state.cvt.lastDetect = Date.now();
@@ -3207,7 +3173,7 @@ window.addEventListener('unhandledrejection', function (e) {
       if (sess) {
         for (var ci = 0; ci < CVT_CANDS.length && !found; ci++) {
           var c = CVT_CANDS[ci];
-          if (!state.obd.connected || state.demo || state.obd.pollGen !== gen) break;
+          if (!state.obd.connected || state.obd.pollGen !== gen) break;
           try {
             var raw = await cvtRaw(c.cmd, 2200);
             var neg = cvtNegative(raw, c.cmd);
@@ -3308,7 +3274,6 @@ window.addEventListener('unhandledrejection', function (e) {
     state.obd.pollGen++;
     state.obd.connected = false;
     state.obd.connecting = false;
-    state.obd.demoBle = false;
     state.obd.writeChar = null;
     state.obd.notifyChar = null;
     state.obd.server = null;
@@ -3335,9 +3300,8 @@ window.addEventListener('unhandledrejection', function (e) {
   }
 
   function disconnectBle(silent) {
-    var demo = state.obd.demoBle;
     var dev = state.obd.device;
-    var was = state.obd.connected || state.obd.connecting || demo;
+    var was = state.obd.connected || state.obd.connecting;
     if (dev) state.obd.manualDisconnect = true;
     resetBleState();
     if (dev && dev.gatt && dev.gatt.connected) {
@@ -3345,7 +3309,7 @@ window.addEventListener('unhandledrejection', function (e) {
     }
     if (dev) setTimeout(function () { state.obd.manualDisconnect = false; }, 900);
     if (!silent && was) {
-      addLog('SYS', demo ? '데모 연결을 해제했어요.' : 'OBD 연결을 끊었어요.');
+      addLog('SYS', 'OBD 연결을 끊었어요.');
       toast('OBD 연결 해제');
     }
     renderAll();
@@ -3430,10 +3394,6 @@ window.addEventListener('unhandledrejection', function (e) {
   // ⚙ 세팅의 큰 [블루투스 연결] 버튼 (원터치)
   async function connectBLE() {
     if (state.obd.connecting || state.obd.connected) return;
-    if (state.demo) {
-      await simulateBleConnect();
-      return;
-    }
     if (!navigator.bluetooth) {
       showBrowserGuide();
       openSettings();
@@ -3466,7 +3426,7 @@ window.addEventListener('unhandledrejection', function (e) {
 
   // 앱 실행 시: navigator.bluetooth.getDevices() 지원 시 저장된 Infocar-OH-02 자동 재연결 먼저 시도
   async function tryAutoReconnect() {
-    if (state.demo || state.obd.connected || state.obd.connecting) return;
+    if (state.obd.connected || state.obd.connecting) return;
     if (!navigator.bluetooth) return;
     if (typeof navigator.bluetooth.getDevices !== 'function') {
       addLog('SYS', '이 브라우저는 자동 재연결(getDevices) 미지원 · ⚙ 세팅의 [블루투스 연결]을 눌러 주세요');
@@ -3503,65 +3463,6 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
 
-  // ---------- demo BLE simulation ----------
-  function demoElmReply(cmd) {
-    var c = String(cmd || '').toUpperCase().replace(/\s+/g, '');
-    var d = state.demoData;
-    function hex2(n) { return Math.max(0, Math.min(255, Math.round(n))).toString(16).toUpperCase().padStart(2, '0'); }
-    function hex4(n) { return Math.max(0, Math.min(65535, Math.round(n))).toString(16).toUpperCase().padStart(4, '0'); }
-    if (c === 'ATZ' || c === 'ATI') return 'ELM327 v1.5 (데모)';
-    if (c === 'ATE0' || c === 'ATL0' || c === 'ATS0' || c === 'ATSP0' || c === 'ATH0' || c === 'ATAR') return 'OK';
-    if (c === 'ATSH7E1' || c === 'ATCRA7E9' || c === 'ATSH7DF') return 'OK';
-    if (c === '10C0') return '50 C0';
-    if (c === '1003') return '50 03';
-    if (c === '1081') return '7F 10 12';
-    if (c === '1001') return '50 01';
-    if (c === 'ATRV') return (d.volt != null ? d.volt : 13.2).toFixed(1) + 'V';
-    if (c === '22110C') return '62 11 0C ' + hex2((d.cvt != null ? d.cvt : 32) + 40);
-    if (c === '2103') return 'NO DATA';
-    if (c === '222205') return 'NO DATA';
-    if (c === '222101') return 'NO DATA';
-    if (c === '010C') return '41 0C ' + hex4((d.rpm || 0) * 4);
-    if (c === '010D') return '41 0D ' + hex2(d.speed || 0);
-    if (c === '0105') return '41 05 ' + hex2((d.coolant || 0) + 40);
-    if (c === '0142') return '41 42 ' + hex4((d.volt || 0) * 1000);
-    if (c === '0104') return '41 04 ' + hex2((d.load || 0) * 255 / 100);
-    if (c === '0111') return '41 11 ' + hex2((d.throttle || 0) * 255 / 100);
-    if (c === '010F') return '41 0F ' + hex2((d.intake || 0) + 40);
-    if (c === '0110') return '41 10 ' + hex4(1250);
-    if (c === '0146') return '41 46 ' + hex2((d.ambient || 0) + 40);
-    if (c === '03') return (d.dtc && d.dtc.length) ? '43 01 01 33 00 00 00 00' : '43 00 00 00 00 00 00 00';
-    if (c === '04') return '44';
-    return '?';
-  }
-
-  async function simulateBleConnect() {
-    if (state.obd.demoBle) return;
-    state.obd.demoBle = true;
-    state.obd.name = 'IO180-OH (데모)';
-    updateObdBadges();
-    var services = [{
-      uuid: '0000fff0-0000-1000-8000-00805f9b34fb',
-      chars: [
-        { uuid: '0000fff1-0000-1000-8000-00805f9b34fb', props: { read: false, write: false, writeWithoutResponse: false, notify: true, indicate: false } },
-        { uuid: '0000fff2-0000-1000-8000-00805f9b34fb', props: { read: false, write: true, writeWithoutResponse: true, notify: false, indicate: false } }
-      ]
-    }];
-    addLog('SYS', '🧪 데모 모드 · 가상 ELM327(BLE) 연결 시뮬레이션 (실제 블루투스 아님)');
-    addLog('SYS', '기기: IO180-OH (데모)');
-    renderServices(services, services[0].chars[1].uuid, services[0].chars[0].uuid);
-    await sleep(120);
-    var seq = ['ATZ', 'ATE0', 'ATL0', 'ATS0', 'ATSP0', 'ATI'];
-    for (var i = 0; i < seq.length; i++) {
-      addLog('TX', seq[i]);
-      addLog('RX', demoElmReply(seq[i]));
-      await sleep(70);
-    }
-    addLog('SYS', '🧪 가상 초기화 완료 · 수동 명령을 보내 보세요 (010C, 010D, 0105, 0142, 03 등)');
-    toast('데모: 가상 ELM327 연결됨');
-    updateObdBadges();
-  }
-
   // ---------- DTC ----------
   function setDtcUI(codes, message, kind) {
     var res = $('setDtcResult'), codesEl = $('setDtcCodes');
@@ -3584,16 +3485,6 @@ window.addEventListener('unhandledrejection', function (e) {
   }
 
   async function readDtc(fromUI) {
-    if (state.demo) {
-      var codesD = state.demoData.dtc || [];
-      if (fromUI) {
-        addLog('TX', '03');
-        addLog('RX', demoElmReply('03'));
-        setDtcUI(codesD);
-        toast(codesD.length ? '고장코드 ' + codesD.length + '건 (데모)' : '고장코드 0건 (데모)');
-      }
-      return;
-    }
     if (!state.obd.connected) {
       if (fromUI) {
         setDtcUI(null, '먼저 OBD2를 연결해 주세요 (세팅의 [블루투스 연결])', 'warn');
@@ -3626,14 +3517,6 @@ window.addEventListener('unhandledrejection', function (e) {
   async function clearDtc() {
     var ok = confirm('고장코드를 초기화(04)할까요?\n\n· 엔진 점검등이 꺼지고 배출가스 모니터링이 리셋됩니다.\n· 차량 상태가 실제로 고쳐진 것은 아닐 수 있어 계속 점검을 권장합니다.');
     if (!ok) return;
-    if (state.demo) {
-      addLog('TX', '04');
-      addLog('RX', '44 (데모)');
-      state.demoData.dtc = [];
-      setDtcUI([]);
-      toast('고장코드 초기화 완료 (데모)');
-      return;
-    }
     if (!state.obd.connected) {
       addLog('ERR', '연결 후 사용할 수 있어요');
       toast('먼저 OBD를 연결해 주세요');
@@ -3690,14 +3573,6 @@ window.addEventListener('unhandledrejection', function (e) {
   async function manualCommand(cmd) {
     cmd = String(cmd || '').trim().toUpperCase();
     if (!cmd) return;
-    if (state.demo && state.obd.demoBle) {
-      addLog('TX', cmd);
-      await sleep(110);
-      var reply = demoElmReply(cmd);
-      addLog('RX', reply);
-      applyPidToTarget(cmd, reply + ' >', state.demoData);
-      return;
-    }
     if (!state.obd.connected) {
       addLog('ERR', '아직 연결되지 않았어요 · ⚙ 세팅 → [블루투스 연결]을 먼저 눌러 주세요');
       toast('먼저 OBD를 연결해 주세요');
@@ -3744,30 +3619,50 @@ window.addEventListener('unhandledrejection', function (e) {
   var wakeLock = null;
   async function requestWakeLock() {
     try {
-      if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+      if (!state.wakeLockOn) return;
+      if (wakeLock && !wakeLock.released) return;
+      if (navigator.wakeLock && typeof navigator.wakeLock.request === 'function' && document.visibilityState === 'visible') {
         wakeLock = await navigator.wakeLock.request('screen');
         if (wakeLock) wakeLock.addEventListener('release', function () { wakeLock = null; });
       }
     } catch (_) {}
   }
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') { requestWakeLock(); ensureAudioCtx(); }
+    if (document.visibilityState === 'visible') {
+      requestWakeLock();
+      ensureAudioCtx();
+    }
   });
 
   // ---------- event bindings ----------
+  var verTapTimes = [];
+  function onVersionTap() {
+    var now = Date.now();
+    verTapTimes.push(now);
+    while (verTapTimes.length && now - verTapTimes[0] > 2500) verTapTimes.shift();
+    if (verTapTimes.length >= 5) {
+      verTapTimes = [];
+      setDiagOpen(true);
+    }
+  }
   function setDiagOpen(open) {
-    var p = $('setDiagPanel'), b = $('setDiagToggle');
-    if (!p || !b) return;
+    var p = $('setDiagPanel');
+    if (!p) return;
     p.hidden = !open;
-    b.setAttribute('aria-expanded', open ? 'true' : 'false');
-    b.textContent = open ? '통신 로그 숨기기' : '통신 로그 보기';
-    if (open && p.scrollIntoView) {
-      try { p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+    var sheet = p.querySelector('.diag-sheet');
+    var btn = $('setLogViewBtn');
+    if (sheet) sheet.classList.remove('log-focus');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.textContent = '로그 보기'; }
+    if (open) {
+      var log = $('setLog');
+      if (log) log.scrollTop = log.scrollHeight;
+      var cb = $('setDiagCloseBtn');
+      if (cb && cb.focus) { try { cb.focus(); } catch (_) {} }
     }
   }
   async function rescanBle() {
     ensureAudioCtx();
-    if (state.obd.connected || state.obd.connecting || state.obd.demoBle) {
+    if (state.obd.connected || state.obd.connecting) {
       disconnectBle(true);
       await sleep(300);
     }
@@ -3783,7 +3678,8 @@ window.addEventListener('unhandledrejection', function (e) {
     $('menuBackdrop').addEventListener('click', function (e) { if (e.target === $('menuBackdrop')) closeMenu(); });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      if (!$('menuBackdrop').hidden) closeMenu();
+      if (!$('setDiagPanel').hidden) setDiagOpen(false);
+      else if (!$('menuBackdrop').hidden) closeMenu();
       else if (document.body.dataset.mode === 'settings') closeSettings();
     });
 
@@ -3791,7 +3687,6 @@ window.addEventListener('unhandledrejection', function (e) {
     for (var m = 0; m < modeOpts.length; m++) {
       modeOpts[m].addEventListener('click', function () { setMode(this.dataset.setMode); });
     }
-    $('menuDemoBtn').addEventListener('click', function () { toggleDemo(); closeMenu(); });
     $('menuSettingsBtn').addEventListener('click', function () { ensureAudioCtx(); openSettings(); });
 
     // settings open buttons
@@ -3815,9 +3710,16 @@ window.addEventListener('unhandledrejection', function (e) {
     $('setBtConnectBtn').addEventListener('click', function () { ensureAudioCtx(); connectBLE(); });
     $('setRescanBtn').addEventListener('click', rescanBle);
     $('setDisconnectBtn').addEventListener('click', function () { disconnectBle(); });
-    $('setDiagToggle').addEventListener('click', function () {
-      var p = $('setDiagPanel');
-      setDiagOpen(p ? p.hidden : true);
+    $('setDiagPanel').addEventListener('click', function (e) { if (e.target === $('setDiagPanel')) setDiagOpen(false); });
+    $('setDiagCloseBtn').addEventListener('click', function () { setDiagOpen(false); });
+    $('setLogViewBtn').addEventListener('click', function () {
+      var sheet = document.querySelector('#setDiagPanel .diag-sheet');
+      var log = $('setLog');
+      if (!sheet) return;
+      var on = sheet.classList.toggle('log-focus');
+      this.setAttribute('aria-expanded', on ? 'true' : 'false');
+      this.textContent = on ? '전체 보기' : '로그 보기';
+      if (on && log) log.scrollTop = log.scrollHeight;
     });
     $('setCopyLogBtn').addEventListener('click', copyLog);
     $('setReadDtcBtn').addEventListener('click', function () { readDtc(true); });
@@ -3825,7 +3727,8 @@ window.addEventListener('unhandledrejection', function (e) {
     $('setPitchInv').addEventListener('click', function () { toggleInvert('pitch'); });
     $('setRollInv').addEventListener('click', function () { toggleInvert('roll'); });
     $('setSoundSwitch').addEventListener('click', function () { ensureAudioCtx(); toggleSound(); });
-    $('setDemoSwitch').addEventListener('click', function () { toggleDemo(); });
+    $('setRotateSwitch').addEventListener('click', toggleAutoRotate);
+    $('setWakeSwitch').addEventListener('click', toggleWakeLock);
     $('setZeroBtn').addEventListener('click', function () { ensureAudioCtx(); calibrateZero(); });
     $('setTripResetBtn').addEventListener('click', function () { resetTrip(); });
     var sensBtns = document.querySelectorAll('.seg-btn[data-sens]');
@@ -3845,6 +3748,8 @@ window.addEventListener('unhandledrejection', function (e) {
     for (var c = 0; c < chips.length; c++) {
       chips[c].addEventListener('click', function () { manualCommand(this.dataset.cmd); });
     }
+    var verEl = $('setVersionText');
+    if (verEl) verEl.addEventListener('click', onVersionTap);
 
     // first gesture wakes audio & wake lock
     var firstTap = function () {
@@ -3872,11 +3777,14 @@ window.addEventListener('unhandledrejection', function (e) {
     setMode(state.mode, true);
     syncSoundButtons();
     syncSensButtons();
-    syncDemoUI();
     syncInvSwitches();
+    syncRotateSwitch();
+    syncWakeSwitch();
+    initAutoRotate();
     checkBleSupport();
     updateObdBadges();
     renderAll();
+    requestWakeLock();
     setInterval(renderAll, 100);
     // 앱 실행 시 저장된 Infocar-OH-02 자동 재연결 먼저 시도 (실패하면 ⚙ 세팅의 큰 [블루투스 연결] 버튼)
     setTimeout(tryAutoReconnect, 600);
