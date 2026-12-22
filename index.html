@@ -1555,7 +1555,7 @@ window.addEventListener('unhandledrejection', function (e) {
         <div class="set-row">
           <button class="btn purple" id="setProbeBtn">🔍 TPMS · 토크 응답 테스트</button>
         </div>
-        <div class="set-hint" id="setProbeHint">차량에 연결한 상태에서 읽기 명령(01 62·63, 22 63 00~03)만 보내 응답을 확인해요. ECU 설정은 바꾸지 않으며 헤더는 자동 복원돼요. 10초쯤 걸리고 결과를 복사해 보내 주시면 돼요.</div>
+        <div class="set-hint" id="setProbeHint">차량에 연결한 상태에서 읽기 명령(01 62·63, 21 74, 21 73·75·76, 10 03 → 22 63 00~03)만 보내 응답을 확인해요. ECU 설정은 바꾸지 않으며 헤더는 자동 복원돼요. 20초쯤 걸리고 결과를 복사해 보내 주시면 돼요.</div>
       </section>
     </div>
 
@@ -1620,7 +1620,7 @@ window.addEventListener('unhandledrejection', function (e) {
     </div>
 
 
-    <!-- v5.7: TPMS · 토크 응답 테스트 결과 모달 -->
+    <!-- v5.8: TPMS · 토크 응답 테스트 결과 모달 -->
     <div class="diag-modal" id="probeModal" hidden>
       <div class="diag-sheet probe-sheet" role="dialog" aria-modal="true" aria-label="TPMS · 토크 응답 테스트 결과">
         <div class="diag-head">
@@ -1630,14 +1630,14 @@ window.addEventListener('unhandledrejection', function (e) {
           <button class="btn sm primary" id="probeCopyBtn">📋 결과 복사</button>
           <button class="btn sm" id="probeCloseBtn">닫기</button>
         </div>
-        <div class="diag-warn">⚠️ ECU 설정은 바꾸지 않아요 · 읽기 명령(<strong>01 62/63 · 22 63 00~03</strong>)만 보내고 헤더는 <strong>ATSH 7DF · ATAR · ATFCSM 0</strong> 으로 자동 복원합니다.</div>
+        <div class="diag-warn">⚠️ ECU 설정은 바꾸지 않아요 · 읽기 명령(<strong>01 62/63 · 21 74 · 21 73/75/76 · 10 03 → 22 63 00~03 → 10 01</strong>)만 보내고 헤더는 <strong>ATSH 7DF · ATAR · ATFCSM 0 · ATST 32</strong> 으로 자동 복원합니다.</div>
         <pre class="probe-result" id="probeResult">아직 실행하지 않았어요.</pre>
       </div>
     </div>
 
     <div class="set-note">
       <span>※ 서버 없음 · 사용량 0% · 설정(모드·소리·민감도·반전·0점·회전)은 이 기기에 저장돼요.</span>
-      <span id="setVersionText" class="ver-tap">QM6 OBD2 v5.7</span>
+      <span id="setVersionText" class="ver-tap">QM6 OBD2 v5.8</span>
     </div>
   </section>
 </div>
@@ -4445,7 +4445,7 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
 
-  // ---------- v5.7: 실차 TPMS · 토크 응답 테스트 (⚙ 세팅 · 읽기 전용) ----------
+  // ---------- v5.8: 실차 TPMS · 토크 응답 테스트 (⚙ 세팅 · 읽기 전용) ----------
   var probeState = { running: false, lastText: '' };
   function probeEmit(line, kind) {
     probeState.lastText += line + '\n';
@@ -4463,6 +4463,17 @@ window.addEventListener('unhandledrejection', function (e) {
     var cl = cleanResp(raw, cmd);
     probeEmit('RX: ' + (cl ? cl.replace(/\n/g, ' / ') : '(빈 응답)'), 'rx');
     return { raw: raw, clean: cl };
+  }
+  function fmtHexBytes(b) {
+    var out = [];
+    for (var i = 0; i < b.length; i++) out.push(toHex2(b[i]));
+    return out.join(' ');
+  }
+  // 첫 응답이 부정 응답(7F SID NRC)이면 반환 — 다중 프레임 데이터 안의 7F 바이트를 오인하지 않도록 맨 앞에서만 확인
+  function firstNeg(raw, cmd) {
+    var b = extractBytes(raw, cmd).bytes;
+    if (b.length >= 3 && b[0] === 0x7F) return { sid: b[1], nrc: b[2] };
+    return null;
   }
   // 0162 → 41 62 A (엔진 부하률 %, -125..130) / 0163 → 41 63 A B (참조 토크 N·m)
   function parseTqPid(cmd, raw) {
@@ -4489,6 +4500,55 @@ window.addEventListener('unhandledrejection', function (e) {
       }
     }
     return null;
+  }
+  // v5.8: 21 74 → 61 74 ... (CanZE Read_TPMS___mesure_pression · ISO-TP 다중 프레임)
+  //   byte 0 = 61, byte 1 = 74 (0-indexed from 61)
+  //   byte 15 = RearRight · 16 = RearLeft · 17 = FrontRight · 18 = FrontLeft
+  //   mBar = raw × 13.725 (kPa = mBar / 10, psi = mBar / 68.9476), 0xFF = 미수신
+  //   자료마다 첫 바퀴를 byte 15 또는 14 로 적어 두 오프셋(15~18 · 14~17)을 모두 확인한다.
+  function decTpms2174Byte(rawVal) {
+    if (rawVal == null) return { rawVal: null, psi: null, kpa: null, mbar: null, valid: false, ff: false };
+    if (rawVal === 0xFF) return { rawVal: 0xFF, psi: null, kpa: null, mbar: null, valid: false, ff: true };
+    var mbar = rawVal * 13.725;
+    var kpa = mbar / 10;
+    var psi = mbar / 68.9476;
+    return { rawVal: rawVal, psi: psi, kpa: kpa, mbar: mbar, valid: (psi >= 15 && psi <= 55), ff: false };
+  }
+  function parseTpms2174(raw, cmd) {
+    var b = extractBytes(raw, cmd).bytes;
+    var idx = -1;
+    for (var i = 0; i + 1 < b.length; i++) {
+      if (b[i] === 0x61 && b[i + 1] === 0x74) { idx = i; break; }
+    }
+    if (idx < 0) return { ok: false, neg: firstNeg(raw, cmd), len: 0, hex: fmtHexBytes(b), schemes: [], best: null };
+    var tail = b.slice(idx);
+    var res = { ok: true, neg: null, idx: idx, len: tail.length, hex: fmtHexBytes(tail), schemes: [], best: null };
+    var defs = [
+      { off: 15, name: 'byte 15~18 (CanZE 표준: 15 RR · 16 RL · 17 FR · 18 FL)' },
+      { off: 14, name: 'byte 14~17 (대체: 14 RR · 15 RL · 16 FR · 17 FL)' }
+    ];
+    for (var s = 0; s < defs.length; s++) {
+      var o = defs[s].off;
+      var RR = decTpms2174Byte(idx + o < b.length ? b[idx + o] : null);
+      var RL = decTpms2174Byte(idx + o + 1 < b.length ? b[idx + o + 1] : null);
+      var FR = decTpms2174Byte(idx + o + 2 < b.length ? b[idx + o + 2] : null);
+      var FL = decTpms2174Byte(idx + o + 3 < b.length ? b[idx + o + 3] : null);
+      var wheels = [FL, FR, RL, RR];
+      var validCount = 0;
+      for (var w = 0; w < 4; w++) if (wheels[w].valid) validCount++;
+      var sch = {
+        off: o, name: defs[s].name, fl: FL, fr: FR, rl: RL, rr: RR, validCount: validCount,
+        psiArr: [FL.valid ? FL.psi : null, FR.valid ? FR.psi : null, RL.valid ? RL.psi : null, RR.valid ? RR.psi : null]
+      };
+      res.schemes.push(sch);
+      if (validCount >= 1 && (!res.best || validCount > res.best.validCount)) res.best = sch;
+    }
+    return res;
+  }
+  function fmtTpms2174Cell(d) {
+    if (!d || d.rawVal == null) return '없음';
+    if (d.ff) return 'FF(미수신)';
+    return d.rawVal + ' → ' + d.psi.toFixed(1) + ' psi' + (d.valid ? '' : ' (범위 밖)');
   }
   async function copyPlainText(text, okMsg) {
     try {
@@ -4533,17 +4593,19 @@ window.addEventListener('unhandledrejection', function (e) {
     await sleep(160);
     try { await Promise.race([state.obd.queue, sleep(1500)]); } catch (_) {}
     probeState.lastText = '';
-    probeEmit('=== QM6 OBD2 TPMS · 토크 응답 테스트 (읽기 전용) ===', 'sys');
+    probeEmit('=== QM6 OBD2 v5.8 TPMS · 토크 응답 테스트 (읽기 전용) ===', 'sys');
     probeEmit(new Date().toLocaleString('ko-KR') + ' · 헤더 변경 → 읽기 명령 → 헤더 자동 복원', 'sys');
     var tpArr = [null, null, null, null];
+    var tpFrom = '';
     var tq = { pct: null, ref: null };
     var didNames = ['앞 좌 FL', '앞 우 FR', '뒤 좌 RL', '뒤 우 RR'];
     try {
-      // [1] 토크 후보 · 기본 엔진 ECU (7DF)
+      // [1] 토크 후보 · 엔진 ECU (7E0 → 7E8) · 01 62 / 01 63
       probeEmit('', 'sys');
-      probeEmit('[1] 토크 후보 · 기본 엔진 ECU (ATSH 7DF) · 01 62 / 01 63', 'sys');
-      await probeCmd('ATSH 7DF', 1000);
-      await probeCmd('ATAR', 900);
+      probeEmit('[1] 토크 후보 · 엔진 ECU (ATSH 7E0 · ATCRA 7E8) · 01 62 / 01 63', 'sys');
+      await probeCmd('ATH0', 800);
+      await probeCmd('ATSH 7E0', 1000);
+      await probeCmd('ATCRA 7E8', 1000);
       var r62 = await probeCmd('0162', 1500);
       var p62 = parseTqPid('0162', r62.raw);
       if (p62) { tq.pct = p62.pct; probeEmit('  → 엔진 부하률 ' + p62.pct.toFixed(1) + '%', 'sys'); }
@@ -4552,39 +4614,108 @@ window.addEventListener('unhandledrejection', function (e) {
       var p63 = parseTqPid('0163', r63.raw);
       if (p63) { tq.ref = p63.ref; probeEmit('  → 참조 토크 ' + p63.ref + ' N·m', 'sys'); }
       else probeEmit('  → 0163 유효 응답 없음', 'sys');
+      if (!p62 && !p63) {
+        // 대체: ATSH 7DF + ATAR (기본 브로드캐스트 헤더로 한 번 더)
+        probeEmit('[1-b] 대체 · ATSH 7DF · ATAR 후 01 62 / 01 63 재시도', 'sys');
+        await probeCmd('ATSH 7DF', 1000);
+        await probeCmd('ATAR', 900);
+        r62 = await probeCmd('0162', 1500);
+        p62 = parseTqPid('0162', r62.raw);
+        if (p62) { tq.pct = p62.pct; probeEmit('  → 엔진 부하률 ' + p62.pct.toFixed(1) + '% (ATSH 7DF)', 'sys'); }
+        else probeEmit('  → 0162 유효 응답 없음 (ATSH 7DF)', 'sys');
+        r63 = await probeCmd('0163', 1500);
+        p63 = parseTqPid('0163', r63.raw);
+        if (p63) { tq.ref = p63.ref; probeEmit('  → 참조 토크 ' + p63.ref + ' N·m (ATSH 7DF)', 'sys'); }
+        else probeEmit('  → 0163 유효 응답 없음 (ATSH 7DF)', 'sys');
+      }
 
-      // [2] TPMS 후보 · 르노 BCM/UCH (745 → 765) · 22 63 00~03
+      // [2] TPMS 우선 1 · 르노 BCM/UCH (745 → 765) · 21 74
       probeEmit('', 'sys');
-      probeEmit('[2] TPMS 후보 · 르노 BCM/UCH (ATSH 745 · ATCRA 765) · 22 63 00~03', 'sys');
+      probeEmit('[2] TPMS 우선 1 · 르노 BCM/UCH (ATSH 745 · ATCRA 765) · 21 74', 'sys');
       await probeCmd('ATSH 745', 1000);
       await probeCmd('ATCRA 765', 1000);
       await probeCmd('ATFCSH 745', 1000);
       await probeCmd('ATFCSD 30 00 00', 1000);
       await probeCmd('ATFCSM 1', 1000);
-      for (var d = 0; d < 4; d++) {
-        if (!state.obd.connected) { probeEmit('ERR 연결이 끊겨 TPMS 조회를 중단했어요', 'err'); break; }
-        var did = '22 63 0' + d;
-        var rr = await probeCmd(did, 1800);
-        var dec = parseTpmsDid(rr.raw, did);
-        if (dec && dec.valid) {
-          tpArr[d] = dec.psi;
-          probeEmit('  → ' + didNames[d] + ' ' + dec.psi.toFixed(1) + ' psi (' + dec.kpa.toFixed(1) + ' kPa ← raw ' + dec.rawVal + ' × 0.75)', 'sys');
-        } else if (dec) {
-          probeEmit('  → ' + did + ' 응답은 있으나 범위 밖(10~60 psi 아님) → 무시 (raw ' + dec.rawVal + ' = ' + dec.psi.toFixed(1) + ' psi)', 'sys');
+      await probeCmd('ATST 96', 800);
+      var r74 = await probeCmd('2174', 3500);
+      var d74 = parseTpms2174(r74.raw, '2174');
+      if (d74 && d74.ok) {
+        probeEmit('  → 21 74 응답 길이 ' + d74.len + ' bytes · 원시 HEX: ' + d74.hex, 'sys');
+        for (var si = 0; si < d74.schemes.length; si++) {
+          var sc = d74.schemes[si];
+          probeEmit('  · ' + sc.name + ' → FL ' + fmtTpms2174Cell(sc.fl) + ' / FR ' + fmtTpms2174Cell(sc.fr) + ' / RL ' + fmtTpms2174Cell(sc.rl) + ' / RR ' + fmtTpms2174Cell(sc.rr) + ' (유효 ' + sc.validCount + '/4)', 'sys');
+        }
+        if (d74.best && d74.best.validCount > 0) {
+          tpArr = d74.best.psiArr.slice();
+          tpFrom = '21 74 · ' + d74.best.name;
+          probeEmit('  → 채택: ' + d74.best.name + ' · ' + d74.best.validCount + '/4 유효', 'sys');
         } else {
-          probeEmit('  → ' + did + ' 유효 응답 없음', 'sys');
+          probeEmit('  → 21 74 응답은 있으나 15~55 psi 유효값 없음 (0xFF=미수신 · 주행 몇백 m 후 갱신될 수 있음)', 'sys');
+        }
+      } else if (d74 && d74.neg) {
+        probeEmit('  → 21 74 부정 응답 7F ' + toHex2(d74.neg.sid) + ' ' + toHex2(d74.neg.nrc) + ' (' + cvtNrcText(d74.neg.nrc) + ')', 'sys');
+      } else if (d74) {
+        probeEmit('  → 21 74 응답에 61 74 헤더 없음 · 원시 HEX: ' + (d74.hex || '(빈 응답)'), 'sys');
+      } else {
+        probeEmit('  → 21 74 응답 해석 불가', 'sys');
+      }
+
+      // [3] TPMS 우선 2 · 다른 TPMS 페이지 (745 → 765) · 21 73 / 21 75 / 21 76
+      probeEmit('', 'sys');
+      probeEmit('[3] TPMS 우선 2 · 다른 TPMS 페이지 (745→765) · 21 73 / 21 75 / 21 76', 'sys');
+      var pages = ['2173', '2175', '2176'];
+      for (var pi = 0; pi < pages.length; pi++) {
+        if (!state.obd.connected) { probeEmit('ERR 연결이 끊겨 TPMS 조회를 중단했어요', 'err'); break; }
+        var pg = pages[pi];
+        var rp = await probeCmd(pg, 2500);
+        var exP = extractBytes(rp.raw, pg);
+        var negP = firstNeg(rp.raw, pg);
+        if (negP) probeEmit('  → ' + pg + ' 부정 응답 7F ' + toHex2(negP.sid) + ' ' + toHex2(negP.nrc) + ' (' + cvtNrcText(negP.nrc) + ')', 'sys');
+        else if (exP.bytes.length) probeEmit('  → ' + pg + ' 원시 HEX(' + exP.bytes.length + ' bytes): ' + fmtHexBytes(exP.bytes), 'sys');
+        else probeEmit('  → ' + pg + ' 유효 응답 없음', 'sys');
+      }
+
+      // [4] TPMS 우선 3 · 확장 세션 (10 03) → 22 63 00~03 → 10 01
+      probeEmit('', 'sys');
+      probeEmit('[4] TPMS 우선 3 · 확장 세션 (10 03) → 22 63 00~03 → 10 01', 'sys');
+      var r03 = await probeCmd('1003', 1500);
+      var neg03 = firstNeg(r03.raw, '1003');
+      var pos03 = parseSessionPositive(r03.raw, '1003', 0x03);
+      if (neg03) probeEmit('  → 10 03 부정 응답 7F ' + toHex2(neg03.sid) + ' ' + toHex2(neg03.nrc) + ' (' + cvtNrcText(neg03.nrc) + ') · 확장 세션 실패 → 22 63 생략', 'sys');
+      else probeEmit(pos03 ? '  → 10 03 긍정 응답(50 03) 확인' : '  → 10 03 응답 확인(50 03 미확인 · 계속 진행)', 'sys');
+      if (!neg03) {
+        for (var d = 0; d < 4; d++) {
+          if (!state.obd.connected) { probeEmit('ERR 연결이 끊겨 TPMS 조회를 중단했어요', 'err'); break; }
+          var did = '22 63 0' + d;
+          var rr = await probeCmd(did, 1800);
+          var negD = firstNeg(rr.raw, did);
+          var dec = parseTpmsDid(rr.raw, did);
+          if (dec && dec.valid) {
+            if (tpArr[d] == null) { tpArr[d] = dec.psi; if (!tpFrom) tpFrom = did + ' (10 03)'; }
+            probeEmit('  → ' + did + ' ' + didNames[d] + ' ' + dec.psi.toFixed(1) + ' psi (' + dec.kpa.toFixed(1) + ' kPa ← raw ' + dec.rawVal + ' × 0.75)', 'sys');
+          } else if (dec) {
+            probeEmit('  → ' + did + ' 응답은 있으나 범위 밖(10~60 psi 아님) → 무시 (raw ' + dec.rawVal + ' = ' + dec.psi.toFixed(1) + ' psi)', 'sys');
+          } else if (negD) {
+            probeEmit('  → ' + did + ' 부정 응답 7F ' + toHex2(negD.sid) + ' ' + toHex2(negD.nrc) + ' (' + cvtNrcText(negD.nrc) + ')', 'sys');
+          } else {
+            var exD = extractBytes(rr.raw, did);
+            probeEmit('  → ' + did + ' 유효 응답 없음' + (exD.bytes.length ? ' · 원시 HEX: ' + fmtHexBytes(exD.bytes) : ''), 'sys');
+          }
         }
       }
+      if (state.obd.connected) await probeCmd('1001', 1200);
     } catch (e) {
       probeEmit('ERR ' + (e && e.message ? e.message : e), 'err');
     } finally {
-      // [3] 헤더·플로우컨트롤 원복 (읽기 전용 · ECU 설정 변경 없음)
+      // [복원] 헤더·플로우컨트롤·타임아웃 원복 (읽기 전용 · ECU 설정 변경 없음)
       probeEmit('', 'sys');
-      probeEmit('[복원] ATFCSM 0 → ATSH 7DF → ATAR → ATH0', 'sys');
+      probeEmit('[복원] ATFCSM 0 → ATSH 7DF → ATAR → ATH0 → ATST 32', 'sys');
       try { await sendElm('ATFCSM 0', 1000); } catch (_) {}
       try { await sendElm('ATSH 7DF', 1000); } catch (_) {}
       try { await sendElm('ATAR', 1000); } catch (_) {}
       try { await sendElm('ATH0', 800); } catch (_) {}
+      try { await sendElm('ATST 32', 800); } catch (_) {}
       state.obd.rxBuf = '';
       state.obd.probeLock = false;
     }
@@ -4604,11 +4735,11 @@ window.addEventListener('unhandledrejection', function (e) {
     for (var v = 0; v < 4; v++) if (tpArr[v] != null) tpValid++;
     if (tpValid > 0) {
       state.live.tpms = tpArr;
-      probeEmit('TPMS ' + tpValid + '/4 수신 → 모드 7 공기압 카드 자동 반영 (' + tpArr.map(function (x) { return x == null ? '--' : x.toFixed(1); }).join(' / ') + ' psi)', 'sys');
+      probeEmit('TPMS ' + tpValid + '/4 수신' + (tpFrom ? ' (' + tpFrom + ')' : '') + ' → 모드 7 공기압 카드 자동 반영 (' + tpArr.map(function (x) { return x == null ? '--' : x.toFixed(1); }).join(' / ') + ' psi)', 'sys');
       summary.push('TPMS ' + tpValid + '/4');
       toast('TPMS ' + tpValid + '바퀴 수신 · 모드 7에 반영');
     } else {
-      probeEmit('TPMS: 745→765 22 63 00~03 모두 유효 응답 없음 → -- 유지 (원시 응답을 복사해 보내주시면 다음 후보를 찾아드려요)', 'sys');
+      probeEmit('TPMS: 21 74 · 21 73/75/76 · (10 03) 22 63 00~03 모두 유효 응답 없음 → -- 유지 (원시 응답을 복사해 보내주시면 다음 후보를 찾아드려요)', 'sys');
     }
     probeEmit('', 'sys');
     probeEmit('=== 테스트 완료 · ' + (summary.length ? summary.join(' · ') : '유효 값 없음') + ' ===', 'sys');
@@ -4689,7 +4820,7 @@ window.addEventListener('unhandledrejection', function (e) {
       else if (!$('menuBackdrop').hidden) closeMenu();
       else if (document.body.dataset.mode === 'settings') closeSettings();
     });
-    // v5.7: TPMS · 토크 프로브 모달
+    // v5.8: TPMS · 토크 프로브 모달
     var probeBtn = $('setProbeBtn');
     if (probeBtn) probeBtn.addEventListener('click', function () { ensureAudioCtx(); runTpmsTorqueProbe(); });
     var probeClose = $('probeCloseBtn');
