@@ -461,223 +461,237 @@ body[data-mode="4"] .app { background: #000; }
 
 
 /* ============================================================
-   MODE 7 — 퍼포먼스 대시보드 (v5.11 · 실차 OBD2 지표 전용)
+   MODE 7 — 퍼포먼스 대시보드 (v5.12 · 초대형 마력·토크 원형 게이지)
    ============================================================ */
-.v7-mo-short { display: none; }
-.v7-model-pill { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border: 1px solid rgba(52, 211, 153, .42); border-radius: 999px; background: rgba(16, 185, 129, .10); color: #6ee7b7; font-size: clamp(10px, 1.55vh, 12.5px); font-weight: 800; white-space: nowrap; letter-spacing: .1px; flex: none; margin-left: 2px; }
+.v7-model-pill { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border: 1px solid rgba(52, 211, 153, .42); border-radius: 999px; background: rgba(16, 185, 129, .10); color: #6ee7b7; font-size: clamp(11px, 1.75vh, 14px); font-weight: 800; white-space: nowrap; letter-spacing: .1px; flex: none; margin-left: 2px; }
 #view7 .v7-eco { background: none; border: 0; padding: 0; height: 38px; }
-#view7 .v7-eco .pill-txt { display: none; }
 #view7 .v7-eco .lights { gap: 7px; }
-#view7 .v7-eco .lamp { width: 13px; height: 13px; }
-.v7-conn-pill[data-conn="on"] { border-color: rgba(52, 211, 153, .65); background: rgba(16, 185, 129, .10); }
-.v7-conn-pill[data-conn="on"] .pill-txt { color: #d1fae5; }
-.v7-conn-dot { width: 10px; height: 10px; border-radius: 50%; background: #64748b; flex: none; }
-.v7-conn-pill[data-conn="on"] .v7-conn-dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
-.v7-conn-pill[data-conn="ing"] .v7-conn-dot { background: var(--amber); animation: blink .5s infinite alternate; }
+#view7 .v7-eco .lamp { width: 14px; height: 14px; }
+#view7 .v7-eco .pill-txt { font-size: clamp(11px, 1.75vh, 14px); font-weight: 800; }
+#view7 .v7-cvt { height: 38px; }
+#view7 .v7-cvt .cl { width: 23px; height: 23px; font-size: 10.5px; }
+#view7 .v7-cvt .pill-txt { font-size: clamp(11px, 1.75vh, 14px); }
 
-.v7-main { flex: 1 1 auto; min-height: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr) minmax(0, 1.04fr); gap: 10px; }
-.v7-card { position: relative; min-width: 0; min-height: 0; border: 1.5px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%); }
-.v7-card-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-.v7-card-title { font-size: clamp(12px, 1.9vh, 15px); font-weight: 800; color: #e8eef5; white-space: nowrap; letter-spacing: -.2px; }
-.v7-head-tag { font-size: clamp(9.5px, 1.4vh, 12px); font-weight: 700; color: #7d8ea3; white-space: nowrap; }
-.v7-live-badge { display: inline-flex; align-items: center; height: clamp(20px, 3.1vh, 25px); padding: 0 11px; border-radius: 999px; font-size: clamp(9.5px, 1.35vh, 11.5px); font-weight: 800; white-space: nowrap; border: 1px solid rgba(56, 189, 248, .55); background: rgba(56, 189, 248, .08); color: #7dd3fc; }
-.v7-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: clamp(19px, 3vh, 24px); padding: 0 9px; border-radius: 999px; font-size: clamp(9px, 1.3vh, 11px); font-weight: 800; white-space: nowrap; border: 1px solid #2a3a52; background: #0c1520; color: #7d8ea3; }
-.v7-badge[data-st="ok"] { border-color: rgba(52, 211, 153, .65); background: rgba(52, 211, 153, .12); color: #6ee7b7; }
-.v7-badge[data-st="warn"] { border-color: rgba(251, 191, 36, .65); background: rgba(251, 191, 36, .12); color: #fcd34d; }
-.v7-badge[data-st="alert"] { border-color: rgba(248, 113, 113, .75); background: rgba(248, 113, 113, .14); color: #fca5a5; }
-.v7-badge[data-st="low"] { border-color: rgba(56, 189, 248, .6); background: rgba(56, 189, 248, .12); color: #7dd3fc; }
+.v7-frame {
+  flex: 1 1 auto; min-height: 0; min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .62fr) minmax(0, 1fr);
+  align-items: stretch;
+  padding: clamp(4px, 1.3vh, 12px) 4px;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #0b111b 0%, #080d16 100%);
+}
+.v7-gaugs { display: contents; }
+.v7-gauge-pwr { grid-column: 1; grid-row: 1; }
+.v7-gauge-trq { grid-column: 3; grid-row: 1; }
+.v7-center {
+  grid-column: 2; grid-row: 1;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: clamp(6px, 2vh, 18px);
+  min-width: 0; min-height: 0;
+  padding: 0 clamp(4px, .9vw, 12px);
+}
 
-/* left: engine power / torque */
-.v7-perf { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 6px; }
-.v7-gauges { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
-.v7-gauge { position: relative; flex: 1 1 0; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.v7-arc-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.v7-gauge-center { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; line-height: 1.05; }
-.v7-g-lbl { font-size: clamp(10px, 1.55vh, 13px); font-weight: 700; color: #9fb0c3; }
-.v7-l-short { display: none; }
-.v7-g-num { font-size: clamp(24px, min(7.6vh, 3.5vw), 46px); font-weight: 800; line-height: 1; letter-spacing: -1px; color: #f4f8fb; }
+/* ---- 대형 원형 LED 세그먼트 게이지 ---- */
+.v7-gauge { position: relative; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.v7-dial { position: relative; height: 90%; aspect-ratio: 1 / 1; max-width: 100%; min-height: 0; }
+.v7-dial-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v7-dial-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; line-height: 1.02; pointer-events: none; padding-bottom: 5%;
+}
+.v7-g-lbl { font-size: clamp(10px, 1.95vh, 16px); font-weight: 800; color: #a9bdd3; white-space: nowrap; letter-spacing: -.1px; }
+.v7-g-num { font-size: clamp(34px, 12vh, 78px); font-weight: 800; line-height: .98; letter-spacing: -2px; color: #f4f8fb; white-space: nowrap; }
 .v7-g-num.c-dim { color: #475569; }
-.v7-g-unit { font-size: clamp(11px, 1.75vh, 15px); font-weight: 800; letter-spacing: .3px; margin-top: 1px; }
-.v7-g-unit.pwr { color: #34d399; }
-.v7-g-unit.trq { color: #fb923c; }
-.v7-g-max { margin-top: 3px; font-size: clamp(8.5px, 1.3vh, 11px); font-weight: 700; color: #64748b; white-space: nowrap; }
-.v7-gauge-sep { flex: none; height: 1px; margin: 2px 10px; background: #1c2a3d; }
+.v7-g-unit { margin-top: 2px; font-size: clamp(12px, 2.5vh, 21px); font-weight: 800; letter-spacing: .6px; }
+.v7-g-unit.pwr { color: #38bdf8; }
+.v7-g-unit.trq { color: #fbbf24; }
+.v7-g-peak { position: absolute; left: 0; right: 0; bottom: 7%; text-align: center; font-size: clamp(10px, 1.9vh, 14px); font-weight: 700; color: #7d8ea3; white-space: nowrap; }
 
-/* center: drive / engine load */
-.v7-drive { display: flex; flex-direction: column; gap: 7px; padding: 10px 12px 10px; }
+/* ---- 가운데 열: 속도 · RPM · 엔진 부하 · 스로틀 ---- */
 .v7-run { display: contents; }
-.v7-speed-box { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border: 1.5px solid #1d2d42; border-radius: 14px; background: #0a111b; padding: 4px 10px; overflow: hidden; }
-.v7-speed-cap { font-size: clamp(9.5px, 1.45vh, 12px); font-weight: 700; color: #8ea0b5; white-space: nowrap; }
-.v7-speed-num { font-size: clamp(38px, min(10.6vh, 5.4vw), 74px); font-weight: 800; line-height: .98; letter-spacing: -2px; color: #f4f8fb; white-space: nowrap; }
+.v7-speed-box {
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0; padding: clamp(2px, 1.2vh, 10px) 8px;
+  border: 1.6px solid rgba(56, 189, 248, .85); border-radius: 16px;
+  background: #081019;
+}
+.v7-speed-cap { display: none; }
+.v7-speed-row { display: flex; flex-direction: column; align-items: center; line-height: .95; }
+.v7-speed-num { font-size: clamp(42px, 11.6vh, 74px); font-weight: 800; letter-spacing: -2.5px; line-height: .95; color: #f4f8fb; white-space: nowrap; }
 .v7-speed-num.c-dim { color: #475569; }
-.v7-speed-unit { font-size: clamp(11px, 1.7vh, 14px); font-weight: 800; color: #38bdf8; letter-spacing: .4px; }
-.v7-rpm { flex: none; display: flex; flex-direction: column; gap: 4px; }
-.v7-rpm-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.v7-rpm-top .l { font-size: clamp(10px, 1.5vh, 12.5px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
-.v7-rpm-top .v { font-size: clamp(13px, 2vh, 17px); font-weight: 800; color: #fbbf24; white-space: nowrap; }
-.v7-rpm-top .v small { font-size: .62em; font-weight: 700; color: #fbbf24; }
-.v7-rpm-top .v.c-dim { color: #475569; }
-.v7-rpm-top .v.c-dim small { color: #475569; }
-.v7-rpm-segs { display: flex; gap: 3px; height: clamp(10px, 2.1vh, 16px); }
-.v7-rpm-segs i { flex: 1 1 0; border-radius: 2.5px; background: #16222f; display: block; }
-.v7-rpm-segs i.lit { background: #34d399; box-shadow: 0 0 5px rgba(52, 211, 153, .55); }
-.v7-rpm-segs i.lit.red { background: #f87171; box-shadow: 0 0 5px rgba(248, 113, 113, .6); }
-.v7-rpm-scale { display: flex; justify-content: space-between; font-size: clamp(8px, 1.2vh, 10px); font-weight: 700; color: #5b6c80; }
-.v7-bars-box { flex: none; display: flex; flex-direction: column; gap: 5px; padding: 7px 10px; border: 1.5px solid #1d2d42; border-radius: 12px; background: #0a111b; }
-.v7-bar-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.v7-bar-l { flex: none; width: 52px; font-size: clamp(9.5px, 1.4vh, 12px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
-.v7-bar-track { flex: 1 1 auto; min-width: 0; height: 6px; border-radius: 3px; background: #1a2432; overflow: hidden; }
-.v7-bar-track i { display: block; height: 100%; width: 0%; border-radius: 3px; transition: width .2s; }
-.v7-bar-v { flex: none; width: 40px; text-align: right; font-size: clamp(10px, 1.5vh, 13px); font-weight: 800; white-space: nowrap; }
-.purple-bg { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
-.v7-mini-row { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.v7-mini { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border: 1.5px solid #1d2d42; border-radius: 12px; background: #0a111b; min-width: 0; }
-.v7-mini-l { font-size: clamp(9px, 1.3vh, 11px); font-weight: 700; color: #8ea0b5; white-space: nowrap; }
-.v7-mini-v { font-size: clamp(14px, 2.3vh, 19px); font-weight: 800; white-space: nowrap; }
-.v7-mini-v small { font-size: .62em; font-weight: 700; margin-left: 3px; opacity: .85; }
+.v7-speed-unit { margin-top: 2px; font-size: clamp(11px, 1.95vh, 15.5px); font-weight: 800; color: #38bdf8; letter-spacing: 1.2px; text-transform: uppercase; }
 
-/* right: 4 stacked metric cards */
-.v7-side { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
-.v7-metric { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 8px 14px 8px; border-radius: 16px; }
-.v7-m-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-.v7-m-title { display: inline-flex; align-items: center; gap: 6px; font-size: clamp(11px, 1.75vh, 14px); font-weight: 700; color: #cbd5e1; white-space: nowrap; }
-.v7-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: #64748b; display: inline-block; }
-.v7-dot.amber { background: #fbbf24; box-shadow: 0 0 7px rgba(251, 191, 36, .7); }
-.v7-dot.cyan { background: #38bdf8; box-shadow: 0 0 7px rgba(56, 189, 248, .7); }
-.v7-dot.green { background: #34d399; box-shadow: 0 0 7px rgba(52, 211, 153, .7); }
-.v7-dot.blue { background: #60a5fa; box-shadow: 0 0 7px rgba(96, 165, 250, .7); }
-.v7-m-valrow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
-.v7-m-val { display: flex; align-items: baseline; gap: 5px; line-height: 1; white-space: nowrap; min-width: 0; }
-.v7-m-num { font-size: clamp(24px, min(6.4vh, 4.2vw), 42px); font-weight: 800; color: #f1f5f9; letter-spacing: -1px; }
-.v7-m-num.c-dim { color: #475569; }
-.v7-m-num.c-red { color: #f87171; }
-.v7-m-num.c-amber { color: #fbbf24; }
-.v7-m-unit { font-size: clamp(12px, 2.1vh, 17px); font-weight: 800; }
-.v7-m-unit.amber { color: #fbbf24; }
-.v7-m-unit.cyan { color: #38bdf8; }
-.v7-m-unit.green { color: #34d399; }
-.v7-m-unit.blue { color: #60a5fa; }
-.v7-m-bar { height: 5px; border-radius: 3px; background: #1a2432; overflow: hidden; }
-.v7-m-bar i { display: block; height: 100%; width: 0%; border-radius: 3px; transition: width .25s; background: #fbbf24; }
-.v7-m-bar i.amber-bg { background: linear-gradient(90deg, #d97706, #fbbf24); }
-.v7-m-bar i.cyan-bg { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-.v7-m-bar i.green-bg { background: linear-gradient(90deg, #16a34a, #34d399); }
-.v7-m-bar i.blue-bg { background: linear-gradient(90deg, #2563eb, #60a5fa); }
-.v7-m-bar i.red-bg { background: linear-gradient(90deg, #dc2626, #f87171); }
-.v7-m-sub { font-size: clamp(9px, 1.3vh, 11px); font-weight: 600; color: #7d8ea3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.v7-m-sub-s { display: none; }
+.v7-rpm { display: flex; flex-direction: column; gap: clamp(4px, 1.05vh, 9px); min-width: 0; }
+.v7-rpm-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; min-width: 0; }
+.v7-rpm-top .l { font-size: clamp(11px, 2.2vh, 16px); font-weight: 800; color: #a9bdd3; white-space: nowrap; letter-spacing: .3px; }
+.v7-rpm-top .v { font-size: clamp(17px, 3.5vh, 27px); font-weight: 800; color: #fbbf24; white-space: nowrap; }
+.v7-rpm-top .v small { font-size: .64em; font-weight: 800; color: #fbbf24; margin-left: 1px; }
+.v7-rpm-top .v.c-dim, .v7-rpm-top .v.c-dim small { color: #475569; }
+.v7-rpm-cap { display: none; }
+.v7-rpm-segs { display: flex; gap: clamp(2px, .32vw, 4px); height: clamp(14px, 3.3vh, 24px); }
+.v7-rpm-segs i { flex: 1 1 0; min-width: 0; border-radius: 4px; background: #1a2432; display: block; }
+.v7-rpm-segs i:nth-child(n+19) { display: none; }
+.v7-rpm-segs i.lit { background: linear-gradient(180deg, #34d399, #22c55e); box-shadow: 0 0 6px rgba(52, 211, 153, .5); }
+.v7-rpm-segs i.lit.amber { background: linear-gradient(180deg, #fbbf24, #f59e0b); box-shadow: 0 0 6px rgba(251, 191, 36, .55); }
+.v7-rpm-segs i.lit.red { background: linear-gradient(180deg, #f87171, #ef4444); box-shadow: 0 0 6px rgba(248, 113, 113, .6); }
 
-/* bottom: peak / trip bar */
-.v7-peakbar { flex: none; display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%); padding: 7px 8px; min-height: 0; }
-.v7-peak-head { display: none; }
-.v7-peak-intake { display: none; }
-.v7-peak { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 8px; border-left: 1px solid #1c2a3d; white-space: nowrap; overflow: hidden; }
-.v7-pk-hp { border-left: 0; }
-.v7-peak .pl { font-size: clamp(9.5px, 1.45vh, 12px); font-weight: 700; color: #8ea0b5; }
-.v7-peak .pv { font-size: clamp(12px, 1.9vh, 16px); font-weight: 800; }
-.v7-peak .pv small { font-size: .72em; font-weight: 700; opacity: .85; margin-left: 1px; }
+.v7-bars-box { display: flex; flex-direction: column; gap: clamp(6px, 1.8vh, 13px); min-width: 0; }
+.v7-bar-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "l v" "bar bar";
+  align-items: baseline; gap: clamp(3px, .9vh, 6px) 8px; min-width: 0;
+}
+.v7-bar-l { grid-area: l; font-size: clamp(11px, 2.15vh, 16px); font-weight: 800; color: #a9bdd3; white-space: nowrap; }
+.v7-bar-v { grid-area: v; text-align: right; font-size: clamp(11px, 2.15vh, 16px); font-weight: 800; white-space: nowrap; }
+.v7-bar-track { grid-area: bar; height: clamp(7px, 1.55vh, 11px); border-radius: 999px; background: #1a2432; overflow: hidden; }
+.v7-bar-track i { display: block; height: 100%; width: 0%; border-radius: 999px; transition: width .2s; }
+.purple-bg { background: linear-gradient(90deg, #7c3aed, #b48cf8); }
 
-/* ---------- v5.11: 세로 모드 7 — 한 화면 Fit (모드 6과 같은 안전 여백) ---------- */
+/* ---- 하단 한 줄 스트립 ---- */
+.v7-strip {
+  flex: none; display: flex; align-items: center; min-width: 0; min-height: 0;
+  padding: clamp(5px, 1.25vh, 10px) 8px;
+  border: 1.5px solid var(--line); border-radius: 16px;
+  background: linear-gradient(180deg, #0b111b 0%, #080d16 100%);
+}
+.v7-strip-l { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; }
+.v7-sitem { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 7px; padding: 0 4px; border-left: 1px solid #1c2a3d; white-space: nowrap; overflow: hidden; }
+.v7-sitem:first-child { border-left: 0; }
+.v7-strip .sl { font-size: clamp(10px, 2vh, 14.5px); font-weight: 700; color: #8ea0b5; }
+.v7-strip .sv { font-size: clamp(12px, 2.55vh, 18px); font-weight: 800; color: #eef3f8; }
+.v7-strip .sv.c-green, .v7-m-num.c-green { color: var(--green); }
+.v7-strip .sv.c-cyan, .v7-m-num.c-cyan { color: var(--cyan); }
+.v7-strip .sv.c-amber, .v7-m-num.c-amber { color: var(--amber); }
+.v7-strip .sv.c-red, .v7-m-num.c-red { color: var(--red); }
+.v7-strip .sv.c-dim, .v7-m-num.c-dim { color: #475569; }
+.v7-strip-p .sv.c-dim { color: #475569; }
+.v7-strip-p { display: none; }
+.v7-grid4 { display: none; }
+
+/* ---------- v5.12: 세로 모드 7 — 한 화면 Fit ---------- */
 @media (orientation: portrait) {
   body[data-mode="7"] #view7 .topbar { padding-top: max(12px, env(safe-area-inset-top, 0px)); }
   body[data-mode="7"] #view7 { padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); overflow: hidden; }
-  #view7 .v7-mo-long { display: none; }
-  #view7 .v7-mo-short { display: inline; }
-  #view7 .v7-model-pill { display: none; }
-  .v7-main {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1.16fr) auto minmax(0, 1.04fr);
+  #view7 .v7-model-pill, #view7 .v7-cvt { display: none; }
+  #view7 .v7-eco { height: 36px; }
+  #view7 .v7-eco .pill-txt { font-size: clamp(11px, 3vw, 13.5px); max-width: none; }
+  #view7 .btn.gear-btn .gear-lbl { display: inline; }
+
+  .v7-frame { display: flex; flex-direction: column; align-items: stretch; gap: 7px; padding: 0; border: 0; border-radius: 0; background: none; }
+  .v7-gaugs {
+    display: flex; flex: 1.04 1 0; min-height: 0; min-width: 0;
+    border: 1.5px solid var(--line); border-radius: 16px;
+    background: linear-gradient(180deg, #0b111b 0%, #080d16 100%);
+  }
+  .v7-gauge { flex: 1 1 0; padding: 6px 4px 24px; }
+  .v7-gauge-trq { border-left: 1px solid #1c2a3d; }
+  .v7-dial { height: auto; width: 100%; max-height: 100%; }
+  .v7-dial-center { padding-bottom: 0; }
+  .v7-g-lbl { font-size: clamp(10px, 3.05vw, 14px); }
+  .v7-g-num { font-size: clamp(31px, 11vw, 48px); letter-spacing: -1.5px; }
+  .v7-g-unit { font-size: clamp(11px, 3.35vw, 15px); margin-top: 1px; }
+  .v7-g-peak { top: calc(100% + 3px); bottom: auto; font-size: clamp(10px, 2.9vw, 13px); color: #8ea0b5; }
+  .v7-ticks { display: none; }
+
+  .v7-center { display: contents; }
+
+  .v7-run {
+    flex: none; display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "spd rpmtop" "segs segs";
+    align-items: end; column-gap: 10px; row-gap: 7px;
+    padding: 8px 14px 10px;
+    border: 1.6px solid rgba(56, 189, 248, .82); border-radius: 16px;
+    background: linear-gradient(180deg, #0b1420 0%, #080d16 100%);
+    min-width: 0;
+  }
+  .v7-speed-box { grid-area: spd; align-items: flex-start; padding: 0; border: 0; border-radius: 0; background: none; }
+  .v7-speed-cap { display: block; margin-bottom: 1px; font-size: clamp(10px, 2.9vw, 12.5px); font-weight: 700; color: #8ea0b5; white-space: nowrap; }
+  .v7-speed-row { flex-direction: row; align-items: baseline; gap: 6px; }
+  .v7-speed-num { font-size: clamp(40px, 12.6vw, 54px); letter-spacing: -2px; }
+  .v7-speed-unit { margin-top: 0; font-size: clamp(11px, 3.25vw, 14px); letter-spacing: .4px; text-transform: none; }
+  .v7-rpm { display: contents; }
+  .v7-rpm-top { grid-area: rpmtop; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 1px; }
+  .v7-rpm-top .l { display: none; }
+  .v7-rpm-cap { display: block; font-size: clamp(10px, 2.9vw, 12.5px); font-weight: 700; color: #8ea0b5; white-space: nowrap; }
+  .v7-rpm-top .v { font-size: clamp(17px, 4.95vw, 22px); line-height: 1.1; }
+  .v7-rpm-segs { grid-area: segs; gap: 2.5px; height: clamp(12px, 3.4vw, 16px); }
+  .v7-rpm-segs i { border-radius: 3px; }
+  .v7-rpm-segs i:nth-child(n+19) { display: block; }
+
+  .v7-bars-box {
+    flex: none; gap: 8px; padding: 9px 14px;
+    border: 1.5px solid var(--line); border-radius: 16px;
+    background: linear-gradient(180deg, #0b111b 0%, #080d16 100%);
+  }
+  .v7-bar-row { grid-template-columns: 58px minmax(0, 1fr) 44px; grid-template-areas: "l bar v"; align-items: center; gap: 8px; }
+  .v7-bar-l { font-size: clamp(10px, 2.9vw, 12.5px); }
+  .v7-bar-v { font-size: clamp(10.5px, 3vw, 13px); }
+  .v7-bar-track { height: 7px; }
+
+  .v7-grid4 {
+    flex: 1.02 1 0; min-height: 0; display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
     gap: 7px 8px;
   }
-  .v7-card { border-radius: 16px; }
-  /* Row 1: speed + rpm */
-  .v7-drive { display: contents; }
-  .v7-drive-head { display: none; }
-  .v7-run { display: flex; flex-direction: column; grid-column: 1 / -1; grid-row: 1; min-width: 0; gap: 6px; padding: 8px 14px 10px; border: 1.5px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%); }
-  .v7-speed-box { flex: none; border: 0; background: none; padding: 0; border-radius: 0; gap: 0; overflow: visible; }
-  .v7-speed-cap { font-size: clamp(10px, 2.9vw, 12.5px); }
-  .v7-speed-num { font-size: clamp(44px, 14vw, 64px); letter-spacing: -1.5px; }
-  .v7-speed-unit { font-size: clamp(11px, 3.1vw, 14px); margin-top: -1px; }
-  .v7-rpm { gap: 5px; }
-  .v7-rpm-top .l { font-size: clamp(10px, 2.8vw, 12.5px); }
-  .v7-rpm-top .v { font-size: clamp(12px, 3.4vw, 15px); }
-  .v7-rpm-segs { height: clamp(11px, 3.1vw, 15px); gap: 2.5px; }
-  .v7-rpm-scale { display: none; }
-  /* Row 2: two arc gauges */
-  .v7-perf { display: contents; }
-  .v7-perf .v7-card-head { display: none; }
-  .v7-gauges { grid-column: 1 / -1; grid-row: 2; flex-direction: row; gap: 8px; min-height: 0; }
-  .v7-perf .v7-gauge { border: 1.5px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%); }
-  .v7-perf .v7-gauge-sep { display: none; }
-  .v7-l-long { display: none; }
-  .v7-l-short { display: inline; }
-  .v7-g-lbl { font-size: clamp(10px, 2.9vw, 13px); }
-  .v7-g-num { font-size: clamp(28px, 8.6vw, 42px); }
-  .v7-g-unit { font-size: clamp(11px, 3.2vw, 14px); }
-  .v7-g-max { font-size: clamp(8.5px, 2.5vw, 11px); }
-  /* Row 3: load / throttle */
-  .v7-bars-box { grid-column: 1 / -1; grid-row: 3; padding: 9px 14px; gap: 7px; border-radius: 14px; }
-  .v7-bar-l { width: 58px; font-size: clamp(10px, 2.9vw, 12.5px); }
-  .v7-bar-v { width: 42px; font-size: clamp(10.5px, 3vw, 13px); }
-  .v7-bar-track { height: 7px; }
-  .v7-mini-row { display: none; }
-  /* Row 4: 2x2 metric cards */
-  .v7-side { grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 7px 8px; min-height: 0; }
-  .v7-metric { padding: 8px 11px 9px; border-radius: 15px; justify-content: center; gap: 4px; }
-  .v7-m-title { font-size: clamp(10px, 2.8vw, 12px); gap: 4px; }
-  .v7-badge { min-width: 0; height: 19px; padding: 0 8px; font-size: clamp(8.5px, 2.4vw, 10.5px); }
-  .v7-m-valrow { gap: 4px; }
-  .v7-m-num { font-size: clamp(24px, 7vw, 34px); }
-  .v7-m-unit { font-size: clamp(11px, 3.1vw, 14px); }
-  .v7-m-sub-l { display: none; }
-  .v7-m-sub-s { display: inline; font-size: clamp(8.5px, 2.4vw, 10.5px); font-weight: 700; color: #7d8ea3; }
-  .v7-m-bar { height: 5px; }
-  /* Row 5: peak records */
-  .v7-peakbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); gap: 6px 0; padding: 8px 6px 10px; border-radius: 16px; }
-  .v7-peak-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font-size: clamp(9.5px, 2.8vw, 12px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
-  .v7-peak-head .v7-pk-title { font-weight: 800; color: #cbd5e1; }
-  .v7-peak-intake { display: inline; color: #7dd3fc; font-weight: 800; }
-  .v7-peak { flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-left: 1px solid #1c2a3d; padding: 2px 0; }
-  .v7-pk-tq { border-left: 1px solid #1c2a3d; }
-  .v7-pk-spd { border-left: 1px solid #1c2a3d; }
-  .v7-peak .pl { font-size: clamp(9px, 2.6vw, 11px); }
-  .v7-peak .pv { font-size: clamp(13px, 3.9vw, 17px); }
-  .v7-pk-time, .v7-pk-dist { display: none; }
+  .v7-metric {
+    display: flex; flex-direction: column; justify-content: center; gap: 3px;
+    min-width: 0; min-height: 0; padding: 7px 12px 8px;
+    border: 1.5px solid var(--line); border-radius: 15px;
+    background: linear-gradient(180deg, #0b111b 0%, #080d16 100%);
+  }
+  .v7-m-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+  .v7-m-title { font-size: clamp(10px, 2.85vw, 12.5px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
+  .v7-m-badge { font-size: clamp(9.5px, 2.65vw, 11.5px); font-weight: 800; color: #64748b; white-space: nowrap; }
+  .v7-m-badge[data-st="ok"] { color: #34d399; }
+  .v7-m-badge[data-st="warn"] { color: #fbbf24; }
+  .v7-m-badge[data-st="alert"] { color: #f87171; }
+  .v7-m-badge[data-st="low"] { color: #38bdf8; }
+  .v7-m-val { display: flex; align-items: baseline; gap: 3px; min-width: 0; line-height: 1; white-space: nowrap; }
+  .v7-m-num { font-size: clamp(24px, 7.5vw, 34px); font-weight: 800; letter-spacing: -1px; color: #f1f5f9; }
+  .v7-m-unit { margin-left: 1px; font-size: clamp(11px, 3.2vw, 15px); font-weight: 800; color: #cbd5e1; }
+
+  .v7-strip { padding: 7px 10px; border-radius: 14px; }
+  .v7-strip-l { display: none; }
+  .v7-strip-p { flex: 1 1 auto; display: flex; align-items: baseline; justify-content: center; gap: 7px; min-width: 0; white-space: nowrap; }
+  .v7-strip-p .sp { display: inline-flex; align-items: baseline; gap: 4px; }
+  .v7-strip-p .sl { font-size: clamp(10px, 2.9vw, 12.5px); font-weight: 700; color: #8ea0b5; }
+  .v7-strip-p .sv { font-size: clamp(11px, 3.25vw, 14px); font-weight: 800; color: #e6edf5; }
+  .v7-strip-p .sdot { color: #4b5d73; font-weight: 800; }
 }
 
-/* ---------- v5.11: 가로 컴팩트 높이 (915×412 등) ---------- */
+/* ---------- v5.12: 가로 컴팩트 높이 (915×412 등) ---------- */
 @media (orientation: landscape) and (max-height: 470px) {
-  .v7-main { gap: 7px; }
-  .v7-card { border-radius: 12px; }
-  .v7-perf { padding: 6px 9px 2px; }
-  .v7-drive { padding: 6px 9px 7px; gap: 4px; }
-  .v7-speed-box { border-radius: 10px; padding: 2px 8px; }
-  .v7-speed-num { font-size: clamp(28px, 9vh, 44px); }
-  .v7-rpm { gap: 2px; }
+  .v7-frame { padding: 4px 3px; border-radius: 14px; }
+  .v7-center { gap: 7px; padding: 0 6px; }
+  .v7-speed-box { border-radius: 11px; padding: 2px 6px; }
+  .v7-speed-num { font-size: clamp(28px, 10.8vh, 46px); letter-spacing: -1.5px; }
+  .v7-speed-unit { font-size: 10px; letter-spacing: .8px; margin-top: 1px; }
+  .v7-rpm { gap: 3px; }
+  .v7-rpm-top .l { font-size: 10.5px; }
+  .v7-rpm-top .v { font-size: clamp(13px, 3.3vh, 17px); }
   .v7-rpm-segs { height: 9px; gap: 2px; }
-  .v7-rpm-scale { font-size: 8px; }
-  .v7-bars-box { padding: 4px 8px; gap: 3px; border-radius: 9px; }
-  .v7-bar-track { height: 5px; }
-  .v7-mini { padding: 3px 8px; border-radius: 9px; }
-  .v7-mini-v { font-size: clamp(11px, 3.2vh, 15px); }
-  .v7-side { gap: 5px; }
-  .v7-metric { padding: 3px 10px 4px; gap: 2px; border-radius: 11px; }
-  .v7-m-num { font-size: clamp(19px, 6.2vh, 30px); }
-  .v7-m-unit { font-size: clamp(10px, 2.9vh, 13px); }
-  .v7-badge { height: 17px; padding: 0 7px; font-size: 9px; }
-  .v7-m-bar { height: 4px; }
-  .v7-g-lbl { font-size: 9.5px; }
-  .v7-g-num { font-size: clamp(18px, 6.4vh, 28px); }
-  .v7-g-unit { font-size: clamp(9.5px, 2.7vh, 12px); }
-  .v7-g-max { font-size: 8px; margin-top: 1px; }
-  .v7-card-title { font-size: 11.5px; }
-  .v7-head-tag { font-size: 9px; }
-  .v7-live-badge { height: 17px; padding: 0 8px; font-size: 9px; }
-  .v7-peakbar { padding: 4px 6px; border-radius: 12px; }
-  .v7-peak .pl { font-size: 9.5px; }
-  .v7-peak .pv { font-size: 12px; }
-  .v7-m-sub { font-size: 8.5px; }
+  .v7-rpm-segs i { border-radius: 2.5px; }
+  .v7-bars-box { gap: 5px; }
+  .v7-bar-row { gap: 2px 6px; }
+  .v7-bar-l, .v7-bar-v { font-size: 10.5px; }
+  .v7-bar-track { height: 6px; }
+  .v7-strip { border-radius: 12px; padding: 4px 6px; }
+  .v7-strip .sl { font-size: 9.5px; }
+  .v7-strip .sv { font-size: 12px; }
+  .v7-g-lbl { font-size: 10px; }
+  .v7-g-num { font-size: clamp(28px, 11vh, 46px); letter-spacing: -1.5px; }
+  .v7-g-unit { font-size: 10.5px; }
+  .v7-g-peak { font-size: 9px; bottom: 5%; }
+  .v7-model-pill { height: 24px; padding: 0 9px; font-size: 10px; }
+  #view7 .v7-cvt { height: 36px; }
+  #view7 .v7-cvt .cl { width: 19px; height: 19px; font-size: 9.5px; }
+  #view7 .v7-cvt .pill-txt { font-size: 10.5px; }
+  #view7 .v7-eco .pill-txt { font-size: 10.5px; }
+  #view7 .v7-eco .lamp { width: 11px; height: 11px; }
 }
 
 /* ============================================================
@@ -1432,69 +1446,74 @@ window.addEventListener('unhandledrejection', function (e) {
   </section>
 
 
-  <!-- ==================== VIEW 7 : 퍼포먼스 대시보드 (v5.11 · 실차 OBD2 지표 전용) ==================== -->
+  <!-- ==================== VIEW 7 : 퍼포먼스 대시보드 (v5.12 · 초대형 마력·토크 원형 게이지) ==================== -->
   <section class="view" id="view7" aria-label="모드 7 퍼포먼스 대시보드">
     <header class="topbar">
-      <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기"><span class="v7-mo-long">≡ 모드 7 · 퍼포먼스</span><span class="v7-mo-short">≡ 모드 7</span></button>
+      <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드 7</button>
       <span class="v7-model-pill">QM6 2.0 LPe</span>
-      <span class="tb-grow"></span>
       <div class="stat-pill eco-pill v7-eco" data-eco data-level="none">
         <div class="lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
-        <span class="pill-txt" data-eco-text>에코 --</span>
+        <span class="pill-txt" data-eco-text data-eco-fixed>에코</span>
+      </div>
+      <div class="stat-pill cvt-pill v7-cvt" data-cvt data-level="none">
+        <span class="pill-cap">CVT</span>
+        <span class="cvt4"><span class="cl low" data-cvt-low>저</span><span class="cl ok" data-cvt-ok>적</span><span class="cl warn" data-cvt-warn>주</span><span class="cl danger" data-cvt-danger>위</span></span>
+        <span class="pill-txt" data-cvt-text>--</span>
       </div>
       <span class="tb-grow"></span>
-      <div class="stat-pill v7-conn-pill" id="v7ConnPill" data-conn="off">
-        <span class="v7-conn-dot"></span><span class="pill-txt" id="v7ConnText">연결 대기</span>
-      </div>
       <button class="btn gear-btn" data-open-settings aria-label="세팅 열기"><span class="gear-ico">⚙</span><span class="gear-lbl"> 세팅</span></button>
     </header>
 
-    <main class="v7-main">
-      <!-- Left: 엔진 출력 · 토크 -->
-      <section class="v7-card v7-perf" aria-label="엔진 출력과 토크">
-        <div class="v7-card-head">
-          <span class="v7-card-title">엔진 출력 · 토크</span>
-          <span class="v7-head-tag">최대 140 hp / 197 N·m</span>
-        </div>
-        <div class="v7-gauges">
-          <div class="v7-gauge v7-gauge-pwr">
-            <svg class="v7-arc-svg" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="v7PwrSegs"></g></svg>
-            <div class="v7-gauge-center">
-              <div class="v7-g-lbl"><span class="v7-l-long">실시간 마력</span><span class="v7-l-short">마력</span></div>
+    <main class="v7-frame">
+      <div class="v7-gaugs">
+        <section class="v7-gauge v7-gauge-pwr" aria-label="실시간 마력">
+          <div class="v7-dial">
+            <svg class="v7-dial-svg" id="v7PwrSvg" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <g id="v7PwrRings"></g>
+              <g id="v7PwrSegs"></g>
+              <g id="v7PwrTicks" class="v7-ticks"></g>
+            </svg>
+            <div class="v7-dial-center">
+              <div class="v7-g-lbl">실시간 마력</div>
               <div class="v7-g-num c-dim" id="v7Hp">--</div>
-              <div class="v7-g-unit pwr">hp</div>
-              <div class="v7-g-max" id="v7HpPeak">피크 --</div>
+              <div class="v7-g-unit pwr">HP</div>
             </div>
+            <div class="v7-g-peak" id="v7HpPeak">최고 기록 -- HP</div>
           </div>
-          <div class="v7-gauge-sep"></div>
-          <div class="v7-gauge v7-gauge-trq">
-            <svg class="v7-arc-svg" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="v7TrqSegs"></g></svg>
-            <div class="v7-gauge-center">
-              <div class="v7-g-lbl"><span class="v7-l-long">실시간 토크</span><span class="v7-l-short">토크</span></div>
+        </section>
+        <section class="v7-gauge v7-gauge-trq" aria-label="실시간 토크">
+          <div class="v7-dial">
+            <svg class="v7-dial-svg" id="v7TrqSvg" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <g id="v7TrqRings"></g>
+              <g id="v7TrqSegs"></g>
+              <g id="v7TrqTicks" class="v7-ticks"></g>
+            </svg>
+            <div class="v7-dial-center">
+              <div class="v7-g-lbl">실시간 토크</div>
               <div class="v7-g-num c-dim" id="v7Tq">--</div>
               <div class="v7-g-unit trq">N·m</div>
-              <div class="v7-g-max" id="v7TqPeak">피크 --</div>
             </div>
+            <div class="v7-g-peak" id="v7TqPeak">최고 기록 -- N·m</div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <!-- Center: 주행 · 엔진 부하 -->
-      <section class="v7-card v7-drive" aria-label="주행 · 엔진 부하">
-        <div class="v7-card-head v7-drive-head">
-          <span class="v7-card-title">주행 · 엔진 부하</span>
-          <span class="v7-live-badge">실시간</span>
-        </div>
+      <section class="v7-center">
         <div class="v7-run">
           <div class="v7-speed-box">
             <div class="v7-speed-cap">현재 속도</div>
-            <div class="v7-speed-num c-dim" id="v7Speed">--</div>
-            <div class="v7-speed-unit">km/h</div>
+            <div class="v7-speed-row">
+              <div class="v7-speed-num c-dim" id="v7Speed">--</div>
+              <div class="v7-speed-unit">km/h</div>
+            </div>
           </div>
           <div class="v7-rpm">
-            <div class="v7-rpm-top"><span class="l">엔진 회전수 (RPM)</span><span class="v c-dim" id="v7Rpm">-- <small>rpm</small></span></div>
+            <div class="v7-rpm-top">
+              <span class="l">RPM</span>
+              <span class="v7-rpm-cap">엔진 회전수</span>
+              <span class="v c-dim" id="v7Rpm">-- <small>rpm</small></span>
+            </div>
             <div class="v7-rpm-segs" id="v7RpmSegs"></div>
-            <div class="v7-rpm-scale"><span>0</span><span>3,500</span><span>7,000</span></div>
           </div>
         </div>
         <div class="v7-bars-box">
@@ -1509,79 +1528,57 @@ window.addEventListener('unhandledrejection', function (e) {
             <span class="v7-bar-v c-purple" id="v7Thr">--</span>
           </div>
         </div>
-        <div class="v7-mini-row">
-          <div class="v7-mini">
-            <div class="v7-mini-l">순간 연비</div>
-            <div class="v7-mini-v c-green"><span id="v7Inst">--.-</span><small>km/L</small></div>
-          </div>
-          <div class="v7-mini">
-            <div class="v7-mini-l">흡기 온도</div>
-            <div class="v7-mini-v c-cyan"><span id="v7Intake">--</span><small>°C</small></div>
-          </div>
-        </div>
       </section>
-
-      <!-- Right / Portrait 2×2: metric cards -->
-      <div class="v7-side">
-        <section class="v7-card v7-metric" id="v7CvtCard" aria-label="CVT 미션 온도">
-          <div class="v7-m-head">
-            <span class="v7-m-title"><i class="v7-dot green"></i>CVT 미션 온도</span>
-            <span class="v7-badge" id="v7CvtBadge" data-st="wait">대기</span>
-          </div>
-          <div class="v7-m-valrow">
-            <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Cvt">--</span><small class="v7-m-unit amber">°C</small></div>
-            <div class="v7-m-sub v7-m-sub-l" id="v7CvtSubL">적정 50~89°C</div>
-            <div class="v7-m-sub v7-m-sub-s" id="v7CvtSubS">적정</div>
-          </div>
-          <div class="v7-m-bar"><i id="v7CvtBar" class="green-bg"></i></div>
-        </section>
-        <section class="v7-card v7-metric" id="v7CoolCard" aria-label="엔진 냉각수 온도">
-          <div class="v7-m-head">
-            <span class="v7-m-title"><i class="v7-dot cyan"></i>엔진 냉각수 온도</span>
-            <span class="v7-badge" id="v7CoolBadge" data-st="wait">대기</span>
-          </div>
-          <div class="v7-m-valrow">
-            <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Cool">--</span><small class="v7-m-unit cyan">°C</small></div>
-            <div class="v7-m-sub v7-m-sub-l" id="v7CoolSubL">정상 70~101°C</div>
-            <div class="v7-m-sub v7-m-sub-s" id="v7CoolSubS">적정</div>
-          </div>
-          <div class="v7-m-bar"><i id="v7CoolBar" class="cyan-bg"></i></div>
-        </section>
-        <section class="v7-card v7-metric" id="v7AvgCard" aria-label="평균 연비">
-          <div class="v7-m-head">
-            <span class="v7-m-title"><i class="v7-dot amber"></i>평균 연비</span>
-            <span class="v7-badge" id="v7AvgBadge" data-st="wait">대기</span>
-          </div>
-          <div class="v7-m-valrow">
-            <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Avg">--.-</span><small class="v7-m-unit green">km/L</small></div>
-            <div class="v7-m-sub v7-m-sub-l" id="v7AvgSubL">주행 0.0 km</div>
-            <div class="v7-m-sub v7-m-sub-s" id="v7AvgSubS">순간 --.-</div>
-          </div>
-          <div class="v7-m-bar"><i id="v7AvgBar" class="green-bg"></i></div>
-        </section>
-        <section class="v7-card v7-metric" id="v7VoltCard" aria-label="배터리 전압">
-          <div class="v7-m-head">
-            <span class="v7-m-title"><i class="v7-dot blue"></i>배터리 전압</span>
-            <span class="v7-badge" id="v7VoltBadge" data-st="wait">대기</span>
-          </div>
-          <div class="v7-m-valrow">
-            <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Volt">--</span><small class="v7-m-unit blue">V</small></div>
-            <div class="v7-m-sub v7-m-sub-l" id="v7VoltSubL">알터네이터 정상</div>
-            <div class="v7-m-sub v7-m-sub-s" id="v7VoltSubS">정상</div>
-          </div>
-          <div class="v7-m-bar"><i id="v7VoltBar" class="blue-bg"></i></div>
-        </section>
-      </div>
     </main>
 
-    <!-- Bottom: peak / trip bar (portrait: 주행 최고 기록) -->
-    <footer class="v7-peakbar">
-      <div class="v7-peak-head"><span class="v7-pk-title">주행 최고 기록</span><span class="v7-peak-intake">흡기 <b id="v7PeakIntake">--</b></span></div>
-      <div class="v7-peak v7-pk-hp"><span class="pl">최고 마력</span><span class="pv c-cyan" id="v7PeakHp">--</span></div>
-      <div class="v7-peak v7-pk-tq"><span class="pl">최고 토크</span><span class="pv c-amber" id="v7PeakTq">--</span></div>
-      <div class="v7-peak v7-pk-spd"><span class="pl">최고 속도</span><span class="pv c-green" id="v7PeakSpd">--</span></div>
-      <div class="v7-peak v7-pk-time"><span class="pl">주행 시간</span><span class="pv" id="v7PeakTime">--</span></div>
-      <div class="v7-peak v7-pk-dist"><span class="pl">주행 거리</span><span class="pv" id="v7PeakDist">--</span></div>
+    <!-- 세로 전용 2×2 핵심 카드 -->
+    <div class="v7-grid4">
+      <section class="v7-metric" id="v7CvtCard" aria-label="미션 온도 CVT">
+        <div class="v7-m-head">
+          <span class="v7-m-title">미션 온도 (CVT)</span>
+          <span class="v7-m-badge" id="v7CvtBadge" data-st="wait">대기</span>
+        </div>
+        <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Cvt">--</span><small class="v7-m-unit">°C</small></div>
+      </section>
+      <section class="v7-metric" id="v7CoolCard" aria-label="엔진 냉각수 온도">
+        <div class="v7-m-head">
+          <span class="v7-m-title">엔진 냉각수</span>
+          <span class="v7-m-badge" id="v7CoolBadge" data-st="wait">대기</span>
+        </div>
+        <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Cool">--</span><small class="v7-m-unit">°C</small></div>
+      </section>
+      <section class="v7-metric" id="v7AvgCard" aria-label="평균 연비">
+        <div class="v7-m-head">
+          <span class="v7-m-title">평균 연비</span>
+          <span class="v7-m-badge" id="v7AvgBadge" data-st="wait">대기</span>
+        </div>
+        <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Avg">--.-</span><small class="v7-m-unit">km/L</small></div>
+      </section>
+      <section class="v7-metric" id="v7VoltCard" aria-label="배터리 전압">
+        <div class="v7-m-head">
+          <span class="v7-m-title">배터리 전압</span>
+          <span class="v7-m-badge" id="v7VoltBadge" data-st="wait">대기</span>
+        </div>
+        <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Volt">--</span><small class="v7-m-unit">V</small></div>
+      </section>
+    </div>
+
+    <footer class="v7-strip">
+      <div class="v7-strip-l">
+        <div class="v7-sitem"><span class="sl">CVT</span><b class="sv c-dim" id="v7sCvt">--</b></div>
+        <div class="v7-sitem"><span class="sl">냉각수</span><b class="sv c-dim" id="v7sCool">--</b></div>
+        <div class="v7-sitem"><span class="sl">평균연비</span><b class="sv c-dim" id="v7sAvg">--</b></div>
+        <div class="v7-sitem"><span class="sl">배터리</span><b class="sv c-dim" id="v7sVolt">--</b></div>
+        <div class="v7-sitem"><span class="sl">흡기</span><b class="sv c-dim" id="v7sIntake">--</b></div>
+        <div class="v7-sitem"><span class="sl">최고속도</span><b class="sv c-dim" id="v7sMaxSpd">--</b></div>
+      </div>
+      <div class="v7-strip-p">
+        <span class="sp"><span class="sl">흡기</span> <b class="sv c-dim" id="v7pIntake">--</b></span>
+        <span class="sdot">·</span>
+        <span class="sp"><span class="sl">최고속도</span> <b class="sv c-dim" id="v7pMaxSpd">--</b></span>
+        <span class="sdot">·</span>
+        <span class="sp"><b class="sv c-dim" id="v7pTime">--</b></span>
+      </div>
     </footer>
   </section>
 
@@ -1722,7 +1719,7 @@ window.addEventListener('unhandledrejection', function (e) {
 
     <div class="set-note">
       <span>※ 서버 없음 · 사용량 0% · 설정(모드·소리·민감도·반전·0점·회전)은 이 기기에 저장돼요.</span>
-      <span id="setVersionText" class="ver-tap">QM6 OBD2 v5.11</span>
+      <span id="setVersionText" class="ver-tap">QM6 OBD2 v5.12</span>
     </div>
   </section>
 </div>
@@ -1766,7 +1763,7 @@ window.addEventListener('unhandledrejection', function (e) {
       </button>
       <button class="mode-option" data-set-mode="7">
         <b>모드 7</b>
-        <span><strong>퍼포먼스 대시보드</strong><small>마력·토크 LED 아크 · 속도·RPM·부하·스로틀 · CVT·냉각수·평균 연비·전압 · 최고 기록(마력·토크·속도)</small></span>
+        <span><strong>퍼포먼스 대시보드</strong><small>초대형 마력·토크 원형 LED 게이지 · 속도·RPM·엔진 부하·스로틀 · CVT·냉각수·평균 연비·전압 · 최고 기록(마력·토크·속도)</small></span>
       </button>
     </div>
 
@@ -1777,7 +1774,7 @@ window.addEventListener('unhandledrejection', function (e) {
 
     <div class="menu-note">
       · 실제 OBD2 연결과 기울기·나침반 센서는 <strong>삼성 인터넷 또는 크롬</strong>에서 열어야 동작합니다(HTTPS). 피클 앱 내부 웹뷰는 블루투스·기울기 센서를 막습니다.<br>
-      · 앱을 열면 저장된 <strong>Infocar-OH-02</strong>에 자동 재연결을 먼저 시도하고, 안 되면 <strong>⚙ 세팅 → [블루투스 연결]</strong>을 한 번 누르면 됩니다. 연결되면 CVT 미션오일 온도는 백그라운드에서 자동 조회됩니다.<br>
+      · 앱을 열면 저장된 <strong>Infocar-OH-02</strong>에 자동 재연결을 먼저 시도하고, 연결 중 절전 등으로 끊기면 <strong>자동 재연결(최대 3회)</strong>·화면 복귀 시 재연결을 시도합니다. 안 되면 <strong>⚙ 세팅 → [블루투스 연결]</strong>을 한 번 누르면 됩니다. 연결되면 CVT 미션오일 온도는 백그라운드에서 자동 조회됩니다.<br>
       · 서버를 쓰지 않아 <strong>사용량 0%</strong> · 설정(모드·소리·민감도·0점·반전)은 이 기기에만 저장됩니다.
     </div>
 
@@ -1885,7 +1882,8 @@ window.addEventListener('unhandledrejection', function (e) {
       rxBuf: '', pollTimer: null, pollWake: null,
       enc: new TextEncoder(), dec: new TextDecoder(),
       unsupported: new Set(), failCount: new Map(), logOnceKeys: new Set(),
-      logLines: [], serviceDump: '', manualDisconnect: false, cvtLock: false, probeLock: false
+      logLines: [], serviceDump: '', manualDisconnect: false, cvtLock: false, probeLock: false,
+      reconnecting: false, reconnectAttempt: 0, manualOff: false
     },
     // v5.7: 실시간 출력·토크(스무딩) · 0162/0163 직접 토크 사용 여부
     perf: { hp: null, tq: null, direct: localStorage.getItem(STORE_PERF_DIRECT) === '1' },
@@ -2303,7 +2301,7 @@ window.addEventListener('unhandledrejection', function (e) {
         lamps[2].className = 'lamp r' + (eco.level === 'danger' ? ' on' : '');
       }
       var et = p.querySelector('[data-eco-text]');
-      if (et && et.textContent !== eco.text) et.textContent = eco.text;
+      if (et && !et.hasAttribute('data-eco-fixed') && et.textContent !== eco.text) et.textContent = eco.text;
     }
     var cs = cvtState(data.cvt);
     var cps = document.querySelectorAll('[data-cvt]');
@@ -2617,36 +2615,79 @@ window.addEventListener('unhandledrejection', function (e) {
 
 
   // ============================================================
-  // MODE 7 — 퍼포먼스 대시보드 (v5.11 · 실차 OBD2 지표 전용)
+  // MODE 7 — 퍼포먼스 대시보드 (v5.12 · 초대형 마력·토크 원형 게이지)
   // ============================================================
-  var V7_ARC_N = 32;
-  var V7_RPM_SEGS = 28;
+  var V7_ARC_N = 28;
+  var V7_ARC_CX = 150, V7_ARC_CY = 150, V7_ARC_R = 116, V7_ARC_START = 135, V7_ARC_SWEEP = 270;
+  var V7_RING_OUT = 132, V7_RING_IN = 100, V7_LABEL_R = 140;
+  var V7_RPM_SEGS = 22, V7_RPM_SEGS_LAND = 18;
   var V7_RPM_MAX = 7000;
-  var V7_COLS = { pwr: ['#22d3ee', '#34d399'], trq: ['#fbbf24', '#fb923c'] };
+  var V7_IDLE = '#17222f';
+  // 세그먼트 그라데이션 (좌: 마력 — 그린→시안→라임 / 우: 토크 — 그린→라임→앰버→오렌지)
+  var V7_GRAD = {
+    pwr: [[0, '#2de0a0'], [0.18, '#3ce0d8'], [0.34, '#38d6f8'], [0.50, '#58dcd8'], [0.66, '#9fdd9a'], [0.82, '#c8e27c'], [1, '#d8e86a']],
+    trq: [[0, '#34d399'], [0.15, '#7ee06a'], [0.28, '#d4d24a'], [0.38, '#ffc43d'], [0.70, '#ff9436'], [1, '#ff7a2e']]
+  };
+  var V7_TICKS = {
+    pwr: { max: 140, vals: [0, 35, 70, 105, 140] },
+    trq: { max: 197, vals: [0, 50, 100, 150, 197] }
+  };
   var v7Arc = { pwr: { segs: [], lit: -1 }, trq: { segs: [], lit: -1 } };
-  var v7Last = { conn: '', compact: null, rpmLit: -1 };
+  var v7Last = { rpmLit: '' };
   function hexToRgb(h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
   function mixHex(a, b, t) {
     var A = hexToRgb(a), B = hexToRgb(b);
     var r = Math.round(A[0] + (B[0] - A[0]) * t), g = Math.round(A[1] + (B[1] - A[1]) * t), bl = Math.round(A[2] + (B[2] - A[2]) * t);
     return '#' + [r, g, bl].map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
   }
+  function v7GradColor(stops, t) {
+    t = clamp(t, 0, 1);
+    for (var i = 1; i < stops.length; i++) {
+      if (t <= stops[i][0]) {
+        var a = stops[i - 1], b = stops[i];
+        return mixHex(a[1], b[1], (t - a[0]) / Math.max(1e-6, b[0] - a[0]));
+      }
+    }
+    return stops[stops.length - 1][1];
+  }
   function initV7Arcs() {
     ['pwr', 'trq'].forEach(function (k) {
-      var g = $(k === 'pwr' ? 'v7PwrSegs' : 'v7TrqSegs');
-      if (!g) return;
-      var cx = 120, cy = 120, r = 88, start = 130, sweep = 280;
-      var slot = sweep / V7_ARC_N;
+      var segG = $(k === 'pwr' ? 'v7PwrSegs' : 'v7TrqSegs');
+      var ringG = $(k === 'pwr' ? 'v7PwrRings' : 'v7TrqRings');
+      var tickG = $(k === 'pwr' ? 'v7PwrTicks' : 'v7TrqTicks');
+      if (!segG) return;
+      if (ringG) {
+        ringG.innerHTML =
+          '<circle cx="' + V7_ARC_CX + '" cy="' + V7_ARC_CY + '" r="' + V7_RING_OUT + '" fill="none" stroke="#1d2c40" stroke-width="1.2"/>' +
+          '<circle cx="' + V7_ARC_CX + '" cy="' + V7_ARC_CY + '" r="' + V7_RING_IN + '" fill="none" stroke="#1a283a" stroke-width="1.2"/>';
+      }
+      var slot = V7_ARC_SWEEP / V7_ARC_N;
+      // 둥근 캡(반지름 = stroke-width/2)이 양끝으로 더해지므로 호 길이는 짧게(≈1.5°) 잡아
+      // 세그먼트 하나가 슬롯(19.5유닛) 안에 약 16유닛 길이 · 3.5유닛 간격의 LED 칩으로 또렷하게 보이게 한다.
+      var span = 1.5;
       var html = '';
       for (var i = 0; i < V7_ARC_N; i++) {
-        var a0 = start + i * slot + (slot - 2.4) / 2;
-        var a1 = a0 + 2.4;
-        var col = mixHex(V7_COLS[k][0], V7_COLS[k][1], i / (V7_ARC_N - 1));
-        html += '<path d="' + arcPath(cx, cy, r, a0, a1) + '" fill="none" stroke="#172431" stroke-width="8" stroke-linecap="round" data-col="' + col + '"/>';
+        var a0 = V7_ARC_START + i * slot + (slot - span) / 2;
+        var a1 = a0 + span;
+        var col = v7GradColor(V7_GRAD[k], i / (V7_ARC_N - 1));
+        html += '<path d="' + arcPath(V7_ARC_CX, V7_ARC_CY, V7_ARC_R, a0, a1) + '" fill="none" stroke="' + V7_IDLE + '" stroke-width="13" stroke-linecap="round" data-col="' + col + '"/>';
       }
-      g.innerHTML = html;
-      v7Arc[k].segs = g.children;
+      segG.innerHTML = html;
+      v7Arc[k].segs = segG.children;
       v7Arc[k].lit = -1;
+      if (tickG) {
+        var tk = V7_TICKS[k], th = '';
+        for (var ti = 0; ti < tk.vals.length; ti++) {
+          var f = tk.vals[ti] / tk.max;
+          var ang = V7_ARC_START + V7_ARC_SWEEP * f;
+          var p = polar(V7_ARC_CX, V7_ARC_CY, V7_LABEL_R, ang);
+          var cs = Math.cos(ang * Math.PI / 180);
+          var anchor = cs > 0.25 ? 'start' : cs < -0.25 ? 'end' : 'middle';
+          var col2 = f >= 0.7 ? '#f87171' : '#8ea0b5';
+          th += '<text x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '" fill="' + col2 + '" font-size="12.5" font-weight="800" text-anchor="' + anchor + '" dominant-baseline="central">' + tk.vals[ti] + '</text>';
+        }
+        tickG.innerHTML = th;
+      }
     });
   }
   function initV7Rpm() {
@@ -2655,7 +2696,7 @@ window.addEventListener('unhandledrejection', function (e) {
     var s = '';
     for (var i = 0; i < V7_RPM_SEGS; i++) s += '<i></i>';
     el.innerHTML = s;
-    v7Last.rpmLit = -1;
+    v7Last.rpmLit = '';
   }
   function setV7Arc(key, frac) {
     var a = v7Arc[key];
@@ -2666,20 +2707,24 @@ window.addEventListener('unhandledrejection', function (e) {
     for (var i = 0; i < a.segs.length; i++) {
       var on = i < lit;
       var el = a.segs[i];
-      el.setAttribute('stroke', on ? el.dataset.col : '#172431');
+      el.setAttribute('stroke', on ? el.dataset.col : V7_IDLE);
       el.style.filter = on ? 'drop-shadow(0 0 3px ' + el.dataset.col + ')' : 'none';
     }
   }
-  // 28-segment horizontal RPM bar (0 ~ 7,000 rpm · 상위 20% 레드존)
-  function setV7Rpm(rpm) {
+  // 18칸(가로) / 22칸(세로) LED RPM 바 (0 ~ 7,000 rpm · 상위 구간 앰버/레드존)
+  function setV7Rpm(rpm, portrait) {
     var el = $('v7RpmSegs');
     if (!el || !el.children.length) return;
-    var lit = (rpm != null && isFinite(rpm)) ? clamp(Math.round((rpm / V7_RPM_MAX) * V7_RPM_SEGS), 0, V7_RPM_SEGS) : 0;
-    if (v7Last.rpmLit === lit) return;
-    v7Last.rpmLit = lit;
+    var count = portrait ? V7_RPM_SEGS : V7_RPM_SEGS_LAND;
+    var has = rpm != null && isFinite(rpm);
+    var lit = has ? clamp(Math.round((rpm / V7_RPM_MAX) * count), 0, count) : 0;
+    var key = lit + '|' + count;
+    if (v7Last.rpmLit === key) return;
+    v7Last.rpmLit = key;
+    var amberFrom = Math.round(count * 0.55), redFrom = Math.round(count * 0.8);
     var kids = el.children;
     for (var i = 0; i < kids.length; i++) {
-      var want = i < lit ? ('lit' + (i >= Math.round(V7_RPM_SEGS * 0.8) ? ' red' : '')) : '';
+      var want = i < lit ? ('lit' + (i >= redFrom ? ' red' : i >= amberFrom ? ' amber' : '')) : '';
       if (kids[i].className !== want) kids[i].className = want;
     }
   }
@@ -2747,19 +2792,11 @@ window.addEventListener('unhandledrejection', function (e) {
     return ss + '초';
   }
   function renderMode7(data, st, avg) {
-    // topbar 연결 상태 알약 (좁은 화면에서는 ON / OFF 로 짧게)
-    var connKey = state.obd.connected ? 'on' : (state.obd.connecting ? 'ing' : 'off');
-    var compact = false;
-    try { compact = window.matchMedia('(max-width: 480px)').matches; } catch (_) {}
-    if (v7Last.conn !== connKey || v7Last.compact !== compact) {
-      v7Last.conn = connKey; v7Last.compact = compact;
-      var pill = $('v7ConnPill');
-      if (pill) pill.dataset.conn = connKey;
-      setText('v7ConnText', connKey === 'on' ? (compact ? 'ON' : 'OBD 연결됨') : connKey === 'ing' ? (compact ? '연결…' : '연결 중…') : (compact ? 'OFF' : '연결 대기'));
-    }
     var liveOn = !!state.obd.connected;
+    var isPort = false;
+    try { isPort = window.matchMedia('(orientation: portrait)').matches; } catch (_) {}
 
-    // 엔진 출력 · 토크
+    // ---- 좌: 실시간 마력 / 우: 실시간 토크 ----
     var pf = liveOn ? calcPerf(data) : null;
     var hp = pf ? pf.hp : null, tq = pf ? pf.tq : null;
     if (hp != null && hp > state.trip.maxHp) state.trip.maxHp = hp;
@@ -2772,10 +2809,11 @@ window.addEventListener('unhandledrejection', function (e) {
     setV7Arc('trq', tq != null ? tq / 197 : null);
     var pkHp = state.trip.maxHp > 0 ? Math.round(state.trip.maxHp) : null;
     var pkTq = state.trip.maxTq > 0 ? Math.round(state.trip.maxTq) : null;
-    setText('v7HpPeak', pkHp != null ? '피크 ' + pkHp + (compact ? '' : ' hp') : '피크 --');
-    setText('v7TqPeak', pkTq != null ? '피크 ' + pkTq + (compact ? '' : ' N·m') : '피크 --');
+    var pkHpOn = liveOn && pkHp != null, pkTqOn = liveOn && pkTq != null;
+    setText('v7HpPeak', pkHpOn ? (isPort ? '피크 ' + pkHp + ' HP' : '최고 기록 ' + pkHp + ' HP') : (isPort ? '피크 --' : '최고 기록 -- HP'));
+    setText('v7TqPeak', pkTqOn ? (isPort ? '피크 ' + pkTq + ' N·m' : '최고 기록 ' + pkTq + ' N·m') : (isPort ? '피크 --' : '최고 기록 -- N·m'));
 
-    // 현재 속도 · 엔진 회전수
+    // ---- 가운데: 속도 · RPM · 엔진 부하 · 스로틀 ----
     var spd = data.speed;
     var hasSpd = spd != null && isFinite(spd);
     setText('v7Speed', hasSpd ? String(Math.round(spd)) : '--');
@@ -2784,9 +2822,8 @@ window.addEventListener('unhandledrejection', function (e) {
     var hasRpm = rpm != null && isFinite(rpm);
     setHTML('v7Rpm', hasRpm ? fmtIntComma(rpm) + ' <small>rpm</small>' : '-- <small>rpm</small>');
     setClass('v7Rpm', 'v' + (hasRpm ? '' : ' c-dim'));
-    setV7Rpm(hasRpm ? rpm : null);
+    setV7Rpm(hasRpm ? rpm : null, isPort);
 
-    // 엔진 부하 · 스로틀
     var load = data.load, thr = data.throttle;
     var hasLoad = load != null && isFinite(load);
     var hasThr = thr != null && isFinite(thr);
@@ -2795,63 +2832,49 @@ window.addEventListener('unhandledrejection', function (e) {
     var lbar = $('v7LoadBar'); if (lbar) lbar.style.width = hasLoad ? clamp(load, 0, 100).toFixed(1) + '%' : '0%';
     var tbar = $('v7ThrBar'); if (tbar) tbar.style.width = hasThr ? clamp(thr, 0, 100).toFixed(1) + '%' : '0%';
 
-    // 순간 연비 · 흡기 온도
-    var inst = liveOn ? ((data.fuel != null && isFinite(data.fuel)) ? data.fuel : estimateFuel(data)) : null;
-    setText('v7Inst', inst != null && isFinite(inst) ? inst.toFixed(1) : '--.-');
-    var intake = data.intake;
-    var hasIntake = liveOn && intake != null && isFinite(intake);
-    setText('v7Intake', hasIntake ? String(Math.round(intake)) : '--');
-    setText('v7PeakIntake', hasIntake ? Math.round(intake) + '°C' : '--');
-
-    // CVT 미션 온도
+    // ---- 세로 2×2 카드 + 가로 하단 스트립: CVT · 냉각수 · 평균연비 · 배터리 ----
     var cvt = data.cvt;
     var cs = cvtState(cvt);
     var hasCvt = cvt != null && isFinite(cvt);
-    setText('v7Cvt', hasCvt ? String(Math.round(cvt)) : '--');
-    setClass('v7Cvt', 'v7-m-num' + (!hasCvt ? ' c-dim' : cs.key === 'danger' ? ' c-red' : cs.key === 'warn' ? ' c-amber' : ''));
+    var cvtNum = hasCvt ? String(Math.round(cvt)) : '--';
+    var cvtCls = !hasCvt ? 'c-dim' : cs.key === 'danger' ? 'c-red' : cs.key === 'warn' ? 'c-amber' : cs.key === 'low' ? 'c-cyan' : 'c-green';
+    setText('v7Cvt', cvtNum);
+    setClass('v7Cvt', 'v7-m-num ' + cvtCls);
+    setText('v7sCvt', hasCvt ? cvtNum + '°C' : '--');
+    setClass('v7sCvt', 'sv ' + cvtCls);
     var cBadge = $('v7CvtBadge');
     if (cBadge) {
-      var cSt = cs.key === 'ok' ? 'ok' : cs.key === 'low' ? 'low' : cs.key === 'warn' ? 'warn' : cs.key === 'danger' ? 'alert' : 'wait';
+      var cSt = !hasCvt ? 'wait' : cs.key === 'ok' ? 'ok' : cs.key === 'low' ? 'low' : cs.key === 'warn' ? 'warn' : 'alert';
       if (cBadge.dataset.st !== cSt) cBadge.dataset.st = cSt;
-      var cbt = cs.key === 'none' ? '대기' : cs.key === 'low' ? '저온' : cs.key === 'ok' ? '정상' : cs.key === 'warn' ? '주의' : '위험';
+      var cbt = !hasCvt ? '대기' : cs.key === 'low' ? '저온' : cs.key === 'ok' ? '적정' : cs.key === 'warn' ? '주의' : '위험';
       if (cBadge.textContent !== cbt) cBadge.textContent = cbt;
     }
-    setText('v7CvtSubL', cs.key === 'none' ? '적정 50~89°C' : cs.key === 'low' ? '저온 · 예열 중 (<50°C)' : cs.key === 'ok' ? '적정 50~89°C' : cs.key === 'warn' ? '주의 · 90°C↑' : '위험 · 100°C↑');
-    setText('v7CvtSubS', cs.key === 'none' ? '적정' : cs.key === 'low' ? '저온' : cs.key === 'ok' ? '적정' : cs.key === 'warn' ? '주의' : '위험');
-    var cbar = $('v7CvtBar');
-    if (cbar) {
-      cbar.style.width = hasCvt ? (clamp(cvt / 120, 0, 1) * 100).toFixed(1) + '%' : '0%';
-      var cbCls = cs.key === 'danger' ? 'red-bg' : cs.key === 'warn' ? 'amber-bg' : cs.key === 'low' ? 'cyan-bg' : 'green-bg';
-      if (cbar.className !== cbCls) cbar.className = cbCls;
-    }
 
-    // 엔진 냉각수 온도
     var cool = data.coolant;
     var cl = coolLevel(cool);
     var hasCool = cool != null && isFinite(cool);
-    setText('v7Cool', hasCool ? String(Math.round(cool)) : '--');
-    setClass('v7Cool', 'v7-m-num' + (!hasCool ? ' c-dim' : cl === 'danger' ? ' c-red' : cl === 'warn' ? ' c-amber' : ''));
+    var coolNum = hasCool ? String(Math.round(cool)) : '--';
+    var coolCls = !hasCool ? 'c-dim' : cl === 'danger' ? 'c-red' : cl === 'warn' ? 'c-amber' : 'c-cyan';
+    setText('v7Cool', coolNum);
+    setClass('v7Cool', 'v7-m-num ' + coolCls);
+    setText('v7sCool', hasCool ? coolNum + '°C' : '--');
+    setClass('v7sCool', 'sv ' + coolCls);
     var kBadge = $('v7CoolBadge');
     if (kBadge) {
-      var kSt = cl === 'ok' ? 'ok' : cl === 'low' ? 'low' : cl === 'warn' ? 'warn' : cl === 'danger' ? 'alert' : 'wait';
+      var kSt = !hasCool ? 'wait' : cl === 'ok' ? 'ok' : cl === 'low' ? 'low' : cl === 'warn' ? 'warn' : 'alert';
       if (kBadge.dataset.st !== kSt) kBadge.dataset.st = kSt;
-      var kbt = cl === 'none' ? '대기' : cl === 'low' ? '예열' : cl === 'ok' ? '정상' : cl === 'warn' ? '주의' : '과열';
+      var kbt = !hasCool ? '대기' : cl === 'low' ? '예열' : cl === 'ok' ? '정상' : cl === 'warn' ? '주의' : '과열';
       if (kBadge.textContent !== kbt) kBadge.textContent = kbt;
     }
-    setText('v7CoolSubL', cl === 'none' ? '정상 70~101°C' : cl === 'low' ? '워밍업 중 (<70°C)' : cl === 'ok' ? '정상 70~101°C' : cl === 'warn' ? '주의 · 102°C↑' : '과열 · 즉시 정차');
-    setText('v7CoolSubS', cl === 'none' ? '적정' : cl === 'low' ? '예열' : cl === 'ok' ? '적정' : cl === 'warn' ? '주의' : '과열');
-    var kbar = $('v7CoolBar');
-    if (kbar) {
-      kbar.style.width = hasCool ? (clamp((cool - 40) / 85, 0, 1) * 100).toFixed(1) + '%' : '0%';
-      var kbCls = cl === 'danger' ? 'red-bg' : cl === 'warn' ? 'amber-bg' : 'cyan-bg';
-      if (kbar.className !== kbCls) kbar.className = kbCls;
-    }
 
-    // 평균 연비
     var hasAvg = avg != null && isFinite(avg);
-    setText('v7Avg', hasAvg ? avg.toFixed(1) : '--.-');
-    setClass('v7Avg', 'v7-m-num' + (hasAvg ? '' : ' c-dim'));
+    var avgTxt = hasAvg ? avg.toFixed(1) : '--.-';
     var aSt = !hasAvg ? 'wait' : avg >= 9 ? 'great' : avg >= 7 ? 'mid' : 'low';
+    var avgCls = !hasAvg ? 'c-dim' : aSt === 'low' ? 'c-red' : 'c-amber';
+    setText('v7Avg', avgTxt);
+    setClass('v7Avg', 'v7-m-num ' + avgCls);
+    setText('v7sAvg', hasAvg ? avgTxt + ' km/L' : '--');
+    setClass('v7sAvg', 'sv ' + avgCls);
     var aBadge = $('v7AvgBadge');
     if (aBadge) {
       var aBk = aSt === 'great' ? 'ok' : aSt === 'mid' ? 'warn' : aSt === 'low' ? 'alert' : 'wait';
@@ -2859,44 +2882,42 @@ window.addEventListener('unhandledrejection', function (e) {
       var abt = aSt === 'wait' ? '대기' : aSt === 'great' ? '양호' : aSt === 'mid' ? '보통' : '낮음';
       if (aBadge.textContent !== abt) aBadge.textContent = abt;
     }
-    setText('v7AvgSubL', '주행 ' + state.trip.dist.toFixed(1) + ' km');
-    setText('v7AvgSubS', '순간 ' + (inst != null && isFinite(inst) ? inst.toFixed(1) : '--.-'));
-    var abar = $('v7AvgBar');
-    if (abar) {
-      abar.style.width = hasAvg ? (clamp(avg / 14, 0, 1) * 100).toFixed(1) + '%' : '0%';
-      var abCls = aSt === 'low' ? 'red-bg' : 'amber-bg';
-      if (abar.className !== abCls) abar.className = abCls;
-    }
 
-    // 배터리 전압
     var v = data.volt;
     var vl = voltLevel(v);
     var hasV = v != null && isFinite(v);
-    setText('v7Volt', hasV ? v.toFixed(1) : '--');
-    setClass('v7Volt', 'v7-m-num' + (!hasV ? ' c-dim' : vl === 'danger' ? ' c-red' : vl === 'warn' ? ' c-amber' : ''));
+    var voltTxt = hasV ? v.toFixed(1) : '--';
+    var voltCls = !hasV ? 'c-dim' : vl === 'danger' ? 'c-red' : vl === 'warn' ? 'c-amber' : 'c-green';
+    setText('v7Volt', voltTxt);
+    setClass('v7Volt', 'v7-m-num ' + voltCls);
+    setText('v7sVolt', hasV ? voltTxt + 'V' : '--');
+    setClass('v7sVolt', 'sv ' + voltCls);
     var vBadge = $('v7VoltBadge');
     if (vBadge) {
-      var vSt = vl === 'ok' ? 'ok' : vl === 'warn' ? 'warn' : vl === 'danger' ? 'alert' : 'wait';
+      var vSt = !hasV ? 'wait' : vl === 'ok' ? 'ok' : vl === 'warn' ? 'warn' : 'alert';
       if (vBadge.dataset.st !== vSt) vBadge.dataset.st = vSt;
-      var vbt = vl === 'none' ? '대기' : vl === 'ok' ? '충전' : vl === 'warn' ? '주의' : '위험';
+      var vbt = !hasV ? '대기' : vl === 'ok' ? '정상' : vl === 'warn' ? '주의' : '위험';
       if (vBadge.textContent !== vbt) vBadge.textContent = vbt;
     }
-    setText('v7VoltSubL', vl === 'warn' ? '주의 · 11.8V↓' : vl === 'danger' ? '위험 · 배터리 점검' : '알터네이터 정상');
-    setText('v7VoltSubS', vl === 'none' ? '정상' : vl === 'ok' ? '정상' : vl === 'warn' ? '주의' : '위험');
-    var vbar = $('v7VoltBar');
-    if (vbar) {
-      vbar.style.width = hasV ? (clamp((v - 10) / 6, 0, 1) * 100).toFixed(1) + '%' : '0%';
-      var vbCls = vl === 'danger' ? 'red-bg' : vl === 'warn' ? 'amber-bg' : 'blue-bg';
-      if (vbar.className !== vbCls) vbar.className = vbCls;
-    }
 
-    // 하단 최고 기록 바 (오프라인·데이터 없음 → --)
-    setHTML('v7PeakHp', (liveOn && pkHp != null) ? pkHp + ' <small>hp</small>' : '--');
-    setHTML('v7PeakTq', (liveOn && pkTq != null) ? pkTq + ' <small>N·m</small>' : '--');
+    // ---- 흡기 · 최고속도 · 주행시간 ----
+    var intake = data.intake;
+    var hasIntake = liveOn && intake != null && isFinite(intake);
+    var intakeTxt = hasIntake ? Math.round(intake) + '°C' : '--';
+    setText('v7sIntake', intakeTxt);
+    setClass('v7sIntake', 'sv ' + (hasIntake ? 'c-cyan' : 'c-dim'));
+    setText('v7pIntake', intakeTxt);
+    setClass('v7pIntake', 'sv ' + (hasIntake ? '' : 'c-dim'));
     var pkSpd = state.trip.maxSpeed > 0 ? Math.round(state.trip.maxSpeed) : null;
-    setHTML('v7PeakSpd', (liveOn && pkSpd != null) ? pkSpd + ' <small>km/h</small>' : '--');
-    setText('v7PeakTime', (liveOn && state.trip.sec > 0) ? fmtTripKo(state.trip.sec) : '--');
-    setHTML('v7PeakDist', (liveOn && state.trip.dist > 0) ? state.trip.dist.toFixed(1) + ' <small>km</small>' : '--');
+    var hasPkSpd = liveOn && pkSpd != null;
+    var spdTxt = hasPkSpd ? pkSpd + ' km/h' : '--';
+    setText('v7sMaxSpd', spdTxt);
+    setClass('v7sMaxSpd', 'sv ' + (hasPkSpd ? '' : 'c-dim'));
+    setText('v7pMaxSpd', spdTxt);
+    setClass('v7pMaxSpd', 'sv ' + (hasPkSpd ? '' : 'c-dim'));
+    var hasTime = liveOn && state.trip.sec > 0;
+    setText('v7pTime', hasTime ? fmtTripShort(state.trip.sec) : '--');
+    setClass('v7pTime', 'sv ' + (hasTime ? '' : 'c-dim'));
   }
 
   function estimateFuel(d) {
@@ -3525,6 +3546,7 @@ window.addEventListener('unhandledrejection', function (e) {
 
   function updateObdBadges() {
     var conn = state.obd.connected, conn2 = state.obd.connecting;
+    var rec = !conn && !conn2 && !!state.obd.reconnecting; // v5.12: 자동 재연결 대기/시도 중
     var name = state.obd.name || 'Infocar-OH-02';
     // 설정 카드 1 · 연결 상태 배지
     var sb = $('setConnBadge'), sbt = $('setConnText');
@@ -3532,24 +3554,27 @@ window.addEventListener('unhandledrejection', function (e) {
       sb.classList.remove('connected', 'connecting');
       if (conn) { sb.classList.add('connected'); sbt.textContent = name + ' 연결됨'; }
       else if (conn2) { sb.classList.add('connecting'); sbt.textContent = '연결 중…'; }
+      else if (rec) { sb.classList.add('connecting'); sbt.textContent = '자동 재연결 중…'; }
       else { sbt.textContent = '연결 안 됨'; }
     }
     var bt = $('setBtConnectBtn');
     if (bt) {
       if (conn) { bt.disabled = true; bt.textContent = '✅ ' + name + ' 연결됨'; }
       else if (conn2) { bt.disabled = true; bt.textContent = '연결 중…'; }
+      else if (rec) { bt.disabled = true; bt.textContent = '자동 재연결 중…'; }
       else { bt.disabled = false; bt.textContent = '🔵 블루투스 연결'; }
     }
     var rescan = $('setRescanBtn');
-    if (rescan) rescan.disabled = conn2;
+    if (rescan) rescan.disabled = conn2 || rec;
     var disc = $('setDisconnectBtn');
-    if (disc) disc.disabled = !(conn || conn2);
+    if (disc) disc.disabled = !(conn || conn2 || rec);
     // 진단 패널 · BLE 알약 + 기기명
     var pill = $('setBleStatus');
     if (pill) {
       pill.classList.remove('on', 'err');
       if (conn) { pill.classList.add('on'); pill.textContent = '✅ 연결됨 · ' + name; }
       else if (conn2) { pill.textContent = '연결 중…'; }
+      else if (rec) { pill.textContent = '자동 재연결 중…'; }
       else if (!navigator.bluetooth) { pill.classList.add('err'); pill.textContent = 'BLE 미지원 브라우저'; }
       else { pill.textContent = 'BLE 대기'; }
     }
@@ -4228,6 +4253,44 @@ window.addEventListener('unhandledrejection', function (e) {
     }, 1200);
   }
 
+  // ---------- v5.12: Web Bluetooth 자동 재연결 상태 머신 ----------
+  //  · 절전·화면 전환 등으로 GATT가 끊기면(수동 해제 제외) lastDevice 참조를 보존하고
+  //    reconnecting 락 + 백오프(1.5s → 3s → 6s, 최대 3회)로 openGatt(device) 재연결을 시도한다.
+  //  · 화면 복귀(visibilitychange → visible) 시에도 끊김 상태면 lastDevice(또는 getDevices 저장 ID)로 1회 시도.
+  //  · 사용자가 [연결 끊기](disconnectBle)를 누르면 manualOff 플래그로 자동 재연결을 절대 하지 않는다.
+  var lastDevice = null;                     // 마지막으로 연결했던 BluetoothDevice 참조 (수동 해제 시 비움)
+  var hookedDevice = null;                   // gattserverdisconnected 리스너를 기기당 1회만 등록
+  var RECONNECT_DELAYS = [1500, 3000, 6000]; // 백오프: 1.5s → 3s → 6s (최대 3회)
+  var RECONNECT_MAX = 3;
+  var RECONNECT_TIMEOUT = 8000;              // GATT connect/open 무한 대기 방지
+  var reconnectTimer = null;
+
+  function clearReconnectTimer() {
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  }
+  function hookDeviceDisconnect(device) {
+    if (!device || hookedDevice === device) return;
+    hookedDevice = device;
+    try { device.addEventListener('gattserverdisconnected', onBleDisconnected); } catch (_) {}
+  }
+  function withTimeout(promise, ms, label) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var t = setTimeout(function () {
+        if (done) return;
+        done = true;
+        reject(new Error((label || '연결') + ' 시간 초과'));
+      }, ms);
+      Promise.resolve(promise).then(function (v) {
+        if (done) return;
+        done = true; clearTimeout(t); resolve(v);
+      }, function (e) {
+        if (done) return;
+        done = true; clearTimeout(t); reject(e);
+      });
+    });
+  }
+
   function resetBleState() {
     var p = state.obd.pending;
     if (p) {
@@ -4258,15 +4321,29 @@ window.addEventListener('unhandledrejection', function (e) {
 
   function onBleDisconnected() {
     if (state.obd.manualDisconnect) { state.obd.manualDisconnect = false; return; }
-    addLog('SYS', '기기 연결이 끊어졌어요 (' + (state.obd.name || 'OBD') + ') · 다음에 앱을 열면 자동 재연결을 시도해요');
-    toast('OBD 연결이 끊어졌어요');
+    var dev = state.obd.device || lastDevice;
+    var nm = state.obd.name || (dev && dev.name) || 'OBD';
+    var wasReconnecting = state.obd.reconnecting;
+    addLog('SYS', '기기 연결이 끊어졌어요 (' + nm + ')' + (wasReconnecting ? ' · 자동 재연결 계속' : ' · 자동 재연결을 시도합니다 (최대 ' + RECONNECT_MAX + '회)'));
+    if (!wasReconnecting) toast('OBD 연결이 끊어졌어요 · 자동 재연결 시도');
     resetBleState();
     renderAll();
+    if (!dev) {
+      if (!wasReconnecting) addLog('SYS', '저장된 기기 참조가 없어 자동 재연결을 건너뜁니다 · ⚙ 세팅 → [블루투스 연결]');
+      return;
+    }
+    lastDevice = dev;
+    if (!wasReconnecting) scheduleReconnect(dev, 1);
   }
 
   function disconnectBle(silent) {
-    var dev = state.obd.device;
-    var was = state.obd.connected || state.obd.connecting;
+    var dev = state.obd.device || lastDevice;
+    var was = state.obd.connected || state.obd.connecting || state.obd.reconnecting;
+    clearReconnectTimer();
+    state.obd.reconnecting = false;
+    state.obd.reconnectAttempt = 0;
+    state.obd.manualOff = true;   // 수동 해제: 사용자가 다시 연결할 때까지 자동 재연결 금지
+    lastDevice = null;
     if (dev) state.obd.manualDisconnect = true;
     resetBleState();
     if (dev && dev.gatt && dev.gatt.connected) {
@@ -4274,7 +4351,7 @@ window.addEventListener('unhandledrejection', function (e) {
     }
     if (dev) setTimeout(function () { state.obd.manualDisconnect = false; }, 900);
     if (!silent && was) {
-      addLog('SYS', 'OBD 연결을 끊었어요.');
+      addLog('SYS', 'OBD 연결을 끊었어요. (수동 해제 · 자동 재연결 안 함)');
       toast('OBD 연결 해제');
     }
     renderAll();
@@ -4347,13 +4424,25 @@ window.addEventListener('unhandledrejection', function (e) {
   }
 
   async function connectDevice(device) {
+    clearReconnectTimer();
+    state.obd.reconnecting = false;
+    state.obd.reconnectAttempt = 0;
+    state.obd.manualDisconnect = false;
+    state.obd.manualOff = false;
+    lastDevice = device;
     state.obd.connecting = true;
     state.obd.device = device;
     state.obd.name = device.name || 'Infocar-OH-02';
     try { localStorage.setItem(STORE_BT_ID, device.id || ''); localStorage.setItem(STORE_BT_NAME, state.obd.name); } catch (_) {}
     updateObdBadges();
-    device.addEventListener('gattserverdisconnected', onBleDisconnected);
-    await openGatt(device);
+    hookDeviceDisconnect(device);
+    try {
+      await openGatt(device);
+    } catch (e) {
+      state.obd.connecting = false;
+      updateObdBadges();
+      throw e;
+    }
   }
 
   // ⚙ 세팅의 큰 [블루투스 연결] 버튼 (원터치)
@@ -4389,22 +4478,116 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
 
-  // 앱 실행 시: navigator.bluetooth.getDevices() 지원 시 저장된 Infocar-OH-02 자동 재연결 먼저 시도
-  async function tryAutoReconnect() {
+  // 끊김 후 자동 재연결 예약 (백오프 1.5s → 3s → 6s · 최대 3회)
+  function scheduleReconnect(dev, attempt) {
+    if (state.obd.manualDisconnect || state.obd.manualOff) { state.obd.reconnecting = false; state.obd.reconnectAttempt = 0; updateObdBadges(); return; }
     if (state.obd.connected || state.obd.connecting) return;
+    if (!dev || !dev.gatt) { finishReconnectFail(dev); return; }
+    if (attempt > RECONNECT_MAX) { finishReconnectFail(dev); return; }
+    clearReconnectTimer();
+    state.obd.reconnecting = true;
+    state.obd.reconnectAttempt = attempt;
+    var delay = RECONNECT_DELAYS[Math.min(attempt, RECONNECT_DELAYS.length) - 1];
+    addLog('SYS', '🔄 자동 재연결 예약 (' + attempt + '/' + RECONNECT_MAX + ') · ' + (delay / 1000) + '초 후');
+    updateObdBadges();
+    reconnectTimer = setTimeout(function () {
+      reconnectTimer = null;
+      startReconnectAttempt(dev, attempt, false);
+    }, delay);
+  }
+
+  // 실제 재연결 1회 시도 (single=true: 백오프 없이 1회만 — 화면 복귀용)
+  function startReconnectAttempt(dev, attempt, single) {
+    if (state.obd.manualDisconnect || state.obd.manualOff) { state.obd.reconnecting = false; state.obd.reconnectAttempt = 0; updateObdBadges(); renderAll(); return; }
+    if (state.obd.connected || state.obd.connecting) return;
+    if (!dev || !dev.gatt) { finishReconnectFail(dev); return; }
+    clearReconnectTimer();
+    state.obd.reconnecting = true;
+    state.obd.reconnectAttempt = attempt;
+    state.obd.device = dev;
+    state.obd.connecting = true;
+    hookDeviceDisconnect(dev);
+    addLog('SYS', (single ? '🔄 화면 복귀 자동 재연결 시도' : '🔄 자동 재연결 시도 (' + attempt + '/' + RECONNECT_MAX + ')') + ': ' + (dev.name || state.obd.name || 'Infocar-OH-02'));
+    toast('자동 재연결 시도 중…' + (single ? '' : ' (' + attempt + '/' + RECONNECT_MAX + ')'));
+    updateObdBadges();
+    renderAll();
+    var p;
+    try {
+      p = withTimeout(openGatt(dev), RECONNECT_TIMEOUT, '자동 재연결');
+    } catch (e) {
+      p = Promise.reject(e);
+    }
+    Promise.resolve(p).then(function () {
+      if (!state.obd.connected) throw new Error('GATT 연결 미완료');
+      clearReconnectTimer();
+      state.obd.reconnecting = false;
+      state.obd.reconnectAttempt = 0;
+      lastDevice = dev;
+      addLog('SYS', '✅ 자동 재연결 성공: ' + (dev.name || state.obd.name || 'Infocar-OH-02'));
+      toast('OBD 자동 재연결 성공');
+      updateObdBadges();
+      renderAll();
+    }).catch(function (err) {
+      var nm = (err && (err.name || err.message)) || '오류';
+      addLog('ERR', '자동 재연결 실패 (' + attempt + '/' + RECONNECT_MAX + '): ' + nm);
+      resetBleState();
+      if (state.obd.manualDisconnect || state.obd.manualOff) {
+        state.obd.reconnecting = false;
+        state.obd.reconnectAttempt = 0;
+        renderAll();
+        return;
+      }
+      if (single || attempt >= RECONNECT_MAX) {
+        finishReconnectFail(dev);
+      } else {
+        scheduleReconnect(dev, attempt + 1);
+      }
+      renderAll();
+    });
+  }
+
+  function finishReconnectFail(dev) {
+    clearReconnectTimer();
+    state.obd.reconnecting = false;
+    state.obd.reconnectAttempt = 0;
+    if (state.obd.connecting) state.obd.connecting = false;
+    if (state.obd.manualDisconnect || state.obd.manualOff) { updateObdBadges(); renderAll(); return; }
+    addLog('SYS', '❌ 자동 재연결 최종 실패 · ⚙ 세팅의 [블루투스 연결]을 눌러 주세요');
+    toast('자동 재연결 실패 · 세팅에서 연결해 주세요');
+    updateObdBadges();
+    renderAll();
+  }
+
+  // 화면 복귀(visibilitychange → visible) 시 자동 재연결 1회 시도
+  function reconnectOnVisible() {
+    if (state.obd.connected || state.obd.connecting || state.obd.reconnecting || state.obd.manualDisconnect || state.obd.manualOff) return;
+    if (lastDevice && lastDevice.gatt) {
+      addLog('SYS', '👀 화면 복귀 · 저장된 기기로 자동 재연결 1회 시도');
+      startReconnectAttempt(lastDevice, 1, true);
+      return;
+    }
+    if (navigator.bluetooth && typeof navigator.bluetooth.getDevices === 'function') {
+      tryAutoReconnect(true);
+    }
+  }
+
+  // 앱 실행 시: navigator.bluetooth.getDevices() 지원 시 저장된 Infocar-OH-02 자동 재연결 먼저 시도
+  async function tryAutoReconnect(quiet) {
+    if (state.obd.connected || state.obd.connecting || state.obd.reconnecting) return;
+    if (state.obd.manualDisconnect || state.obd.manualOff) return;
     if (!navigator.bluetooth) return;
     if (typeof navigator.bluetooth.getDevices !== 'function') {
-      addLog('SYS', '이 브라우저는 자동 재연결(getDevices) 미지원 · ⚙ 세팅의 [블루투스 연결]을 눌러 주세요');
+      if (!quiet) addLog('SYS', '이 브라우저는 자동 재연결(getDevices) 미지원 · ⚙ 세팅의 [블루투스 연결]을 눌러 주세요');
       return;
     }
     var devs = [];
     try { devs = await navigator.bluetooth.getDevices(); }
     catch (e) {
-      addLog('SYS', '자동 재연결 권한 확인 불가(' + ((e && e.name) || '오류') + ') · ⚙ 세팅의 [블루투스 연결]을 눌러 주세요');
+      if (!quiet) addLog('SYS', '자동 재연결 권한 확인 불가(' + ((e && e.name) || '오류') + ') · ⚙ 세팅의 [블루투스 연결]을 눌러 주세요');
       return;
     }
     if (!devs || !devs.length) {
-      addLog('SYS', '저장된 블루투스 기기 없음 · ⚙ 세팅의 [블루투스 연결]을 눌러 연결해 주세요');
+      if (!quiet) addLog('SYS', '저장된 블루투스 기기 없음 · ⚙ 세팅의 [블루투스 연결]을 눌러 연결해 주세요');
       return;
     }
     var savedId = '';
@@ -4414,14 +4597,17 @@ window.addEventListener('unhandledrejection', function (e) {
     if (!pick) for (i = 0; i < devs.length; i++) if (/infocar|oh-?02|obd|elm/i.test(devs[i].name || '')) pick = devs[i];
     if (!pick && devs.length === 1) pick = devs[0];
     if (!pick) {
-      addLog('SYS', '저장된 Infocar-OH-02 기기를 찾지 못함 · ⚙ 세팅의 [블루투스 연결]을 눌러 주세요');
+      if (!quiet) addLog('SYS', '저장된 Infocar-OH-02 기기를 찾지 못함 · ⚙ 세팅의 [블루투스 연결]을 눌러 주세요');
       return;
     }
+    if (state.obd.connected || state.obd.connecting || state.obd.reconnecting || state.obd.manualDisconnect || state.obd.manualOff) return;
     addLog('SYS', '🔄 저장된 기기 자동 재연결 시도: ' + (pick.name || 'Infocar-OH-02'));
+    toast('저장된 OBD 자동 재연결 시도 중…');
     try {
       await connectDevice(pick);
     } catch (e) {
       addLog('SYS', '자동 재연결 실패(' + ((e && e.name) || '오류') + ') · ⚙ 세팅의 [블루투스 연결]을 눌러 주세요');
+      toast('자동 재연결 실패 · 세팅에서 연결해 주세요');
       state.obd.connecting = false;
       resetBleState();
       renderAll();
@@ -4598,6 +4784,8 @@ window.addEventListener('unhandledrejection', function (e) {
       ensureAudioCtx();
       // 앱 복귀 시 방향을 다시 확인해 가로인데 모드 6이 남아 있으면 즉시 복귀 모드로 전환
       try { applyAutoRotate(true); } catch (_) {}
+      // v5.12: 화면 복귀 시 OBD가 끊겨 있으면 저장된 기기로 자동 재연결 1회 시도
+      try { reconnectOnVisible(); } catch (_) {}
     }
   });
 
