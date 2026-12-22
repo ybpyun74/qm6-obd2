@@ -461,22 +461,27 @@ body[data-mode="4"] .app { background: #000; }
 
 
 /* ============================================================
-   MODE 7 — 퍼포먼스 · TPMS (v5.7)
+   MODE 7 — 퍼포먼스 대시보드 (v5.11 · 실차 OBD2 지표 전용)
    ============================================================ */
-.v7-tb-title { display: inline-flex; align-items: baseline; gap: 8px; font-size: clamp(13px, 2vh, 16px); font-weight: 800; color: #eef3f7; white-space: nowrap; margin-left: 4px; min-width: 0; overflow: hidden; }
-.v7-tb-title small { font-size: .72em; font-weight: 700; color: #7d8ea3; }
+.v7-mo-short { display: none; }
+.v7-model-pill { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border: 1px solid rgba(52, 211, 153, .42); border-radius: 999px; background: rgba(16, 185, 129, .10); color: #6ee7b7; font-size: clamp(10px, 1.55vh, 12.5px); font-weight: 800; white-space: nowrap; letter-spacing: .1px; flex: none; margin-left: 2px; }
+#view7 .v7-eco { background: none; border: 0; padding: 0; height: 38px; }
+#view7 .v7-eco .pill-txt { display: none; }
+#view7 .v7-eco .lights { gap: 7px; }
+#view7 .v7-eco .lamp { width: 13px; height: 13px; }
 .v7-conn-pill[data-conn="on"] { border-color: rgba(52, 211, 153, .65); background: rgba(16, 185, 129, .10); }
 .v7-conn-pill[data-conn="on"] .pill-txt { color: #d1fae5; }
 .v7-conn-dot { width: 10px; height: 10px; border-radius: 50%; background: #64748b; flex: none; }
 .v7-conn-pill[data-conn="on"] .v7-conn-dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
 .v7-conn-pill[data-conn="ing"] .v7-conn-dot { background: var(--amber); animation: blink .5s infinite alternate; }
 
-.v7-main { flex: 1 1 auto; min-height: 0; min-width: 0; display: grid; grid-template-columns: 1.15fr 1.25fr 1fr; gap: 10px; }
+.v7-main { flex: 1 1 auto; min-height: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr) minmax(0, 1.04fr); gap: 10px; }
 .v7-card { position: relative; min-width: 0; min-height: 0; border: 1.5px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%); }
 .v7-card-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .v7-card-title { font-size: clamp(12px, 1.9vh, 15px); font-weight: 800; color: #e8eef5; white-space: nowrap; letter-spacing: -.2px; }
-.v7-head-tag { font-size: clamp(9.5px, 1.35vh, 11.5px); font-weight: 700; color: #38bdf8; white-space: nowrap; }
-.v7-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; height: clamp(20px, 3.1vh, 25px); padding: 0 10px; border-radius: 999px; font-size: clamp(9.5px, 1.35vh, 11.5px); font-weight: 800; white-space: nowrap; border: 1px solid #2a3a52; background: #0c1520; color: #7d8ea3; }
+.v7-head-tag { font-size: clamp(9.5px, 1.4vh, 12px); font-weight: 700; color: #7d8ea3; white-space: nowrap; }
+.v7-live-badge { display: inline-flex; align-items: center; height: clamp(20px, 3.1vh, 25px); padding: 0 11px; border-radius: 999px; font-size: clamp(9.5px, 1.35vh, 11.5px); font-weight: 800; white-space: nowrap; border: 1px solid rgba(56, 189, 248, .55); background: rgba(56, 189, 248, .08); color: #7dd3fc; }
+.v7-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: clamp(19px, 3vh, 24px); padding: 0 9px; border-radius: 999px; font-size: clamp(9px, 1.3vh, 11px); font-weight: 800; white-space: nowrap; border: 1px solid #2a3a52; background: #0c1520; color: #7d8ea3; }
 .v7-badge[data-st="ok"] { border-color: rgba(52, 211, 153, .65); background: rgba(52, 211, 153, .12); color: #6ee7b7; }
 .v7-badge[data-st="warn"] { border-color: rgba(251, 191, 36, .65); background: rgba(251, 191, 36, .12); color: #fcd34d; }
 .v7-badge[data-st="alert"] { border-color: rgba(248, 113, 113, .75); background: rgba(248, 113, 113, .14); color: #fca5a5; }
@@ -489,7 +494,8 @@ body[data-mode="4"] .app { background: #000; }
 .v7-arc-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .v7-gauge-center { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; line-height: 1.05; }
 .v7-g-lbl { font-size: clamp(10px, 1.55vh, 13px); font-weight: 700; color: #9fb0c3; }
-.v7-g-num { font-size: clamp(22px, min(7.2vh, 3.4vw), 46px); font-weight: 800; line-height: 1; letter-spacing: -1px; color: #f4f8fb; }
+.v7-l-short { display: none; }
+.v7-g-num { font-size: clamp(24px, min(7.6vh, 3.5vw), 46px); font-weight: 800; line-height: 1; letter-spacing: -1px; color: #f4f8fb; }
 .v7-g-num.c-dim { color: #475569; }
 .v7-g-unit { font-size: clamp(11px, 1.75vh, 15px); font-weight: 800; letter-spacing: .3px; margin-top: 1px; }
 .v7-g-unit.pwr { color: #34d399; }
@@ -497,105 +503,181 @@ body[data-mode="4"] .app { background: #000; }
 .v7-g-max { margin-top: 3px; font-size: clamp(8.5px, 1.3vh, 11px); font-weight: 700; color: #64748b; white-space: nowrap; }
 .v7-gauge-sep { flex: none; height: 1px; margin: 2px 10px; background: #1c2a3d; }
 
-/* center: TPMS */
-.v7-tpms { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 8px; }
-.v7-tpms-body { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(96px, 13.2vw, 172px) minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 15px; row-gap: 6px; align-items: center; padding: 2px 0; }
-.v7-conn-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
-.v7-car-wrap { position: relative; z-index: 2; grid-column: 2; grid-row: 1 / span 2; height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
-.v7-car-svg { width: 100%; height: 100%; display: block; }
-.v7-wheel-card { position: relative; z-index: 2; min-width: 0; border: 1.5px solid #26364c; border-radius: 12px; background: #0b1420; padding: 5px 10px 6px; display: flex; flex-direction: column; justify-content: center; gap: 1px; color: #64748b; transition: border-color .2s, box-shadow .2s; }
-.v7-wheel-card.fl { grid-column: 1; grid-row: 1; }
-.v7-wheel-card.fr { grid-column: 3; grid-row: 1; }
-.v7-wheel-card.rl { grid-column: 1; grid-row: 2; }
-.v7-wheel-card.rr { grid-column: 3; grid-row: 2; }
-.v7-wheel-card .v7-wl { font-size: clamp(10px, 1.5vh, 12.5px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
-.v7-wheel-card .v7-wv { font-size: clamp(22px, min(4.4vh, 2.6vw), 36px); font-weight: 800; line-height: 1.05; color: #f1f5f9; white-space: nowrap; }
-.v7-wheel-card .v7-wv small { font-size: .44em; font-weight: 700; color: inherit; margin-left: 4px; }
-.v7-wheel-card[data-st="ok"] { border-color: rgba(52, 211, 153, .78); box-shadow: 0 0 14px rgba(52, 211, 153, .16), inset 0 0 12px rgba(52, 211, 153, .06); color: #34d399; }
-.v7-wheel-card[data-st="warn"] { border-color: rgba(251, 191, 36, .8); box-shadow: 0 0 14px rgba(251, 191, 36, .16); color: #fbbf24; }
-.v7-wheel-card[data-st="alert"] { border-color: rgba(248, 113, 113, .85); box-shadow: 0 0 14px rgba(248, 113, 113, .2); color: #f87171; }
-.v7-tpms-cap { flex: none; text-align: center; font-size: clamp(9px, 1.35vh, 11.5px); font-weight: 600; color: #7d8ea3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* center: drive / engine load */
+.v7-drive { display: flex; flex-direction: column; gap: 7px; padding: 10px 12px 10px; }
+.v7-run { display: contents; }
+.v7-speed-box { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border: 1.5px solid #1d2d42; border-radius: 14px; background: #0a111b; padding: 4px 10px; overflow: hidden; }
+.v7-speed-cap { font-size: clamp(9.5px, 1.45vh, 12px); font-weight: 700; color: #8ea0b5; white-space: nowrap; }
+.v7-speed-num { font-size: clamp(38px, min(10.6vh, 5.4vw), 74px); font-weight: 800; line-height: .98; letter-spacing: -2px; color: #f4f8fb; white-space: nowrap; }
+.v7-speed-num.c-dim { color: #475569; }
+.v7-speed-unit { font-size: clamp(11px, 1.7vh, 14px); font-weight: 800; color: #38bdf8; letter-spacing: .4px; }
+.v7-rpm { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.v7-rpm-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.v7-rpm-top .l { font-size: clamp(10px, 1.5vh, 12.5px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
+.v7-rpm-top .v { font-size: clamp(13px, 2vh, 17px); font-weight: 800; color: #fbbf24; white-space: nowrap; }
+.v7-rpm-top .v small { font-size: .62em; font-weight: 700; color: #fbbf24; }
+.v7-rpm-top .v.c-dim { color: #475569; }
+.v7-rpm-top .v.c-dim small { color: #475569; }
+.v7-rpm-segs { display: flex; gap: 3px; height: clamp(10px, 2.1vh, 16px); }
+.v7-rpm-segs i { flex: 1 1 0; border-radius: 2.5px; background: #16222f; display: block; }
+.v7-rpm-segs i.lit { background: #34d399; box-shadow: 0 0 5px rgba(52, 211, 153, .55); }
+.v7-rpm-segs i.lit.red { background: #f87171; box-shadow: 0 0 5px rgba(248, 113, 113, .6); }
+.v7-rpm-scale { display: flex; justify-content: space-between; font-size: clamp(8px, 1.2vh, 10px); font-weight: 700; color: #5b6c80; }
+.v7-bars-box { flex: none; display: flex; flex-direction: column; gap: 5px; padding: 7px 10px; border: 1.5px solid #1d2d42; border-radius: 12px; background: #0a111b; }
+.v7-bar-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.v7-bar-l { flex: none; width: 52px; font-size: clamp(9.5px, 1.4vh, 12px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
+.v7-bar-track { flex: 1 1 auto; min-width: 0; height: 6px; border-radius: 3px; background: #1a2432; overflow: hidden; }
+.v7-bar-track i { display: block; height: 100%; width: 0%; border-radius: 3px; transition: width .2s; }
+.v7-bar-v { flex: none; width: 40px; text-align: right; font-size: clamp(10px, 1.5vh, 13px); font-weight: 800; white-space: nowrap; }
+.purple-bg { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+.v7-mini-row { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v7-mini { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border: 1.5px solid #1d2d42; border-radius: 12px; background: #0a111b; min-width: 0; }
+.v7-mini-l { font-size: clamp(9px, 1.3vh, 11px); font-weight: 700; color: #8ea0b5; white-space: nowrap; }
+.v7-mini-v { font-size: clamp(14px, 2.3vh, 19px); font-weight: 800; white-space: nowrap; }
+.v7-mini-v small { font-size: .62em; font-weight: 700; margin-left: 3px; opacity: .85; }
 
-/* right: 3 stacked metric cards */
-.v7-side { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
-.v7-metric { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 14px 9px; }
+/* right: 4 stacked metric cards */
+.v7-side { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
+.v7-metric { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 8px 14px 8px; border-radius: 16px; }
 .v7-m-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-.v7-m-title { display: inline-flex; align-items: center; gap: 6px; font-size: clamp(11px, 1.8vh, 14px); font-weight: 700; color: #cbd5e1; white-space: nowrap; }
+.v7-m-title { display: inline-flex; align-items: center; gap: 6px; font-size: clamp(11px, 1.75vh, 14px); font-weight: 700; color: #cbd5e1; white-space: nowrap; }
 .v7-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: #64748b; display: inline-block; }
 .v7-dot.amber { background: #fbbf24; box-shadow: 0 0 7px rgba(251, 191, 36, .7); }
 .v7-dot.cyan { background: #38bdf8; box-shadow: 0 0 7px rgba(56, 189, 248, .7); }
 .v7-dot.green { background: #34d399; box-shadow: 0 0 7px rgba(52, 211, 153, .7); }
+.v7-dot.blue { background: #60a5fa; box-shadow: 0 0 7px rgba(96, 165, 250, .7); }
+.v7-m-valrow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
 .v7-m-val { display: flex; align-items: baseline; gap: 5px; line-height: 1; white-space: nowrap; min-width: 0; }
-.v7-m-num { font-size: clamp(26px, min(7vh, 4.6vw), 48px); font-weight: 800; color: #f1f5f9; letter-spacing: -1px; }
+.v7-m-num { font-size: clamp(24px, min(6.4vh, 4.2vw), 42px); font-weight: 800; color: #f1f5f9; letter-spacing: -1px; }
 .v7-m-num.c-dim { color: #475569; }
 .v7-m-num.c-red { color: #f87171; }
 .v7-m-num.c-amber { color: #fbbf24; }
-.v7-m-unit { font-size: clamp(13px, 2.2vh, 18px); font-weight: 800; }
+.v7-m-unit { font-size: clamp(12px, 2.1vh, 17px); font-weight: 800; }
 .v7-m-unit.amber { color: #fbbf24; }
 .v7-m-unit.cyan { color: #38bdf8; }
 .v7-m-unit.green { color: #34d399; }
+.v7-m-unit.blue { color: #60a5fa; }
 .v7-m-bar { height: 5px; border-radius: 3px; background: #1a2432; overflow: hidden; }
 .v7-m-bar i { display: block; height: 100%; width: 0%; border-radius: 3px; transition: width .25s; background: #fbbf24; }
 .v7-m-bar i.amber-bg { background: linear-gradient(90deg, #d97706, #fbbf24); }
 .v7-m-bar i.cyan-bg { background: linear-gradient(90deg, #0284c7, #38bdf8); }
 .v7-m-bar i.green-bg { background: linear-gradient(90deg, #16a34a, #34d399); }
+.v7-m-bar i.blue-bg { background: linear-gradient(90deg, #2563eb, #60a5fa); }
 .v7-m-bar i.red-bg { background: linear-gradient(90deg, #dc2626, #f87171); }
-.v7-m-sub { font-size: clamp(9px, 1.35vh, 11.5px); font-weight: 600; color: #7d8ea3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v7-m-sub { font-size: clamp(9px, 1.3vh, 11px); font-weight: 600; color: #7d8ea3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.v7-m-sub-s { display: none; }
 
-/* ---------- v5.7: 세로 모드 7 — 한 화면 Fit (모드 6과 같은 안전 여백) ---------- */
+/* bottom: peak / trip bar */
+.v7-peakbar { flex: none; display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%); padding: 7px 8px; min-height: 0; }
+.v7-peak-head { display: none; }
+.v7-peak-intake { display: none; }
+.v7-peak { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 8px; border-left: 1px solid #1c2a3d; white-space: nowrap; overflow: hidden; }
+.v7-pk-hp { border-left: 0; }
+.v7-peak .pl { font-size: clamp(9.5px, 1.45vh, 12px); font-weight: 700; color: #8ea0b5; }
+.v7-peak .pv { font-size: clamp(12px, 1.9vh, 16px); font-weight: 800; }
+.v7-peak .pv small { font-size: .72em; font-weight: 700; opacity: .85; margin-left: 1px; }
+
+/* ---------- v5.11: 세로 모드 7 — 한 화면 Fit (모드 6과 같은 안전 여백) ---------- */
 @media (orientation: portrait) {
   body[data-mode="7"] #view7 .topbar { padding-top: max(12px, env(safe-area-inset-top, 0px)); }
   body[data-mode="7"] #view7 { padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); overflow: hidden; }
-  body[data-mode="7"] #view7 .v7-tb-title { display: none; }
-  .v7-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.0fr) minmax(0, 1.18fr) minmax(0, 0.82fr); gap: 8px; }
-  .v7-perf { background: none; border: 0; padding: 0; gap: 0; }
+  #view7 .v7-mo-long { display: none; }
+  #view7 .v7-mo-short { display: inline; }
+  #view7 .v7-model-pill { display: none; }
+  .v7-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1.16fr) auto minmax(0, 1.04fr);
+    gap: 7px 8px;
+  }
+  .v7-card { border-radius: 16px; }
+  /* Row 1: speed + rpm */
+  .v7-drive { display: contents; }
+  .v7-drive-head { display: none; }
+  .v7-run { display: flex; flex-direction: column; grid-column: 1 / -1; grid-row: 1; min-width: 0; gap: 6px; padding: 8px 14px 10px; border: 1.5px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%); }
+  .v7-speed-box { flex: none; border: 0; background: none; padding: 0; border-radius: 0; gap: 0; overflow: visible; }
+  .v7-speed-cap { font-size: clamp(10px, 2.9vw, 12.5px); }
+  .v7-speed-num { font-size: clamp(44px, 14vw, 64px); letter-spacing: -1.5px; }
+  .v7-speed-unit { font-size: clamp(11px, 3.1vw, 14px); margin-top: -1px; }
+  .v7-rpm { gap: 5px; }
+  .v7-rpm-top .l { font-size: clamp(10px, 2.8vw, 12.5px); }
+  .v7-rpm-top .v { font-size: clamp(12px, 3.4vw, 15px); }
+  .v7-rpm-segs { height: clamp(11px, 3.1vw, 15px); gap: 2.5px; }
+  .v7-rpm-scale { display: none; }
+  /* Row 2: two arc gauges */
+  .v7-perf { display: contents; }
   .v7-perf .v7-card-head { display: none; }
-  .v7-perf .v7-gauges { flex-direction: row; gap: 8px; }
+  .v7-gauges { grid-column: 1 / -1; grid-row: 2; flex-direction: row; gap: 8px; min-height: 0; }
   .v7-perf .v7-gauge { border: 1.5px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, #0d141f 0%, #0a1018 100%); }
   .v7-perf .v7-gauge-sep { display: none; }
-  .v7-g-lbl { font-size: clamp(11px, 3vw, 14px); }
-  .v7-g-num { font-size: clamp(28px, 9.4vw, 46px); }
-  .v7-g-unit { font-size: clamp(12px, 3.4vw, 16px); }
-  .v7-g-max { font-size: clamp(9px, 2.5vw, 11px); }
-  .v7-tpms { padding: 8px 10px 7px; border-radius: 16px; }
-  .v7-tpms-body { grid-template-columns: minmax(0, 1fr) clamp(84px, 26.5vw, 116px) minmax(0, 1fr); column-gap: 13px; }
-  .v7-wheel-card { padding: 5px 9px 6px; border-radius: 11px; }
-  .v7-wheel-card .v7-wl { font-size: clamp(10px, 3vw, 12px); }
-  .v7-wheel-card .v7-wv { font-size: clamp(22px, 6.8vw, 32px); }
-  .v7-card-title { font-size: clamp(13px, 3.9vw, 16px); }
-  .v7-tpms-cap { font-size: clamp(8.5px, 2.6vw, 11px); }
-  .v7-side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-  .v7-metric { padding: 7px 8px 8px; border-radius: 15px; align-items: center; justify-content: center; text-align: center; gap: 4px; }
-  .v7-m-head { display: contents; }
-  .v7-m-title { order: 1; font-size: clamp(10px, 2.9vw, 12.5px); gap: 4px; }
-  .v7-m-val { order: 2; justify-content: center; }
-  .v7-m-bar { order: 3; width: 100%; }
-  .v7-badge { order: 4; min-width: 0; padding: 0 9px; height: 20px; font-size: 10px; }
-  .v7-m-sub { display: none; }
-  .v7-m-num { font-size: clamp(24px, 7.4vw, 36px); }
-  .v7-m-unit { font-size: clamp(11px, 3.3vw, 15px); }
+  .v7-l-long { display: none; }
+  .v7-l-short { display: inline; }
+  .v7-g-lbl { font-size: clamp(10px, 2.9vw, 13px); }
+  .v7-g-num { font-size: clamp(28px, 8.6vw, 42px); }
+  .v7-g-unit { font-size: clamp(11px, 3.2vw, 14px); }
+  .v7-g-max { font-size: clamp(8.5px, 2.5vw, 11px); }
+  /* Row 3: load / throttle */
+  .v7-bars-box { grid-column: 1 / -1; grid-row: 3; padding: 9px 14px; gap: 7px; border-radius: 14px; }
+  .v7-bar-l { width: 58px; font-size: clamp(10px, 2.9vw, 12.5px); }
+  .v7-bar-v { width: 42px; font-size: clamp(10.5px, 3vw, 13px); }
+  .v7-bar-track { height: 7px; }
+  .v7-mini-row { display: none; }
+  /* Row 4: 2x2 metric cards */
+  .v7-side { grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 7px 8px; min-height: 0; }
+  .v7-metric { padding: 8px 11px 9px; border-radius: 15px; justify-content: center; gap: 4px; }
+  .v7-m-title { font-size: clamp(10px, 2.8vw, 12px); gap: 4px; }
+  .v7-badge { min-width: 0; height: 19px; padding: 0 8px; font-size: clamp(8.5px, 2.4vw, 10.5px); }
+  .v7-m-valrow { gap: 4px; }
+  .v7-m-num { font-size: clamp(24px, 7vw, 34px); }
+  .v7-m-unit { font-size: clamp(11px, 3.1vw, 14px); }
+  .v7-m-sub-l { display: none; }
+  .v7-m-sub-s { display: inline; font-size: clamp(8.5px, 2.4vw, 10.5px); font-weight: 700; color: #7d8ea3; }
+  .v7-m-bar { height: 5px; }
+  /* Row 5: peak records */
+  .v7-peakbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); gap: 6px 0; padding: 8px 6px 10px; border-radius: 16px; }
+  .v7-peak-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font-size: clamp(9.5px, 2.8vw, 12px); font-weight: 700; color: #9fb0c3; white-space: nowrap; }
+  .v7-peak-head .v7-pk-title { font-weight: 800; color: #cbd5e1; }
+  .v7-peak-intake { display: inline; color: #7dd3fc; font-weight: 800; }
+  .v7-peak { flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-left: 1px solid #1c2a3d; padding: 2px 0; }
+  .v7-pk-tq { border-left: 1px solid #1c2a3d; }
+  .v7-pk-spd { border-left: 1px solid #1c2a3d; }
+  .v7-peak .pl { font-size: clamp(9px, 2.6vw, 11px); }
+  .v7-peak .pv { font-size: clamp(13px, 3.9vw, 17px); }
+  .v7-pk-time, .v7-pk-dist { display: none; }
 }
 
-/* ---------- v5.7: 가로 컴팩트 높이 (915×412 등) ---------- */
+/* ---------- v5.11: 가로 컴팩트 높이 (915×412 등) ---------- */
 @media (orientation: landscape) and (max-height: 470px) {
   .v7-main { gap: 7px; }
   .v7-card { border-radius: 12px; }
-  .v7-perf { padding: 6px 9px 4px; }
-  .v7-tpms { padding: 6px 9px 5px; }
-  .v7-tpms-body { column-gap: 12px; row-gap: 4px; }
-  .v7-wheel-card { padding: 3px 8px 4px; border-radius: 9px; }
-  .v7-wheel-card .v7-wv { font-size: clamp(20px, 6.4vh, 28px); }
-  .v7-side { gap: 6px; }
-  .v7-metric { padding: 4px 10px 5px; gap: 2px; border-radius: 12px; }
-  .v7-m-num { font-size: clamp(22px, 6.4vh, 34px); }
-  .v7-m-unit { font-size: clamp(11px, 3vh, 15px); }
-  .v7-badge { height: 19px; padding: 0 8px; }
-  .v7-g-lbl { font-size: 10px; }
-  .v7-g-num { font-size: clamp(20px, 6.6vh, 30px); }
-  .v7-g-unit { font-size: clamp(10px, 2.9vh, 13px); }
-  .v7-g-max { font-size: 8.5px; margin-top: 2px; }
-  .v7-card-title { font-size: 12px; }
-  .v7-tpms-cap { font-size: 9px; }
+  .v7-perf { padding: 6px 9px 2px; }
+  .v7-drive { padding: 6px 9px 7px; gap: 4px; }
+  .v7-speed-box { border-radius: 10px; padding: 2px 8px; }
+  .v7-speed-num { font-size: clamp(28px, 9vh, 44px); }
+  .v7-rpm { gap: 2px; }
+  .v7-rpm-segs { height: 9px; gap: 2px; }
+  .v7-rpm-scale { font-size: 8px; }
+  .v7-bars-box { padding: 4px 8px; gap: 3px; border-radius: 9px; }
+  .v7-bar-track { height: 5px; }
+  .v7-mini { padding: 3px 8px; border-radius: 9px; }
+  .v7-mini-v { font-size: clamp(11px, 3.2vh, 15px); }
+  .v7-side { gap: 5px; }
+  .v7-metric { padding: 3px 10px 4px; gap: 2px; border-radius: 11px; }
+  .v7-m-num { font-size: clamp(19px, 6.2vh, 30px); }
+  .v7-m-unit { font-size: clamp(10px, 2.9vh, 13px); }
+  .v7-badge { height: 17px; padding: 0 7px; font-size: 9px; }
+  .v7-m-bar { height: 4px; }
+  .v7-g-lbl { font-size: 9.5px; }
+  .v7-g-num { font-size: clamp(18px, 6.4vh, 28px); }
+  .v7-g-unit { font-size: clamp(9.5px, 2.7vh, 12px); }
+  .v7-g-max { font-size: 8px; margin-top: 1px; }
+  .v7-card-title { font-size: 11.5px; }
+  .v7-head-tag { font-size: 9px; }
+  .v7-live-badge { height: 17px; padding: 0 8px; font-size: 9px; }
+  .v7-peakbar { padding: 4px 6px; border-radius: 12px; }
+  .v7-peak .pl { font-size: 9.5px; }
+  .v7-peak .pv { font-size: 12px; }
+  .v7-m-sub { font-size: 8.5px; }
 }
 
 /* ============================================================
@@ -615,10 +697,6 @@ body[data-mode="4"] .app { background: #000; }
 .set-card.c2 { grid-row: span 2; }
 .set-card.c3 { border-color: rgba(251, 191, 36, .6); }
 .set-card.c3 h2 { color: #fcd34d; }
-.set-card.c4 { grid-column: 1 / -1; border-color: rgba(167, 139, 250, .55); }
-.set-card.c4 h2 { color: #ddd6fe; }
-.probe-sheet { width: min(820px, 96vw); }
-.probe-result { flex: 1 1 auto; min-height: 200px; max-height: 56vh; overflow: auto; margin: 0; background: #070c12; border: 1px solid #162033; border-radius: 10px; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; color: #cbd5e1; white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text; -webkit-overflow-scrolling: touch; }
 .set-row { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
 .set-row > * { flex: 1 1 0; min-width: 0; }
 .set-row .btn { padding: 9px 8px; font-size: clamp(11px, 1.6vh, 14px); text-align: center; border-radius: 11px; }
@@ -1354,15 +1432,20 @@ window.addEventListener('unhandledrejection', function (e) {
   </section>
 
 
-  <!-- ==================== VIEW 7 : 퍼포먼스 · TPMS (v5.7) ==================== -->
-  <section class="view" id="view7" aria-label="모드 7 퍼포먼스 · TPMS">
+  <!-- ==================== VIEW 7 : 퍼포먼스 대시보드 (v5.11 · 실차 OBD2 지표 전용) ==================== -->
+  <section class="view" id="view7" aria-label="모드 7 퍼포먼스 대시보드">
     <header class="topbar">
-      <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기">≡ 모드 7</button>
-      <span class="v7-tb-title">퍼포먼스 · TPMS<small>QM6 2.0 LPe</small></span>
+      <button class="btn mode-open" data-open-menu aria-label="모드 메뉴 열기"><span class="v7-mo-long">≡ 모드 7 · 퍼포먼스</span><span class="v7-mo-short">≡ 모드 7</span></button>
+      <span class="v7-model-pill">QM6 2.0 LPe</span>
+      <span class="tb-grow"></span>
+      <div class="stat-pill eco-pill v7-eco" data-eco data-level="none">
+        <div class="lights"><span class="lamp g"></span><span class="lamp y"></span><span class="lamp r"></span></div>
+        <span class="pill-txt" data-eco-text>에코 --</span>
+      </div>
+      <span class="tb-grow"></span>
       <div class="stat-pill v7-conn-pill" id="v7ConnPill" data-conn="off">
         <span class="v7-conn-dot"></span><span class="pill-txt" id="v7ConnText">연결 대기</span>
       </div>
-      <span class="tb-grow"></span>
       <button class="btn gear-btn" data-open-settings aria-label="세팅 열기"><span class="gear-ico">⚙</span><span class="gear-lbl"> 세팅</span></button>
     </header>
 
@@ -1371,110 +1454,135 @@ window.addEventListener('unhandledrejection', function (e) {
       <section class="v7-card v7-perf" aria-label="엔진 출력과 토크">
         <div class="v7-card-head">
           <span class="v7-card-title">엔진 출력 · 토크</span>
-          <span class="v7-head-tag">실시간</span>
+          <span class="v7-head-tag">최대 140 hp / 197 N·m</span>
         </div>
         <div class="v7-gauges">
           <div class="v7-gauge v7-gauge-pwr">
             <svg class="v7-arc-svg" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="v7PwrSegs"></g></svg>
             <div class="v7-gauge-center">
-              <div class="v7-g-lbl">마력</div>
+              <div class="v7-g-lbl"><span class="v7-l-long">실시간 마력</span><span class="v7-l-short">마력</span></div>
               <div class="v7-g-num c-dim" id="v7Hp">--</div>
               <div class="v7-g-unit pwr">hp</div>
-              <div class="v7-g-max">MAX 140 hp</div>
+              <div class="v7-g-max" id="v7HpPeak">피크 --</div>
             </div>
           </div>
           <div class="v7-gauge-sep"></div>
           <div class="v7-gauge v7-gauge-trq">
             <svg class="v7-arc-svg" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="v7TrqSegs"></g></svg>
             <div class="v7-gauge-center">
-              <div class="v7-g-lbl">토크</div>
+              <div class="v7-g-lbl"><span class="v7-l-long">실시간 토크</span><span class="v7-l-short">토크</span></div>
               <div class="v7-g-num c-dim" id="v7Tq">--</div>
               <div class="v7-g-unit trq">N·m</div>
-              <div class="v7-g-max">MAX 197 N·m</div>
+              <div class="v7-g-max" id="v7TqPeak">피크 --</div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Center: 타이어 공기압 (TPMS) -->
-      <section class="v7-card v7-tpms" id="v7TpmsCard" aria-label="타이어 공기압 TPMS">
-        <div class="v7-card-head">
-          <span class="v7-card-title">타이어 공기압 (TPMS)</span>
-          <span class="v7-badge" id="v7TpmsBadge" data-st="wait">대기</span>
+      <!-- Center: 주행 · 엔진 부하 -->
+      <section class="v7-card v7-drive" aria-label="주행 · 엔진 부하">
+        <div class="v7-card-head v7-drive-head">
+          <span class="v7-card-title">주행 · 엔진 부하</span>
+          <span class="v7-live-badge">실시간</span>
         </div>
-        <div class="v7-tpms-body">
-          <svg class="v7-conn-svg" aria-hidden="true"><g id="v7ConnG"></g></svg>
-          <div class="v7-wheel-card fl" id="v7CardFL" data-st="wait">
-            <div class="v7-wl">앞 좌 FL</div>
-            <div class="v7-wv"><span id="v7FL">--</span><small>psi</small></div>
+        <div class="v7-run">
+          <div class="v7-speed-box">
+            <div class="v7-speed-cap">현재 속도</div>
+            <div class="v7-speed-num c-dim" id="v7Speed">--</div>
+            <div class="v7-speed-unit">km/h</div>
           </div>
-          <div class="v7-car-wrap">
-            <svg class="v7-car-svg" viewBox="0 0 130 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-              <g id="v7WhFL" data-st="wait"><rect x="18" y="46" width="14" height="30" rx="5" fill="#0b1622" stroke="#3a4d63" stroke-width="2.4"/><line x1="25" y1="53" x2="25" y2="69" stroke="#3a4d63" stroke-width="1.4"/></g>
-              <g id="v7WhFR" data-st="wait"><rect x="98" y="46" width="14" height="30" rx="5" fill="#0b1622" stroke="#3a4d63" stroke-width="2.4"/><line x1="105" y1="53" x2="105" y2="69" stroke="#3a4d63" stroke-width="1.4"/></g>
-              <g id="v7WhRL" data-st="wait"><rect x="18" y="128" width="14" height="30" rx="5" fill="#0b1622" stroke="#3a4d63" stroke-width="2.4"/><line x1="25" y1="135" x2="25" y2="151" stroke="#3a4d63" stroke-width="1.4"/></g>
-              <g id="v7WhRR" data-st="wait"><rect x="98" y="128" width="14" height="30" rx="5" fill="#0b1622" stroke="#3a4d63" stroke-width="2.4"/><line x1="105" y1="135" x2="105" y2="151" stroke="#3a4d63" stroke-width="1.4"/></g>
-              <rect x="28" y="10" width="74" height="180" rx="24" fill="#0b1826" stroke="#5f96bd" stroke-width="2.2"/>
-              <line x1="38" y1="24" x2="52" y2="24" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
-              <line x1="78" y1="24" x2="92" y2="24" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
-              <path d="M 36 44 Q 65 35 94 44" fill="none" stroke="#274b66" stroke-width="1.6"/>
-              <path d="M 40 54 L 90 54 L 84 76 L 46 76 Z" fill="#071320" stroke="#3b6a8a" stroke-width="1.5"/>
-              <rect x="42" y="82" width="46" height="58" rx="7" fill="#0a1724" stroke="#2b536f" stroke-width="1.5"/>
-              <rect x="48" y="90" width="34" height="42" rx="4" fill="none" stroke="#1f4058" stroke-width="1"/>
-              <path d="M 46 146 L 84 146 L 90 170 L 40 170 Z" fill="#071320" stroke="#3b6a8a" stroke-width="1.5"/>
-              <line x1="39" y1="178" x2="51" y2="178" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
-              <line x1="79" y1="178" x2="91" y2="178" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
-              <rect x="19" y="84" width="9" height="5" rx="2" fill="#3d6c8c"/>
-              <rect x="102" y="84" width="9" height="5" rx="2" fill="#3d6c8c"/>
-            </svg>
-          </div>
-          <div class="v7-wheel-card fr" id="v7CardFR" data-st="wait">
-            <div class="v7-wl">앞 우 FR</div>
-            <div class="v7-wv"><span id="v7FR">--</span><small>psi</small></div>
-          </div>
-          <div class="v7-wheel-card rl" id="v7CardRL" data-st="wait">
-            <div class="v7-wl">뒤 좌 RL</div>
-            <div class="v7-wv"><span id="v7RL">--</span><small>psi</small></div>
-          </div>
-          <div class="v7-wheel-card rr" id="v7CardRR" data-st="wait">
-            <div class="v7-wl">뒤 우 RR</div>
-            <div class="v7-wv"><span id="v7RR">--</span><small>psi</small></div>
+          <div class="v7-rpm">
+            <div class="v7-rpm-top"><span class="l">엔진 회전수 (RPM)</span><span class="v c-dim" id="v7Rpm">-- <small>rpm</small></span></div>
+            <div class="v7-rpm-segs" id="v7RpmSegs"></div>
+            <div class="v7-rpm-scale"><span>0</span><span>3,500</span><span>7,000</span></div>
           </div>
         </div>
-        <div class="v7-tpms-cap">권장 33 ~ 38 psi · 실차 계기판(743→763) TPMS 테스트 후 자동 연동</div>
+        <div class="v7-bars-box">
+          <div class="v7-bar-row">
+            <span class="v7-bar-l">엔진 부하</span>
+            <div class="v7-bar-track"><i id="v7LoadBar" class="cyan-bg"></i></div>
+            <span class="v7-bar-v c-cyan" id="v7Load">--</span>
+          </div>
+          <div class="v7-bar-row">
+            <span class="v7-bar-l">스로틀</span>
+            <div class="v7-bar-track"><i id="v7ThrBar" class="purple-bg"></i></div>
+            <span class="v7-bar-v c-purple" id="v7Thr">--</span>
+          </div>
+        </div>
+        <div class="v7-mini-row">
+          <div class="v7-mini">
+            <div class="v7-mini-l">순간 연비</div>
+            <div class="v7-mini-v c-green"><span id="v7Inst">--.-</span><small>km/L</small></div>
+          </div>
+          <div class="v7-mini">
+            <div class="v7-mini-l">흡기 온도</div>
+            <div class="v7-mini-v c-cyan"><span id="v7Intake">--</span><small>°C</small></div>
+          </div>
+        </div>
       </section>
 
-      <!-- Right: 3 metric cards -->
+      <!-- Right / Portrait 2×2: metric cards -->
       <div class="v7-side">
         <section class="v7-card v7-metric" id="v7CvtCard" aria-label="CVT 미션 온도">
           <div class="v7-m-head">
-            <span class="v7-m-title"><i class="v7-dot amber"></i>CVT 미션 온도</span>
+            <span class="v7-m-title"><i class="v7-dot green"></i>CVT 미션 온도</span>
             <span class="v7-badge" id="v7CvtBadge" data-st="wait">대기</span>
           </div>
-          <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Cvt">--</span><small class="v7-m-unit amber">°C</small></div>
-          <div class="v7-m-bar"><i id="v7CvtBar" class="amber-bg"></i></div>
-          <div class="v7-m-sub" id="v7CvtSub">적정 범위 50 ~ 89 °C</div>
+          <div class="v7-m-valrow">
+            <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Cvt">--</span><small class="v7-m-unit amber">°C</small></div>
+            <div class="v7-m-sub v7-m-sub-l" id="v7CvtSubL">적정 50~89°C</div>
+            <div class="v7-m-sub v7-m-sub-s" id="v7CvtSubS">적정</div>
+          </div>
+          <div class="v7-m-bar"><i id="v7CvtBar" class="green-bg"></i></div>
         </section>
-        <section class="v7-card v7-metric" id="v7CoolCard" aria-label="냉각수 온도">
+        <section class="v7-card v7-metric" id="v7CoolCard" aria-label="엔진 냉각수 온도">
           <div class="v7-m-head">
-            <span class="v7-m-title"><i class="v7-dot cyan"></i>냉각수 온도</span>
+            <span class="v7-m-title"><i class="v7-dot cyan"></i>엔진 냉각수 온도</span>
             <span class="v7-badge" id="v7CoolBadge" data-st="wait">대기</span>
           </div>
-          <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Cool">--</span><small class="v7-m-unit cyan">°C</small></div>
+          <div class="v7-m-valrow">
+            <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Cool">--</span><small class="v7-m-unit cyan">°C</small></div>
+            <div class="v7-m-sub v7-m-sub-l" id="v7CoolSubL">정상 70~101°C</div>
+            <div class="v7-m-sub v7-m-sub-s" id="v7CoolSubS">적정</div>
+          </div>
           <div class="v7-m-bar"><i id="v7CoolBar" class="cyan-bg"></i></div>
-          <div class="v7-m-sub" id="v7CoolSub">정상 범위 70 ~ 101 °C</div>
         </section>
         <section class="v7-card v7-metric" id="v7AvgCard" aria-label="평균 연비">
           <div class="v7-m-head">
-            <span class="v7-m-title"><i class="v7-dot green"></i>평균 연비</span>
+            <span class="v7-m-title"><i class="v7-dot amber"></i>평균 연비</span>
             <span class="v7-badge" id="v7AvgBadge" data-st="wait">대기</span>
           </div>
-          <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Avg">--.-</span><small class="v7-m-unit green">km/L</small></div>
+          <div class="v7-m-valrow">
+            <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Avg">--.-</span><small class="v7-m-unit green">km/L</small></div>
+            <div class="v7-m-sub v7-m-sub-l" id="v7AvgSubL">주행 0.0 km</div>
+            <div class="v7-m-sub v7-m-sub-s" id="v7AvgSubS">순간 --.-</div>
+          </div>
           <div class="v7-m-bar"><i id="v7AvgBar" class="green-bg"></i></div>
-          <div class="v7-m-sub" id="v7AvgSub">주행 시작 후 자동 계산</div>
+        </section>
+        <section class="v7-card v7-metric" id="v7VoltCard" aria-label="배터리 전압">
+          <div class="v7-m-head">
+            <span class="v7-m-title"><i class="v7-dot blue"></i>배터리 전압</span>
+            <span class="v7-badge" id="v7VoltBadge" data-st="wait">대기</span>
+          </div>
+          <div class="v7-m-valrow">
+            <div class="v7-m-val"><span class="v7-m-num c-dim" id="v7Volt">--</span><small class="v7-m-unit blue">V</small></div>
+            <div class="v7-m-sub v7-m-sub-l" id="v7VoltSubL">알터네이터 정상</div>
+            <div class="v7-m-sub v7-m-sub-s" id="v7VoltSubS">정상</div>
+          </div>
+          <div class="v7-m-bar"><i id="v7VoltBar" class="blue-bg"></i></div>
         </section>
       </div>
     </main>
+
+    <!-- Bottom: peak / trip bar (portrait: 주행 최고 기록) -->
+    <footer class="v7-peakbar">
+      <div class="v7-peak-head"><span class="v7-pk-title">주행 최고 기록</span><span class="v7-peak-intake">흡기 <b id="v7PeakIntake">--</b></span></div>
+      <div class="v7-peak v7-pk-hp"><span class="pl">최고 마력</span><span class="pv c-cyan" id="v7PeakHp">--</span></div>
+      <div class="v7-peak v7-pk-tq"><span class="pl">최고 토크</span><span class="pv c-amber" id="v7PeakTq">--</span></div>
+      <div class="v7-peak v7-pk-spd"><span class="pl">최고 속도</span><span class="pv c-green" id="v7PeakSpd">--</span></div>
+      <div class="v7-peak v7-pk-time"><span class="pl">주행 시간</span><span class="pv" id="v7PeakTime">--</span></div>
+      <div class="v7-peak v7-pk-dist"><span class="pl">주행 거리</span><span class="pv" id="v7PeakDist">--</span></div>
+    </footer>
   </section>
 
   <!-- ==================== SETTINGS VIEW ==================== -->
@@ -1549,14 +1657,6 @@ window.addEventListener('unhandledrejection', function (e) {
         <div class="set-hint" id="setCvtStatus">CVT 미션오일 온도: 연결되면 백그라운드에서 자동으로 찾아 5초마다 조회해요.</div>
       </section>
 
-      <!-- 4. TPMS 응답 테스트 (v5.10 · 읽기 전용) -->
-      <section class="set-card c4">
-        <h2>4. TPMS 응답 테스트 (읽기 전용)</h2>
-        <div class="set-row">
-          <button class="btn purple" id="setProbeBtn">🔍 TPMS 응답 테스트 (v5.10)</button>
-        </div>
-        <div class="set-hint" id="setProbeHint">차량에 연결한 상태에서 읽기 명령(계기판 743→763: 22 0E 25~28 → 실패 시 10 03 재시도 → 10 01 · BCM 745→765: 22 DF DF · 22 63 10 · 22 DA 80)만 보내 응답을 확인해요. 명령 사이 220ms 간격으로 GATT 꼬임을 막고, ECU 설정은 바꾸지 않으며 헤더는 자동 복원돼요. 30초쯤 걸리고 유효한 공기압이 오면 모드 7에 바로 반영돼요.</div>
-      </section>
     </div>
 
 
@@ -1620,24 +1720,9 @@ window.addEventListener('unhandledrejection', function (e) {
     </div>
 
 
-    <!-- v5.10: TPMS 응답 테스트 결과 모달 -->
-    <div class="diag-modal" id="probeModal" hidden>
-      <div class="diag-sheet probe-sheet" role="dialog" aria-modal="true" aria-label="TPMS 응답 테스트 결과">
-        <div class="diag-head">
-          <span class="diag-title">🔍 TPMS 응답 테스트 (v5.10 · 읽기 전용)</span>
-          <span class="pill" id="probeStatus">대기</span>
-          <span style="flex:1"></span>
-          <button class="btn sm primary" id="probeCopyBtn">📋 결과 복사</button>
-          <button class="btn sm" id="probeCloseBtn">닫기</button>
-        </div>
-        <div class="diag-warn">⚠️ ECU 설정은 바꾸지 않아요 · <strong>v5.10</strong> · 읽기 명령만 보내요 — <strong>계기판 743→763: 22 0E 25~28 (실패 시 10 03 재시도 → 10 01)</strong> · <strong>BCM 745→765: 22 DF DF · 22 63 10 · 22 DA 80</strong> · 헤더는 <strong>ATFCSM 0 · ATSH 7DF · ATAR · ATH0 · ATST 32</strong> 으로 자동 복원합니다. (21 73~75 · 22 63 00~03 은 이 차량 미지원 확인 → 생략)</div>
-        <pre class="probe-result" id="probeResult">아직 실행하지 않았어요.</pre>
-      </div>
-    </div>
-
     <div class="set-note">
       <span>※ 서버 없음 · 사용량 0% · 설정(모드·소리·민감도·반전·0점·회전)은 이 기기에 저장돼요.</span>
-      <span id="setVersionText" class="ver-tap">QM6 OBD2 v5.10</span>
+      <span id="setVersionText" class="ver-tap">QM6 OBD2 v5.11</span>
     </div>
   </section>
 </div>
@@ -1681,7 +1766,7 @@ window.addEventListener('unhandledrejection', function (e) {
       </button>
       <button class="mode-option" data-set-mode="7">
         <b>모드 7</b>
-        <span><strong>퍼포먼스 · TPMS</strong><small>마력·토크 LED 아크 게이지 · 4바퀴 타이어 공기압(TPMS) · CVT 온도·냉각수·평균 연비</small></span>
+        <span><strong>퍼포먼스 대시보드</strong><small>마력·토크 LED 아크 · 속도·RPM·부하·스로틀 · CVT·냉각수·평균 연비·전압 · 최고 기록(마력·토크·속도)</small></span>
       </button>
     </div>
 
@@ -1729,19 +1814,24 @@ window.addEventListener('unhandledrejection', function (e) {
   var STORE_LAST_LAND = 'qm6_obd2_last_land_mode_v1';
   var STORE_PERF_DIRECT = 'qm6_obd2_perf_direct_v1';
 
-  // ---------- 수평계 민감도 프리셋 (v5.5: LPF 알파 + ±데드존 + 변화율 제한 + 가감속 홀드 알파) ----------
-  //  alpha/holdAlpha: 센서 이벤트(약 60Hz) 1회당 LPF 계수, maxRate/holdMaxRate: 최대 각도 변화율(°/s)
+  // ---------- 수평계 민감도 프리셋 (v5.11: 피치 둔감 대폭 강화 — 헤비 LPF + ±데드존 + 엄격 변화율 + 가감속 홀드 + 지속 경사 확인) ----------
+  //  alpha/holdAlpha: 센서 이벤트(약 60Hz) 1회당 LPF 계수, maxRate/holdMaxRate/hillMaxRate: 최대 각도 변화율(°/s)
+  //  hillConfirmMs: 데드존 밖 목표가 가감속 홀드 없이 이 시간 이상 이어지면 '실제 경사'로 확인 → 변화율 제한 해제
   var TILT_PRESETS = {
-    low:  { alpha: 0.02,  holdAlpha: 0.02, dz: 2.5, maxRate: 2.5,  holdMaxRate: 1.0,  label: '둔감' },
-    mid:  { alpha: 0.06,  holdAlpha: 0.03, dz: 1.5, maxRate: 5.0,  holdMaxRate: 2.5,  label: '보통' },
-    high: { alpha: 0.16,  holdAlpha: 0.03, dz: 0.8, maxRate: 10.0, holdMaxRate: 3.0,  label: '민감' }
+    low:  { alpha: 0.008, holdAlpha: 0.002, dz: 3.5, maxRate: 0.6, holdMaxRate: 0.15, hillConfirmMs: 1200, hillMaxRate: 12.0, label: '둔감' },
+    mid:  { alpha: 0.045, holdAlpha: 0.006, dz: 2.0, maxRate: 2.5, holdMaxRate: 0.6,  hillConfirmMs: 800,  hillMaxRate: 8.0,  label: '보통' },
+    high: { alpha: 0.12,  holdAlpha: 0.012, dz: 1.0, maxRate: 7.0, holdMaxRate: 1.5,  hillConfirmMs: 500,  hillMaxRate: 14.0, label: '민감' }
   };
-  // OBD2 실속도 → 가속도 추정/관성 보정 상수
+  // v5.11: OBD2 실속도·스로틀 → 가속도 추정/관성 보정 + 즉시 피치 홀드 상수
   var ACCEL_WINDOW_MS = 1500;      // 최근 1.5초 속도 샘플 창
   var ACCEL_CLAMP = 4.0;           // 가속도 클램핑 ±4 m/s²
-  var ACCEL_HOLD_THRESH = 0.35;    // 약 1.3 km/h/s 이상 가감속 → 피치 홀드
-  var ACCEL_RISE_KMH = 2.0;        // 직전 대비 Δv ≥ +2 km/h 급가속 → 피치 홀드
-  var ACCEL_RISE_KEEP_MS = 700;    // 급가속 홀드 유지 시간
+  var ACCEL_HOLD_THRESH = 0.20;    // |a| ≥ 0.20 m/s² → 피치 홀드 (v5.10 0.35 → 0.20)
+  var ACCEL_RISE_KMH = 0.8;        // 직전(250ms↑ 전) 대비 |Δv| ≥ 0.8 km/h → 즉시 피치 홀드 (가속·감속 모두)
+  var ACCEL_RISE_KEEP_MS = 700;    // Δv 홀드 유지 시간
+  var THR_SURGE_DELTA = 4;         // 스로틀 순간 변화 ≥ 4%p → 페달 밟은 즉시 피치 홀드
+  var LOAD_SURGE_DELTA = 5;        // 엔진 부하 순간 변화 ≥ 5%p → 피치 홀드
+  var THR_SURGE_KEEP_MS = 1800;    // 페달 서지 홀드 유지 시간 (이후 정속이면 실제 경사 판정 허용)
+  var THR_LOAD_ON = 22;            // 스로틀 ≥ 22% + 주행 + 감속 아님 → 서지 홀드
   var GRAVITY_MPS2 = 9.80665;
 
   // ---------- BLE candidate UUIDs ----------
@@ -1774,7 +1864,7 @@ window.addEventListener('unhandledrejection', function (e) {
   var NOTIFY_CHAR_PREFS = ['0000fff1', '0000ffe1', '0000ffe4', '0000ffe2', '0000ffe5', '6e400003', 'e7810a71', 'bef8d6c9', '49535343-aca3'];
 
   function emptyData() {
-    return { rpm: null, speed: null, coolant: null, volt: null, load: null, throttle: null, intake: null, ambient: null, maf: null, fuel: null, cvt: null, dtc: [], tqPct: null, tqRef: null, tpms: null };
+    return { rpm: null, speed: null, coolant: null, volt: null, load: null, throttle: null, intake: null, ambient: null, maf: null, fuel: null, cvt: null, dtc: [], tqPct: null, tqRef: null };
   }
 
   // ---------- state ----------
@@ -1810,10 +1900,10 @@ window.addEventListener('unhandledrejection', function (e) {
       } catch (_) {}
       return { session: sess, candidate: cand, disabled: false, failCount: 0, lastQuery: 0, lastDetect: 0, detectFails: 0, last: null };
     })(),
-    trip: { sec: 0, dist: 0, fuelL: 0, maxSpeed: 0 },
+    trip: { sec: 0, dist: 0, fuelL: 0, maxSpeed: 0, maxHp: 0, maxTq: 0 },
     tripLastTs: 0,
     // v5.5: OBD2 실속도 기반 가속도 추정 상태 (관성 피치 보정 + 가감속 홀드)
-    accel: { hist: [], aMps2: 0, rawMps2: 0, hold: false, riseUntil: 0 },
+    accel: { hist: [], aMps2: 0, rawMps2: 0, hold: false, riseUntil: 0, surgeUntil: 0, prevThr: null, prevLoad: null, thrOn: false, hillSince: 0 },
     tiltLastTs: 0,
     roll: 0, pitch: 0, rawRoll: 0, rawPitch: 0,
     calibRoll: 0, calibPitch: 0,
@@ -2527,12 +2617,14 @@ window.addEventListener('unhandledrejection', function (e) {
 
 
   // ============================================================
-  // MODE 7 — 퍼포먼스 · TPMS (v5.7)
+  // MODE 7 — 퍼포먼스 대시보드 (v5.11 · 실차 OBD2 지표 전용)
   // ============================================================
   var V7_ARC_N = 32;
+  var V7_RPM_SEGS = 28;
+  var V7_RPM_MAX = 7000;
   var V7_COLS = { pwr: ['#22d3ee', '#34d399'], trq: ['#fbbf24', '#fb923c'] };
   var v7Arc = { pwr: { segs: [], lit: -1 }, trq: { segs: [], lit: -1 } };
-  var v7Last = { conn: '', tel: '' };
+  var v7Last = { conn: '', compact: null, rpmLit: -1 };
   function hexToRgb(h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
   function mixHex(a, b, t) {
     var A = hexToRgb(a), B = hexToRgb(b);
@@ -2557,6 +2649,14 @@ window.addEventListener('unhandledrejection', function (e) {
       v7Arc[k].lit = -1;
     });
   }
+  function initV7Rpm() {
+    var el = $('v7RpmSegs');
+    if (!el) return;
+    var s = '';
+    for (var i = 0; i < V7_RPM_SEGS; i++) s += '<i></i>';
+    el.innerHTML = s;
+    v7Last.rpmLit = -1;
+  }
   function setV7Arc(key, frac) {
     var a = v7Arc[key];
     if (!a.segs.length) return;
@@ -2568,6 +2668,19 @@ window.addEventListener('unhandledrejection', function (e) {
       var el = a.segs[i];
       el.setAttribute('stroke', on ? el.dataset.col : '#172431');
       el.style.filter = on ? 'drop-shadow(0 0 3px ' + el.dataset.col + ')' : 'none';
+    }
+  }
+  // 28-segment horizontal RPM bar (0 ~ 7,000 rpm · 상위 20% 레드존)
+  function setV7Rpm(rpm) {
+    var el = $('v7RpmSegs');
+    if (!el || !el.children.length) return;
+    var lit = (rpm != null && isFinite(rpm)) ? clamp(Math.round((rpm / V7_RPM_MAX) * V7_RPM_SEGS), 0, V7_RPM_SEGS) : 0;
+    if (v7Last.rpmLit === lit) return;
+    v7Last.rpmLit = lit;
+    var kids = el.children;
+    for (var i = 0; i < kids.length; i++) {
+      var want = i < lit ? ('lit' + (i >= Math.round(V7_RPM_SEGS * 0.8) ? ' red' : '')) : '';
+      if (kids[i].className !== want) kids[i].className = want;
     }
   }
   // QM6 2.0 LPe 토크 곡선 (최대 197 N·m @ 4,400 rpm · 최대 140 hp)
@@ -2625,116 +2738,77 @@ window.addEventListener('unhandledrejection', function (e) {
     }
     return perfSmooth;
   }
-  // TPMS 공기압 상태: 정상 33~38 psi (#34d399) / 주의 30~32·39~41 psi (#fbbf24) / 경고 <30·>41 psi (#f87171)
-  function tpmsWheelState(p) {
-    if (p == null || !isFinite(p)) return 'wait';
-    if (p < 30 || p > 41) return 'alert';
-    if (p < 33 || p > 38) return 'warn';
-    return 'ok';
-  }
-  function setV7Wheel(gid, st) {
-    var g = $(gid);
-    if (!g) return;
-    if (g.dataset.st === st) return;
-    g.dataset.st = st;
-    var col = st === 'ok' ? '#34d399' : st === 'warn' ? '#fbbf24' : st === 'alert' ? '#f87171' : '#3a4d63';
-    var kids = g.children;
-    for (var i = 0; i < kids.length; i++) kids[i].setAttribute('stroke', col);
-    g.style.filter = st === 'wait' ? 'none' : 'drop-shadow(0 0 5px ' + col + ')';
-  }
-  var v7Conn = { sig: '' };
-  function v7ConnColor(st) { return st === 'ok' ? '#34d399' : st === 'warn' ? '#fbbf24' : st === 'alert' ? '#f87171' : '#2a3a52'; }
-  // 카드 ↔ 실제 휠 위치를 따라 꺾인 연결선을 그린다 (레이아웃 크기가 바뀔 때만 좌표 재계산)
-  function updateV7Connectors(sts) {
-    var body = document.querySelector('#view7 .v7-tpms-body');
-    var g = $('v7ConnG');
-    if (!body || !g) return;
-    var br = body.getBoundingClientRect();
-    if (br.width < 2 || br.height < 2) { v7Conn.sig = ''; return; }
-    var sig = Math.round(br.width) + 'x' + Math.round(br.height);
-    var ids = ['FL', 'FR', 'RL', 'RR'];
-    if (v7Conn.sig !== sig) {
-      v7Conn.sig = sig;
-      var html = '';
-      for (var i = 0; i < 4; i++) {
-        var k = ids[i];
-        var card = $('v7Card' + k), wh = $('v7Wh' + k);
-        if (!card || !wh) continue;
-        var cr = card.getBoundingClientRect(), wr = wh.getBoundingClientRect();
-        var left = (k === 'FL' || k === 'RL');
-        var sx = left ? (cr.right - br.left) : (cr.left - br.left);
-        var sy = (cr.top + cr.bottom) / 2 - br.top;
-        var ex = left ? (wr.left - br.left + 2) : (wr.right - br.left - 2);
-        var ey = (wr.top + wr.bottom) / 2 - br.top;
-        var mx = sx + (ex - sx) * 0.55;
-        html += '<polyline id="v7Cn' + k + '" points="' + sx.toFixed(1) + ',' + sy.toFixed(1) + ' ' + mx.toFixed(1) + ',' + sy.toFixed(1) + ' ' + mx.toFixed(1) + ',' + ey.toFixed(1) + ' ' + ex.toFixed(1) + ',' + ey.toFixed(1) + '" fill="none" stroke="#2a3a52" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
-      }
-      g.innerHTML = html;
-    }
-    for (var j = 0; j < 4; j++) {
-      var el = $('v7Cn' + ids[j]);
-      if (!el) continue;
-      var col = v7ConnColor(sts[j]);
-      if (el.getAttribute('stroke') !== col) el.setAttribute('stroke', col);
-      el.style.filter = sts[j] === 'wait' ? 'none' : 'drop-shadow(0 0 3px ' + col + ')';
-    }
+  function fmtIntComma(n) { return String(Math.max(0, Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function fmtTripKo(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    if (h > 0) return h + '시간 ' + m + '분';
+    if (m > 0) return m + '분 ' + ss + '초';
+    return ss + '초';
   }
   function renderMode7(data, st, avg) {
-    // topbar 연결 상태 알약
+    // topbar 연결 상태 알약 (좁은 화면에서는 ON / OFF 로 짧게)
     var connKey = state.obd.connected ? 'on' : (state.obd.connecting ? 'ing' : 'off');
-    if (v7Last.conn !== connKey) {
-      v7Last.conn = connKey;
+    var compact = false;
+    try { compact = window.matchMedia('(max-width: 480px)').matches; } catch (_) {}
+    if (v7Last.conn !== connKey || v7Last.compact !== compact) {
+      v7Last.conn = connKey; v7Last.compact = compact;
       var pill = $('v7ConnPill');
       if (pill) pill.dataset.conn = connKey;
-      setText('v7ConnText', connKey === 'on' ? 'OBD 연결됨' : connKey === 'ing' ? '연결 중…' : '연결 대기');
+      setText('v7ConnText', connKey === 'on' ? (compact ? 'ON' : 'OBD 연결됨') : connKey === 'ing' ? (compact ? '연결…' : '연결 중…') : (compact ? 'OFF' : '연결 대기'));
     }
+    var liveOn = !!state.obd.connected;
+
     // 엔진 출력 · 토크
-    var pf = calcPerf(data);
+    var pf = liveOn ? calcPerf(data) : null;
     var hp = pf ? pf.hp : null, tq = pf ? pf.tq : null;
+    if (hp != null && hp > state.trip.maxHp) state.trip.maxHp = hp;
+    if (tq != null && tq > state.trip.maxTq) state.trip.maxTq = tq;
     setText('v7Hp', hp != null ? String(Math.round(hp)) : '--');
     setText('v7Tq', tq != null ? String(Math.round(tq)) : '--');
     setClass('v7Hp', 'v7-g-num' + (hp == null ? ' c-dim' : ''));
     setClass('v7Tq', 'v7-g-num' + (tq == null ? ' c-dim' : ''));
     setV7Arc('pwr', hp != null ? hp / 140 : null);
     setV7Arc('trq', tq != null ? tq / 197 : null);
+    var pkHp = state.trip.maxHp > 0 ? Math.round(state.trip.maxHp) : null;
+    var pkTq = state.trip.maxTq > 0 ? Math.round(state.trip.maxTq) : null;
+    setText('v7HpPeak', pkHp != null ? '피크 ' + pkHp + (compact ? '' : ' hp') : '피크 --');
+    setText('v7TqPeak', pkTq != null ? '피크 ' + pkTq + (compact ? '' : ' N·m') : '피크 --');
 
-    // 타이어 공기압 (TPMS)
-    var tp = (Array.isArray(data.tpms) && data.tpms.length === 4) ? data.tpms : null;
-    var wid = ['FL', 'FR', 'RL', 'RR'];
-    var sts = ['wait', 'wait', 'wait', 'wait'];
-    var anyTp = false;
-    for (var i = 0; i < 4; i++) {
-      var val = tp ? tp[i] : null;
-      var okv = val != null && isFinite(val);
-      if (okv) anyTp = true;
-      sts[i] = okv ? tpmsWheelState(val) : 'wait';
-      setText('v7' + wid[i], okv ? String(Math.round(val)) : '--');
-      var card = $('v7Card' + wid[i]);
-      if (card && card.dataset.st !== sts[i]) card.dataset.st = sts[i];
-      setV7Wheel('v7Wh' + wid[i], sts[i]);
-    }
-    var worst = 'wait';
-    if (anyTp) {
-      worst = 'ok';
-      for (var j = 0; j < 4; j++) {
-        if (sts[j] === 'alert') { worst = 'alert'; break; }
-        if (sts[j] === 'warn') worst = 'warn';
-      }
-    }
-    updateV7Connectors(sts);
-    var tpBadge = $('v7TpmsBadge');
-    if (tpBadge) {
-      var stKey = badMap(worst);
-      if (tpBadge.dataset.st !== stKey) tpBadge.dataset.st = stKey;
-      var btxt = worst === 'ok' ? '정상' : (worst === 'warn' || worst === 'alert') ? '주의' : '대기';
-      if (tpBadge.textContent !== btxt) tpBadge.textContent = btxt;
-    }
+    // 현재 속도 · 엔진 회전수
+    var spd = data.speed;
+    var hasSpd = spd != null && isFinite(spd);
+    setText('v7Speed', hasSpd ? String(Math.round(spd)) : '--');
+    setClass('v7Speed', 'v7-speed-num' + (hasSpd ? '' : ' c-dim'));
+    var rpm = data.rpm;
+    var hasRpm = rpm != null && isFinite(rpm);
+    setHTML('v7Rpm', hasRpm ? fmtIntComma(rpm) + ' <small>rpm</small>' : '-- <small>rpm</small>');
+    setClass('v7Rpm', 'v' + (hasRpm ? '' : ' c-dim'));
+    setV7Rpm(hasRpm ? rpm : null);
+
+    // 엔진 부하 · 스로틀
+    var load = data.load, thr = data.throttle;
+    var hasLoad = load != null && isFinite(load);
+    var hasThr = thr != null && isFinite(thr);
+    setText('v7Load', hasLoad ? Math.round(load) + '%' : '--');
+    setText('v7Thr', hasThr ? Math.round(thr) + '%' : '--');
+    var lbar = $('v7LoadBar'); if (lbar) lbar.style.width = hasLoad ? clamp(load, 0, 100).toFixed(1) + '%' : '0%';
+    var tbar = $('v7ThrBar'); if (tbar) tbar.style.width = hasThr ? clamp(thr, 0, 100).toFixed(1) + '%' : '0%';
+
+    // 순간 연비 · 흡기 온도
+    var inst = liveOn ? ((data.fuel != null && isFinite(data.fuel)) ? data.fuel : estimateFuel(data)) : null;
+    setText('v7Inst', inst != null && isFinite(inst) ? inst.toFixed(1) : '--.-');
+    var intake = data.intake;
+    var hasIntake = liveOn && intake != null && isFinite(intake);
+    setText('v7Intake', hasIntake ? String(Math.round(intake)) : '--');
+    setText('v7PeakIntake', hasIntake ? Math.round(intake) + '°C' : '--');
 
     // CVT 미션 온도
     var cvt = data.cvt;
     var cs = cvtState(cvt);
-    setText('v7Cvt', cvt != null && isFinite(cvt) ? String(Math.round(cvt)) : '--');
-    setClass('v7Cvt', 'v7-m-num' + (cvt == null ? ' c-dim' : cs.key === 'danger' ? ' c-red' : cs.key === 'warn' ? ' c-amber' : ''));
+    var hasCvt = cvt != null && isFinite(cvt);
+    setText('v7Cvt', hasCvt ? String(Math.round(cvt)) : '--');
+    setClass('v7Cvt', 'v7-m-num' + (!hasCvt ? ' c-dim' : cs.key === 'danger' ? ' c-red' : cs.key === 'warn' ? ' c-amber' : ''));
     var cBadge = $('v7CvtBadge');
     if (cBadge) {
       var cSt = cs.key === 'ok' ? 'ok' : cs.key === 'low' ? 'low' : cs.key === 'warn' ? 'warn' : cs.key === 'danger' ? 'alert' : 'wait';
@@ -2742,30 +2816,33 @@ window.addEventListener('unhandledrejection', function (e) {
       var cbt = cs.key === 'none' ? '대기' : cs.key === 'low' ? '저온' : cs.key === 'ok' ? '정상' : cs.key === 'warn' ? '주의' : '위험';
       if (cBadge.textContent !== cbt) cBadge.textContent = cbt;
     }
-    setText('v7CvtSub', cs.key === 'none' ? '적정 범위 50 ~ 89 °C' : cs.key === 'low' ? '저온 · 예열 중 (<50°C)' : cs.key === 'ok' ? '적정 범위 50 ~ 89 °C' : cs.key === 'warn' ? '주의 · 90°C↑' : '위험 · 100°C↑');
+    setText('v7CvtSubL', cs.key === 'none' ? '적정 50~89°C' : cs.key === 'low' ? '저온 · 예열 중 (<50°C)' : cs.key === 'ok' ? '적정 50~89°C' : cs.key === 'warn' ? '주의 · 90°C↑' : '위험 · 100°C↑');
+    setText('v7CvtSubS', cs.key === 'none' ? '적정' : cs.key === 'low' ? '저온' : cs.key === 'ok' ? '적정' : cs.key === 'warn' ? '주의' : '위험');
     var cbar = $('v7CvtBar');
     if (cbar) {
-      cbar.style.width = (cvt != null && isFinite(cvt)) ? (clamp(cvt / 120, 0, 1) * 100).toFixed(1) + '%' : '0%';
-      var cbCls = cs.key === 'danger' ? 'red-bg' : cs.key === 'warn' ? 'amber-bg' : cs.key === 'low' ? 'cyan-bg' : 'amber-bg';
+      cbar.style.width = hasCvt ? (clamp(cvt / 120, 0, 1) * 100).toFixed(1) + '%' : '0%';
+      var cbCls = cs.key === 'danger' ? 'red-bg' : cs.key === 'warn' ? 'amber-bg' : cs.key === 'low' ? 'cyan-bg' : 'green-bg';
       if (cbar.className !== cbCls) cbar.className = cbCls;
     }
 
-    // 냉각수 온도
+    // 엔진 냉각수 온도
     var cool = data.coolant;
     var cl = coolLevel(cool);
-    setText('v7Cool', cool != null && isFinite(cool) ? String(Math.round(cool)) : '--');
-    setClass('v7Cool', 'v7-m-num' + (cool == null ? ' c-dim' : cl === 'danger' ? ' c-red' : cl === 'warn' ? ' c-amber' : ''));
+    var hasCool = cool != null && isFinite(cool);
+    setText('v7Cool', hasCool ? String(Math.round(cool)) : '--');
+    setClass('v7Cool', 'v7-m-num' + (!hasCool ? ' c-dim' : cl === 'danger' ? ' c-red' : cl === 'warn' ? ' c-amber' : ''));
     var kBadge = $('v7CoolBadge');
     if (kBadge) {
       var kSt = cl === 'ok' ? 'ok' : cl === 'low' ? 'low' : cl === 'warn' ? 'warn' : cl === 'danger' ? 'alert' : 'wait';
       if (kBadge.dataset.st !== kSt) kBadge.dataset.st = kSt;
-      var kbt = cl === 'none' ? '대기' : cl === 'low' ? '예열' : cl === 'ok' ? '안정' : cl === 'warn' ? '주의' : '과열';
+      var kbt = cl === 'none' ? '대기' : cl === 'low' ? '예열' : cl === 'ok' ? '정상' : cl === 'warn' ? '주의' : '과열';
       if (kBadge.textContent !== kbt) kBadge.textContent = kbt;
     }
-    setText('v7CoolSub', cl === 'none' ? '정상 범위 70 ~ 101 °C' : cl === 'low' ? '워밍업 중 (<70°C)' : cl === 'ok' ? '워밍업 완료 · 안정' : cl === 'warn' ? '주의 · 102°C↑' : '과열 · 즉시 정차');
+    setText('v7CoolSubL', cl === 'none' ? '정상 70~101°C' : cl === 'low' ? '워밍업 중 (<70°C)' : cl === 'ok' ? '정상 70~101°C' : cl === 'warn' ? '주의 · 102°C↑' : '과열 · 즉시 정차');
+    setText('v7CoolSubS', cl === 'none' ? '적정' : cl === 'low' ? '예열' : cl === 'ok' ? '적정' : cl === 'warn' ? '주의' : '과열');
     var kbar = $('v7CoolBar');
     if (kbar) {
-      kbar.style.width = (cool != null && isFinite(cool)) ? (clamp((cool - 40) / 85, 0, 1) * 100).toFixed(1) + '%' : '0%';
+      kbar.style.width = hasCool ? (clamp((cool - 40) / 85, 0, 1) * 100).toFixed(1) + '%' : '0%';
       var kbCls = cl === 'danger' ? 'red-bg' : cl === 'warn' ? 'amber-bg' : 'cyan-bg';
       if (kbar.className !== kbCls) kbar.className = kbCls;
     }
@@ -2779,18 +2856,48 @@ window.addEventListener('unhandledrejection', function (e) {
     if (aBadge) {
       var aBk = aSt === 'great' ? 'ok' : aSt === 'mid' ? 'warn' : aSt === 'low' ? 'alert' : 'wait';
       if (aBadge.dataset.st !== aBk) aBadge.dataset.st = aBk;
-      var abt = aSt === 'wait' ? '대기' : aSt === 'great' ? '좋음' : aSt === 'mid' ? '보통' : '낮음';
+      var abt = aSt === 'wait' ? '대기' : aSt === 'great' ? '양호' : aSt === 'mid' ? '보통' : '낮음';
       if (aBadge.textContent !== abt) aBadge.textContent = abt;
     }
-    setText('v7AvgSub', hasAvg ? '이번 주행 ' + state.trip.dist.toFixed(1) + ' km' : '주행 시작 후 자동 계산');
+    setText('v7AvgSubL', '주행 ' + state.trip.dist.toFixed(1) + ' km');
+    setText('v7AvgSubS', '순간 ' + (inst != null && isFinite(inst) ? inst.toFixed(1) : '--.-'));
     var abar = $('v7AvgBar');
     if (abar) {
       abar.style.width = hasAvg ? (clamp(avg / 14, 0, 1) * 100).toFixed(1) + '%' : '0%';
-      var abCls = aSt === 'low' ? 'red-bg' : 'green-bg';
+      var abCls = aSt === 'low' ? 'red-bg' : 'amber-bg';
       if (abar.className !== abCls) abar.className = abCls;
     }
+
+    // 배터리 전압
+    var v = data.volt;
+    var vl = voltLevel(v);
+    var hasV = v != null && isFinite(v);
+    setText('v7Volt', hasV ? v.toFixed(1) : '--');
+    setClass('v7Volt', 'v7-m-num' + (!hasV ? ' c-dim' : vl === 'danger' ? ' c-red' : vl === 'warn' ? ' c-amber' : ''));
+    var vBadge = $('v7VoltBadge');
+    if (vBadge) {
+      var vSt = vl === 'ok' ? 'ok' : vl === 'warn' ? 'warn' : vl === 'danger' ? 'alert' : 'wait';
+      if (vBadge.dataset.st !== vSt) vBadge.dataset.st = vSt;
+      var vbt = vl === 'none' ? '대기' : vl === 'ok' ? '충전' : vl === 'warn' ? '주의' : '위험';
+      if (vBadge.textContent !== vbt) vBadge.textContent = vbt;
+    }
+    setText('v7VoltSubL', vl === 'warn' ? '주의 · 11.8V↓' : vl === 'danger' ? '위험 · 배터리 점검' : '알터네이터 정상');
+    setText('v7VoltSubS', vl === 'none' ? '정상' : vl === 'ok' ? '정상' : vl === 'warn' ? '주의' : '위험');
+    var vbar = $('v7VoltBar');
+    if (vbar) {
+      vbar.style.width = hasV ? (clamp((v - 10) / 6, 0, 1) * 100).toFixed(1) + '%' : '0%';
+      var vbCls = vl === 'danger' ? 'red-bg' : vl === 'warn' ? 'amber-bg' : 'blue-bg';
+      if (vbar.className !== vbCls) vbar.className = vbCls;
+    }
+
+    // 하단 최고 기록 바 (오프라인·데이터 없음 → --)
+    setHTML('v7PeakHp', (liveOn && pkHp != null) ? pkHp + ' <small>hp</small>' : '--');
+    setHTML('v7PeakTq', (liveOn && pkTq != null) ? pkTq + ' <small>N·m</small>' : '--');
+    var pkSpd = state.trip.maxSpeed > 0 ? Math.round(state.trip.maxSpeed) : null;
+    setHTML('v7PeakSpd', (liveOn && pkSpd != null) ? pkSpd + ' <small>km/h</small>' : '--');
+    setText('v7PeakTime', (liveOn && state.trip.sec > 0) ? fmtTripKo(state.trip.sec) : '--');
+    setHTML('v7PeakDist', (liveOn && state.trip.dist > 0) ? state.trip.dist.toFixed(1) + ' <small>km</small>' : '--');
   }
-  function badMap(st) { return st === 'ok' ? 'ok' : st === 'warn' ? 'warn' : st === 'alert' ? 'alert' : 'wait'; }
 
   function estimateFuel(d) {
     if (d.speed == null || d.speed < 3) return null;
@@ -2843,7 +2950,7 @@ window.addEventListener('unhandledrejection', function (e) {
     if (sp > 0.8 && f != null && f > 0.5) state.trip.fuelL += dk / f;
   }
   function resetTrip(silent) {
-    state.trip = { sec: 0, dist: 0, fuelL: 0, maxSpeed: 0 };
+    state.trip = { sec: 0, dist: 0, fuelL: 0, maxSpeed: 0, maxHp: 0, maxTq: 0 };
     state.tripLastTs = performance.now();
     if (!silent) toast('주행 기록 초기화');
   }
@@ -2852,7 +2959,7 @@ window.addEventListener('unhandledrejection', function (e) {
     var data = currentData();
     var st = computeStatus(data);
     tickTrip();
-    trackSpeed(data.speed);
+    trackSpeed(data.speed, undefined, data);
     var avg = avgFuel();
     renderTopbar(data);
     renderMode1(data, st, avg);
@@ -2883,7 +2990,7 @@ window.addEventListener('unhandledrejection', function (e) {
     '4': '모드 4 · 야간 미니멀 레드 HUD',
     '5': '모드 5 · P27 컬러 HUD',
     '6': '모드 6 · 세로 풀사이즈 (S23 울트라)',
-    '7': '모드 7 · 퍼포먼스 · TPMS',
+    '7': '모드 7 · 퍼포먼스 대시보드',
     'settings': '⚙ 세팅'
   };
   function updateMenuState() {
@@ -3097,10 +3204,10 @@ window.addEventListener('unhandledrejection', function (e) {
     return 'portrait';
   }
 
-  // v5.5: OBD2 실속도 추적 — 최근 1.5초 속도 샘플의 선형 회귀 기울기로 가속도(m/s²) 추정
-  //  · (v2 - v1) / dt 를 노이즈 없이 얻기 위해 샘플 창 전체에 대한 최소제곱 기울기 사용
-  //  · ±4 m/s² 클램핑 + 10Hz EMA · |a| ≥ 0.35 m/s² 또는 Δv ≥ +2 km/h 상승 중이면 가감속 홀드
-  function trackSpeed(speedKmh, nowMs) {
+  // v5.11: OBD2 실속도 추적 — 최근 1.5초 속도 샘플의 선형 회귀 기울기로 가속도(m/s²) 추정
+  //  · ±4 m/s² 클램핑 + 10Hz EMA
+  //  · 즉시 피치 홀드(ANY): |a| ≥ 0.20 m/s² · |Δv(250ms↑)| ≥ 0.8 km/h · 스로틀/부하 서지(페달 밟은 첫 순간)
+  function trackSpeed(speedKmh, nowMs, d) {
     var acc = state.accel;
     if (nowMs == null) nowMs = performance.now();
     if (speedKmh == null || !isFinite(speedKmh)) {
@@ -3109,6 +3216,11 @@ window.addEventListener('unhandledrejection', function (e) {
       acc.rawMps2 = 0;
       acc.hold = false;
       acc.riseUntil = 0;
+      acc.surgeUntil = 0;
+      acc.prevThr = null;
+      acc.prevLoad = null;
+      acc.thrOn = false;
+      acc.hillSince = 0;
       return;
     }
     var hist = acc.hist;
@@ -3132,13 +3244,30 @@ window.addEventListener('unhandledrejection', function (e) {
     raw = clamp(raw, -ACCEL_CLAMP, ACCEL_CLAMP);
     acc.rawMps2 = raw;
     acc.aMps2 = clamp(acc.aMps2 + 0.35 * (raw - acc.aMps2), -ACCEL_CLAMP, ACCEL_CLAMP);
-    // 직전 대비 Δv ≥ +2 km/h 상승 중이면 급가속 홀드 유지 (기준 샘플: 250ms 이상 전)
+    // 기준 샘플(250ms 이상 전) 대비 속도 변화 Δv — 상승·하강 모두 즉시 홀드
     var base = null;
     for (var k = hist.length - 2; k >= 0; k--) {
       if (nowMs - hist[k].t >= 250) { base = hist[k]; break; }
     }
-    if (base && (speedKmh - base.v) >= ACCEL_RISE_KMH) acc.riseUntil = nowMs + ACCEL_RISE_KEEP_MS;
-    acc.hold = (Math.abs(acc.aMps2) >= ACCEL_HOLD_THRESH) || (nowMs < acc.riseUntil);
+    var dv = base ? (speedKmh - base.v) : 0;
+    if (base && Math.abs(dv) >= ACCEL_RISE_KMH) acc.riseUntil = nowMs + ACCEL_RISE_KEEP_MS;
+    // v5.11: 스로틀·부하 서지 — 페달을 밟은 첫 순간(속도가 오르기 전)부터 피치 홀드
+    if (d) {
+      var thr = (d.throttle != null && isFinite(d.throttle)) ? d.throttle : null;
+      var ld = (d.load != null && isFinite(d.load)) ? d.load : null;
+      if (thr != null) {
+        if (acc.prevThr != null && (thr - acc.prevThr) >= THR_SURGE_DELTA) acc.surgeUntil = nowMs + THR_SURGE_KEEP_MS;
+        var thrOn = (thr >= THR_LOAD_ON && speedKmh > 2 && dv >= 0);
+        if (thrOn && !acc.thrOn) acc.surgeUntil = nowMs + THR_SURGE_KEEP_MS; // 22% 돌파 에지
+        acc.thrOn = thrOn;
+        acc.prevThr = thr;
+      } else { acc.prevThr = null; acc.thrOn = false; }
+      if (ld != null) {
+        if (acc.prevLoad != null && (ld - acc.prevLoad) >= LOAD_SURGE_DELTA) acc.surgeUntil = nowMs + THR_SURGE_KEEP_MS;
+        acc.prevLoad = ld;
+      } else acc.prevLoad = null;
+    }
+    acc.hold = (Math.abs(acc.aMps2) >= ACCEL_HOLD_THRESH) || (nowMs < acc.riseUntil) || (nowMs < acc.surgeUntil);
   }
 
   function applyFilteredAngles(nextRawRoll, nextRawPitch, nowMs) {
@@ -3161,11 +3290,17 @@ window.addEventListener('unhandledrejection', function (e) {
     if (Math.abs(targetRoll) < preset.dz) targetRoll = 0;
     if (Math.abs(targetPitch) < preset.dz) targetPitch = 0;
     var holdPitch = state.accel.hold; // 가감속 중에는 피치 반영 계수를 대폭 낮춤
+    // v5.11: 지속 경사 판정 — 가감속 홀드 없이 데드존 밖 목표(피치)가 hillConfirmMs 이상 이어지면
+    //         실제 경사로 보고 변화율 제한을 해제해 5~8초 안에 제 경사각으로 수렴시킨다.
+    if (holdPitch || targetPitch === 0) state.accel.hillSince = 0;
+    else if (!state.accel.hillSince) state.accel.hillSince = nowMs;
+    var hillMs = state.accel.hillSince ? (nowMs - state.accel.hillSince) : 0;
+    var hillOk = !holdPitch && hillMs >= (preset.hillConfirmMs || 1000);
     var alphaPitch = holdPitch ? preset.holdAlpha : preset.alpha;
     var nextRoll = state.roll + preset.alpha * (targetRoll - state.roll);
     var nextPitch = state.pitch + alphaPitch * (targetPitch - state.pitch);
     var maxRollStep = preset.maxRate * dtSec;
-    var pitchRate = holdPitch ? Math.min(preset.maxRate, preset.holdMaxRate) : preset.maxRate;
+    var pitchRate = holdPitch ? Math.min(preset.maxRate, preset.holdMaxRate) : (hillOk ? Math.max(preset.maxRate, preset.hillMaxRate) : preset.maxRate);
     var maxPitchStep = pitchRate * dtSec;
     nextRoll = state.roll + clamp(nextRoll - state.roll, -maxRollStep, maxRollStep);
     nextPitch = state.pitch + clamp(nextPitch - state.pitch, -maxPitchStep, maxPitchStep);
@@ -4445,399 +4580,6 @@ window.addEventListener('unhandledrejection', function (e) {
     }
   }
 
-  // ---------- v5.10: 실차 TPMS 응답 테스트 (⚙ 세팅 · 읽기 전용 · GATT 꼬임 방지 · v5.9 probeSend 유지) ----------
-  var probeState = { running: false, lastText: '' };
-  function probeEmit(line, kind) {
-    probeState.lastText += line + '\n';
-    var el = $('probeResult');
-    if (el) el.textContent = probeState.lastText;
-    if (kind === 'tx') addLog('TX', line.replace(/^TX:\s*/, ''));
-    else if (kind === 'rx') addLog('RX', line.replace(/^RX:\s*/, ''));
-    else if (kind === 'err') addLog('ERR', line);
-  }
-  // v5.9: GATT 꼬임 방지 직렬 전송 — 명령 사이 220ms 간격 · rxBuf 초기화 · STOPPED/GATT 오류 시 500ms 후 재시도
-  async function probeSend(cmd, timeoutMs, retries) {
-    if (timeoutMs == null) timeoutMs = 1600;
-    if (retries == null) retries = 2;
-    for (var attempt = 0; attempt <= retries; attempt++) {
-      if (!state.obd.connected) throw new Error('OBD가 연결되지 않았어요');
-      // 직전 write·프롬프트 체인이 끝날 시간을 준 뒤 220ms 간격을 둔다
-      try { await Promise.race([Promise.resolve(state.obd.queue).catch(function () {}), sleep(1500)]); } catch (_) {}
-      await sleep(220);
-      state.obd.rxBuf = '';
-      probeEmit('TX: ' + cmd + (attempt ? ' (재시도 ' + attempt + '/' + retries + ')' : ''), 'tx');
-      var raw = '';
-      try {
-        raw = await sendElm(cmd, timeoutMs);
-      } catch (e) {
-        var em = String((e && e.message) || e);
-        if (em.indexOf('already in progress') !== -1 || em.indexOf('GATT') !== -1) {
-          // GATT 작업이 끝날 때까지 기다린 뒤 빈 줄(\r)로 프롬프트를 정리하고 재시도
-          await sleep(500);
-          state.obd.rxBuf = '';
-          try { await sendElm('', 600); } catch (_) {}
-          probeEmit('RX: (GATT 꼬임) ' + em + (attempt < retries ? ' → 500ms 후 재시도' : ' → 재시도 끝'), 'err');
-          if (attempt < retries) continue;
-          return { raw: '', clean: '', ok: false };
-        }
-        probeEmit('RX: (실패) ' + em, 'err');
-        return { raw: '', clean: '', ok: false };
-      }
-      var cl = cleanResp(raw, cmd);
-      var compact = String(raw || '').replace(/\s+/g, '').toUpperCase();
-      // STOPPED · '?'(문자 손실) · 빈 응답은 꼬인 응답이므로 500ms 쉬고 빈 줄로 정리한 뒤 재시도
-      if (compact.indexOf('STOPPED') !== -1 || cl === '?' || cl === '') {
-        await sleep(500);
-        state.obd.rxBuf = '';
-        try { await sendElm('', 600); } catch (_) {}
-        var jam = compact.indexOf('STOPPED') !== -1 ? 'STOPPED' : (cl === '?' ? '?' : '빈 응답');
-        probeEmit('RX: ' + (cl ? cl.replace(/\n/g, ' / ') : '(+빈 응답)') + (attempt < retries ? ' → ' + jam + ' · 500ms 후 재시도' : ' → ' + jam + ' · 재시도 끝'), 'err');
-        if (attempt < retries) continue;
-        return { raw: raw, clean: cl, ok: false };
-      }
-      probeEmit('RX: ' + (cl ? cl.replace(/\n/g, ' / ') : '(빈 응답)'), 'rx');
-      return { raw: raw, clean: cl, ok: true };
-    }
-    return { raw: '', clean: '', ok: false };
-  }
-  // AT 명령은 OK 응답을 확인하고, 없으면 다시 보낸다 (헤더 설정 실패 방지 · ATSH 745 OK 필수)
-  async function probeAtOk(cmd, timeoutMs, tries) {
-    if (tries == null) tries = 3;
-    var r = null;
-    for (var t = 0; t < tries; t++) {
-      if (!state.obd.connected) break;
-      r = await probeSend(cmd, timeoutMs || 1000, 1);
-      if (r && String(r.clean || '').replace(/\s+/g, '').toUpperCase().indexOf('OK') !== -1) return r;
-      probeEmit('  ⚠ ' + cmd + ' OK 응답 없음' + (t + 1 < tries ? ' → 다시 시도' : ' → 실패'), 'err');
-      await sleep(300);
-    }
-    return r || { raw: '', clean: '', ok: false };
-  }
-  function fmtHexBytes(b) {
-    var out = [];
-    for (var i = 0; i < b.length; i++) out.push(toHex2(b[i]));
-    return out.join(' ');
-  }
-  // 첫 응답이 부정 응답(7F SID NRC)이면 반환 — 다중 프레임 데이터 안의 7F 바이트를 오인하지 않도록 맨 앞에서만 확인
-  function firstNeg(raw, cmd) {
-    var b = extractBytes(raw, cmd).bytes;
-    if (b.length >= 3 && b[0] === 0x7F) return { sid: b[1], nrc: b[2] };
-    return null;
-  }
-  // 0162 → 41 62 A (엔진 부하률 %, -125..130) / 0163 → 41 63 A B (참조 토크 N·m)
-  function parseTqPid(cmd, raw) {
-    var b = extractBytes(raw, cmd).bytes;
-    var pid = parseInt(cmd.replace(/\s+/g, '').slice(-2), 16);
-    for (var i = 0; i + 2 < b.length; i++) {
-      if (b[i] === 0x41 && b[i + 1] === pid) {
-        if (pid === 0x62 && i + 2 < b.length) return { pct: b[i + 2] - 125 }; // SAE J1979 PID 62: A - 125 (%)
-        if (pid === 0x63 && i + 3 < b.length) return { ref: ((b[i + 2] << 8) | b[i + 3]) };
-      }
-    }
-    return null;
-  }
-  // 22 63 0x → 62 63 0x A B · 르노 ZOE/Pelican DID: kPa = raw × 0.75 → psi = kPa / 6.89476 · sanity 10~60 psi
-  function parseTpmsDid(raw, cmd) {
-    var b = extractBytes(raw, cmd).bytes;
-    var didLo = parseInt(cmd.replace(/\s+/g, '').slice(-2), 16);
-    for (var i = 0; i + 4 < b.length; i++) {
-      if (b[i] === 0x62 && b[i + 1] === 0x63 && b[i + 2] === didLo) {
-        var rawVal = (b[i + 3] << 8) | b[i + 4];
-        var kpa = rawVal * 0.75;
-        var psi = kpa / 6.89476;
-        return { rawVal: rawVal, kpa: kpa, psi: psi, valid: (psi >= 10 && psi <= 60) };
-      }
-    }
-    return null;
-  }
-  // v5.10: 22 0E 25~28 → 62 0E 2x AA · 르노-닛산 얼라이언스 계기판(Meter 743 → 763) TPMS DID
-  //   0E25 = FR(앞 우) · 0E26 = FL(앞 좌) · 0E27 = RR(뒤 우) · 0E28 = RL(뒤 좌) · psi = AA / 4
-  //   유효 범위 15~55 psi · 0x00 / 0xFF 는 미수신으로 무시
-  function parseTpmsMeter(raw, cmd) {
-    var b = extractBytes(raw, cmd).bytes;
-    var c = cmd.replace(/\s+/g, '').toUpperCase();
-    var hi = parseInt(c.slice(2, 4), 16);
-    var lo = parseInt(c.slice(4, 6), 16);
-    var neg = firstNeg(raw, cmd);
-    for (var i = 0; i + 3 < b.length; i++) {
-      if (b[i] === 0x62 && b[i + 1] === hi && b[i + 2] === lo) {
-        var a = b[i + 3];
-        var psi = a / 4;
-        var valid = (a !== 0x00 && a !== 0xFF && psi >= 15 && psi <= 55);
-        return { ok: true, neg: neg, rawVal: a, psi: psi, valid: valid, ff: (a === 0xFF), hex: fmtHexBytes(b) };
-      }
-    }
-    return { ok: false, neg: neg, hex: fmtHexBytes(b) };
-  }
-  // v5.10: 헤더 설정 (모든 AT 명령 OK 확인) — ATSH head → ATCRA ra → ATFCSH head → ATFCSD 30 00 00 → ATFCSM 1 → ATST 96
-  async function probeHeaderSetup(head, ra, label) {
-    probeEmit('[헤더] ' + label + ' · ATSH ' + head + ' → ATCRA ' + ra + ' → ATFCSH ' + head + ' → ATFCSD 30 00 00 → ATFCSM 1 → ATST 96', 'sys');
-    var steps = [
-      ['ATSH ' + head, 1000, 3],
-      ['ATCRA ' + ra, 1000, 2],
-      ['ATFCSH ' + head, 1000, 2],
-      ['ATFCSD 30 00 00', 1000, 2],
-      ['ATFCSM 1', 1000, 2],
-      ['ATST 96', 800, 2]
-    ];
-    for (var i = 0; i < steps.length; i++) {
-      var r = await probeAtOk(steps[i][0], steps[i][1], steps[i][2]);
-      var ok = String((r && r.clean) || '').replace(/\s+/g, '').toUpperCase().indexOf('OK') !== -1;
-      if (!ok) {
-        probeEmit('  ⚠ ' + steps[i][0] + ' OK 확인 실패 → 이 그룹 조회를 건너뜁니다', 'err');
-        return false;
-      }
-    }
-    return true;
-  }
-  // v5.9: 21 74 → 61 74 ... (CanZE Read_TPMS___mesure_pression · ISO-TP 다중 프레임)
-  //   byte 0 = 61, byte 1 = 74 (0-indexed from 61)
-  //   byte 15 = RearRight · 16 = RearLeft · 17 = FrontRight · 18 = FrontLeft
-  //   mBar = raw × 13.725 (kPa = mBar / 10, psi = mBar / 68.9476), 0xFF = 미수신
-  //   자료마다 첫 바퀴를 byte 15 또는 14 로 적어 두 오프셋(15~18 · 14~17)을 모두 확인한다.
-  function decTpms2174Byte(rawVal) {
-    if (rawVal == null) return { rawVal: null, psi: null, kpa: null, mbar: null, valid: false, ff: false };
-    if (rawVal === 0xFF) return { rawVal: 0xFF, psi: null, kpa: null, mbar: null, valid: false, ff: true };
-    var mbar = rawVal * 13.725;
-    var kpa = mbar / 10;
-    var psi = mbar / 68.9476;
-    return { rawVal: rawVal, psi: psi, kpa: kpa, mbar: mbar, valid: (psi >= 15 && psi <= 55), ff: false };
-  }
-  function parseTpms2174(raw, cmd) {
-    var b = extractBytes(raw, cmd).bytes;
-    var idx = -1;
-    for (var i = 0; i + 1 < b.length; i++) {
-      if (b[i] === 0x61 && b[i + 1] === 0x74) { idx = i; break; }
-    }
-    if (idx < 0) return { ok: false, neg: firstNeg(raw, cmd), len: 0, hex: fmtHexBytes(b), schemes: [], best: null };
-    var tail = b.slice(idx);
-    var res = { ok: true, neg: null, idx: idx, len: tail.length, hex: fmtHexBytes(tail), schemes: [], best: null };
-    var defs = [
-      { off: 15, name: 'byte 15~18 (CanZE 표준: 15 RR · 16 RL · 17 FR · 18 FL)' },
-      { off: 14, name: 'byte 14~17 (대체: 14 RR · 15 RL · 16 FR · 17 FL)' }
-    ];
-    for (var s = 0; s < defs.length; s++) {
-      var o = defs[s].off;
-      var RR = decTpms2174Byte(idx + o < b.length ? b[idx + o] : null);
-      var RL = decTpms2174Byte(idx + o + 1 < b.length ? b[idx + o + 1] : null);
-      var FR = decTpms2174Byte(idx + o + 2 < b.length ? b[idx + o + 2] : null);
-      var FL = decTpms2174Byte(idx + o + 3 < b.length ? b[idx + o + 3] : null);
-      var wheels = [FL, FR, RL, RR];
-      var validCount = 0;
-      for (var w = 0; w < 4; w++) if (wheels[w].valid) validCount++;
-      var sch = {
-        off: o, name: defs[s].name, fl: FL, fr: FR, rl: RL, rr: RR, validCount: validCount,
-        psiArr: [FL.valid ? FL.psi : null, FR.valid ? FR.psi : null, RL.valid ? RL.psi : null, RR.valid ? RR.psi : null]
-      };
-      res.schemes.push(sch);
-      if (validCount >= 1 && (!res.best || validCount > res.best.validCount)) res.best = sch;
-    }
-    return res;
-  }
-  function fmtTpms2174Cell(d) {
-    if (!d || d.rawVal == null) return '없음';
-    if (d.ff) return 'FF(미수신)';
-    return d.rawVal + ' → ' + d.psi.toFixed(1) + ' psi' + (d.valid ? '' : ' (범위 밖)');
-  }
-  async function copyPlainText(text, okMsg) {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(okMsg);
-    } catch (e) {
-      try {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        var ok = document.execCommand('copy');
-        ta.remove();
-        toast(ok ? okMsg : '복사 실패 · 결과를 길게 눌러 선택하세요');
-      } catch (_) { toast('복사 실패 · 결과를 길게 눌러 선택하세요'); }
-    }
-  }
-  function copyProbeText() {
-    var txt = probeState.lastText || '';
-    if (!txt) { toast('복사할 결과가 없어요'); return; }
-    copyPlainText(txt, '테스트 결과 복사됨');
-  }
-  async function runTpmsTorqueProbe() {
-    if (probeState.running) return;
-    if (!state.obd.connected) {
-      toast('먼저 OBD2를 연결해 주세요');
-      var hint = $('setProbeHint');
-      if (hint) hint.textContent = '⚠ 먼저 위의 [블루투스 연결]로 OBD2를 연결한 뒤 눌러 주세요.';
-      return;
-    }
-    probeState.running = true;
-    probeState.lastText = '';
-    var modal = $('probeModal'), res = $('probeResult'), stEl = $('probeStatus'), btn = $('setProbeBtn');
-    if (res) res.textContent = '진행 중…';
-    if (stEl) stEl.textContent = '진행 중…';
-    if (modal) modal.hidden = false;
-    if (btn) btn.disabled = true;
-    await waitCvtUnlock();
-    state.obd.probeLock = true;
-    await sleep(160);
-    try { await Promise.race([state.obd.queue, sleep(1500)]); } catch (_) {}
-    probeState.lastText = '';
-    probeEmit('=== QM6 OBD2 v5.10 TPMS 응답 테스트 (읽기 전용) ===', 'sys');
-    probeEmit(new Date().toLocaleString('ko-KR') + ' · GATT 꼬임 방지 직렬 전송(220ms 간격) · 헤더 변경 → 읽기 명령 → 헤더 자동 복원', 'sys');
-    probeEmit('· v5.10: 계기판(Meter 743→763) UDS 22 0E 25~28 우선 · BCM(745→765) 22 DF DF · 22 63 10 · 22 DA 80 (21 73~75 · 22 63 00~03 은 이 차량 미지원 확인 → 생략)', 'sys');
-    var tpArr = [null, null, null, null];
-    var tpFrom = '';
-    // v5.10: 계기판 TPMS DID — 0E25 FR · 0E26 FL · 0E27 RR · 0E28 RL (tpArr 순서는 FL·FR·RL·RR)
-    var meterDids = [
-      { cmd: '220E25', idx: 1, label: 'FR 앞 우' },
-      { cmd: '220E26', idx: 0, label: 'FL 앞 좌' },
-      { cmd: '220E27', idx: 3, label: 'RR 뒤 우' },
-      { cmd: '220E28', idx: 2, label: 'RL 뒤 좌' }
-    ];
-    try {
-      // [1] 계기판(Meter 743 → 763) 헤더 설정 — 우선 1
-      probeEmit('', 'sys');
-      probeEmit('[1] 계기판(Meter 743 → 763) 헤더 설정 — 우선 1', 'sys');
-      var meterOk = await probeHeaderSetup('743', '763', '계기판 Meter');
-      if (meterOk) {
-        // [2] 계기판 TPMS DID 조회
-        probeEmit('', 'sys');
-        probeEmit('[2] 계기판 TPMS DID 조회 · 22 0E 25(FR) · 0E 26(FL) · 0E 27(RR) · 0E 28(RL) · psi = A ÷ 4', 'sys');
-        var failedDids = [];
-        for (var mi = 0; mi < meterDids.length; mi++) {
-          if (!state.obd.connected) { probeEmit('ERR 연결이 끊겨 TPMS 조회를 중단했어요', 'err'); break; }
-          var md = meterDids[mi];
-          var rM = await probeSend(md.cmd, 2200, 2);
-          var dM = parseTpmsMeter(rM.raw, md.cmd);
-          if (dM.ok) {
-            if (dM.valid) {
-              if (tpArr[md.idx] == null) tpArr[md.idx] = dM.psi;
-              if (!tpFrom) tpFrom = md.cmd + ' · 계기판(Meter)';
-              probeEmit('  → ' + md.cmd + ' ' + md.label + ' ' + dM.psi.toFixed(1) + ' psi (raw 0x' + toHex2(dM.rawVal) + ' = ' + dM.rawVal + ' ÷ 4)', 'sys');
-            } else {
-              failedDids.push(md);
-              probeEmit('  → ' + md.cmd + ' ' + md.label + ' 응답은 있으나 값 무효 (raw 0x' + toHex2(dM.rawVal) + (dM.ff ? ' = 0xFF 미수신' : (dM.rawVal === 0 ? ' = 0x00' : ' → ' + dM.psi.toFixed(1) + ' psi 범위 밖')) + ')', 'sys');
-            }
-          } else if (dM.neg) {
-            failedDids.push(md);
-            probeEmit('  → ' + md.cmd + ' 부정 응답 7F ' + toHex2(dM.neg.sid) + ' ' + toHex2(dM.neg.nrc) + ' (' + cvtNrcText(dM.neg.nrc) + ')', 'sys');
-          } else {
-            failedDids.push(md);
-            probeEmit('  → ' + md.cmd + ' 유효 응답 없음' + (dM.hex ? ' · 원시 HEX: ' + dM.hex : ''), 'sys');
-          }
-        }
-        // [3] 실패한 DID 가 있으면 확장 세션(10 03) 안에서 한 번 더 재시도 → 10 01 복원
-        if (failedDids.length && state.obd.connected) {
-          probeEmit('', 'sys');
-          probeEmit('[3] 확장 세션(10 03 → 50 03)에서 실패 DID ' + failedDids.length + '개 재시도 → 10 01 복원', 'sys');
-          var r03 = await probeSend('1003', 1500, 2);
-          var neg03 = firstNeg(r03.raw, '1003');
-          var pos03 = parseSessionPositive(r03.raw, '1003', 0x03);
-          if (neg03) {
-            probeEmit('  → 10 03 부정 응답 7F ' + toHex2(neg03.sid) + ' ' + toHex2(neg03.nrc) + ' (' + cvtNrcText(neg03.nrc) + ') · 확장 세션 실패 → 재시도 생략', 'sys');
-          } else {
-            probeEmit(pos03 ? '  → 10 03 긍정 응답(50 03) 확인 · 재시도' : '  → 10 03 응답 확인(50 03 미확인 · 계속 진행)', 'sys');
-            for (var fi = 0; fi < failedDids.length; fi++) {
-              if (!state.obd.connected) { probeEmit('ERR 연결이 끊겨 재시도를 중단했어요', 'err'); break; }
-              var fd = failedDids[fi];
-              var rF = await probeSend(fd.cmd, 2200, 1);
-              var dF = parseTpmsMeter(rF.raw, fd.cmd);
-              if (dF.ok && dF.valid) {
-                if (tpArr[fd.idx] == null) tpArr[fd.idx] = dF.psi;
-                if (!tpFrom) tpFrom = fd.cmd + ' (10 03) · 계기판(Meter)';
-                probeEmit('  → (10 03) ' + fd.cmd + ' ' + fd.label + ' ' + dF.psi.toFixed(1) + ' psi (raw 0x' + toHex2(dF.rawVal) + ' = ' + dF.rawVal + ' ÷ 4) ✓', 'sys');
-              } else if (dF.neg) {
-                probeEmit('  → (10 03) ' + fd.cmd + ' 부정 응답 7F ' + toHex2(dF.neg.sid) + ' ' + toHex2(dF.neg.nrc) + ' (' + cvtNrcText(dF.neg.nrc) + ')', 'sys');
-              } else if (dF.ok) {
-                probeEmit('  → (10 03) ' + fd.cmd + ' 응답 값 무효 (raw 0x' + toHex2(dF.rawVal) + ')', 'sys');
-              } else {
-                probeEmit('  → (10 03) ' + fd.cmd + ' 유효 응답 없음' + (dF.hex ? ' · 원시 HEX: ' + dF.hex : ''), 'sys');
-              }
-            }
-          }
-          if (state.obd.connected) await probeSend('1001', 1200, 1);
-        } else if (!failedDids.length) {
-          probeEmit('  → 4/4 기본 세션에서 유효 → 확장 세션(10 03) 재시도 생략', 'sys');
-        }
-      } else {
-        probeEmit('  ⚠ 계기판 헤더 설정 실패 → 계기판 TPMS 조회를 건너뜁니다', 'err');
-      }
-
-      // [4] BCM(745 → 765) 헤더 설정 — 우선 2
-      probeEmit('', 'sys');
-      probeEmit('[4] BCM(UCH 745 → 765) 헤더 설정 — 우선 2', 'sys');
-      var bcmOk = await probeHeaderSetup('745', '765', 'BCM/UCH');
-      if (bcmOk) {
-        probeEmit('', 'sys');
-        probeEmit('[5] BCM 보조 DID · 22 DF DF(지원 DFxx 맵) · 22 63 10(타이어 온도 1) · 22 DA 80(타이어 이력)', 'sys');
-        var bcmCmds = [
-          { cmd: '22DFDF', label: '지원 DID 맵(DFxx)' },
-          { cmd: '226310', label: '타이어 온도 1' },
-          { cmd: '22DA80', label: '타이어 이력' }
-        ];
-        for (var bi = 0; bi < bcmCmds.length; bi++) {
-          if (!state.obd.connected) { probeEmit('ERR 연결이 끊겨 BCM 조회를 중단했어요', 'err'); break; }
-          var bc = bcmCmds[bi];
-          var rB = await probeSend(bc.cmd, 2500, 2);
-          var negB = firstNeg(rB.raw, bc.cmd);
-          var exB = extractBytes(rB.raw, bc.cmd);
-          if (negB) {
-            probeEmit('  → ' + bc.cmd + ' (' + bc.label + ') 부정 응답 7F ' + toHex2(negB.sid) + ' ' + toHex2(negB.nrc) + ' (' + cvtNrcText(negB.nrc) + ')', 'sys');
-          } else if (exB.bytes.length) {
-            probeEmit('  → ' + bc.cmd + ' (' + bc.label + ') ' + exB.bytes.length + ' bytes · 원시 HEX: ' + fmtHexBytes(exB.bytes), 'sys');
-            if (bc.cmd === '22DFDF' && exB.bytes[0] === 0x62 && exB.bytes[1] === 0xDF && exB.bytes[2] === 0xDF) {
-              var tailB = exB.bytes.slice(3);
-              var didList = [];
-              if (tailB.length >= 2 && tailB.length % 2 === 0) {
-                for (var ti = 0; ti + 1 < tailB.length; ti += 2) didList.push(toHex2(tailB[ti]) + toHex2(tailB[ti + 1]));
-              }
-              probeEmit('  · 62 DF DF 긍정 · 데이터 ' + tailB.length + ' bytes' + (didList.length ? ' · DID ' + didList.length + '개: ' + didList.slice(0, 40).join(' ') + (didList.length > 40 ? ' …' : '') : ''), 'sys');
-            }
-            if (bc.cmd === '226310' && exB.bytes[0] === 0x62 && exB.bytes[1] === 0x63 && exB.bytes[2] === 0x10) {
-              probeEmit('  · 62 63 10 긍정 · 데이터: ' + fmtHexBytes(exB.bytes.slice(3)), 'sys');
-            }
-          } else {
-            probeEmit('  → ' + bc.cmd + ' (' + bc.label + ') 유효 응답 없음', 'sys');
-          }
-        }
-      } else {
-        probeEmit('  ⚠ BCM 헤더 설정 실패 → BCM 보조 DID 조회를 건너뜁니다', 'err');
-      }
-    } catch (e) {
-      probeEmit('ERR ' + (e && e.message ? e.message : e), 'err');
-    } finally {
-      // [복원] 헤더·플로우컨트롤·타임아웃 원복 (읽기 전용 · ECU 설정 변경 없음)
-      probeEmit('', 'sys');
-      probeEmit('[복원] ATFCSM 0 → ATSH 7DF → ATAR → ATH0 → ATST 32', 'sys');
-      try { await probeAtOk('ATFCSM 0', 1000, 2); } catch (_) {}
-      try { await probeAtOk('ATSH 7DF', 1000, 2); } catch (_) {}
-      try { await probeAtOk('ATAR', 1000, 2); } catch (_) {}
-      try { await probeAtOk('ATH0', 800, 2); } catch (_) {}
-      try { await probeAtOk('ATST 32', 800, 2); } catch (_) {}
-      state.obd.rxBuf = '';
-      state.obd.probeLock = false;
-    }
-    var summary = [];
-    probeEmit('토크: 01 62/01 63 은 이 차량 미지원(7F0112) → MAF 또는 rpm·부하·스로틀 추정 곡선 사용', 'sys');
-    var tpValid = 0;
-    for (var vi = 0; vi < 4; vi++) if (tpArr[vi] != null) tpValid++;
-    if (tpValid > 0) {
-      state.live.tpms = tpArr;
-      probeEmit('TPMS ' + tpValid + '/4 수신' + (tpFrom ? ' (' + tpFrom + ')' : '') + ' → 모드 7 공기압 카드 자동 반영 (' + tpArr.map(function (x) { return x == null ? '--' : x.toFixed(1); }).join(' / ') + ' psi)', 'sys');
-      summary.push('TPMS ' + tpValid + '/4');
-      toast('TPMS ' + tpValid + '바퀴 수신 · 모드 7에 반영');
-    } else {
-      probeEmit('TPMS: 계기판 22 0E 25~28 · BCM 22 63 10 / 22 DA 80 모두 유효 응답 없음 → -- 유지 (원시 응답을 복사해 보내주시면 다음 후보를 찾아드려요)', 'sys');
-    }
-    probeEmit('', 'sys');
-    probeEmit('=== 테스트 완료 · ' + (summary.length ? summary.join(' · ') : '유효 값 없음') + ' ===', 'sys');
-    if (stEl) stEl.textContent = '완료 · ' + (summary.length ? summary.join(' · ') : '유효 값 없음');
-    if (res) res.scrollTop = 0;
-    probeState.running = false;
-    if (btn) btn.disabled = false;
-    renderAll();
-  }
-
   // ---------- wake lock ----------
   var wakeLock = null;
   async function requestWakeLock() {
@@ -4903,21 +4645,10 @@ window.addEventListener('unhandledrejection', function (e) {
     $('menuBackdrop').addEventListener('click', function (e) { if (e.target === $('menuBackdrop')) closeMenu(); });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      if (!$('probeModal').hidden) { $('probeModal').hidden = true; return; }
       if (!$('setDiagPanel').hidden) setDiagOpen(false);
       else if (!$('menuBackdrop').hidden) closeMenu();
       else if (document.body.dataset.mode === 'settings') closeSettings();
     });
-    // v5.10: TPMS 프로브 모달
-    var probeBtn = $('setProbeBtn');
-    if (probeBtn) probeBtn.addEventListener('click', function () { ensureAudioCtx(); runTpmsTorqueProbe(); });
-    var probeClose = $('probeCloseBtn');
-    if (probeClose) probeClose.addEventListener('click', function () { $('probeModal').hidden = true; });
-    var probeCopy = $('probeCopyBtn');
-    if (probeCopy) probeCopy.addEventListener('click', function () { ensureAudioCtx(); copyProbeText(); });
-    var probeModal = $('probeModal');
-    if (probeModal) probeModal.addEventListener('click', function (e) { if (e.target === probeModal) probeModal.hidden = true; });
-
     var modeOpts = document.querySelectorAll('.mode-option');
     for (var m = 0; m < modeOpts.length; m++) {
       modeOpts[m].addEventListener('click', function () { setMode(this.dataset.setMode); });
@@ -5035,6 +4766,7 @@ window.addEventListener('unhandledrejection', function (e) {
   function init() {
     initDials();
     initV7Arcs();
+    initV7Rpm();
     initOhGauges();
     initRuler();
     initRpmSegments();
@@ -5066,6 +4798,7 @@ window.addEventListener('unhandledrejection', function (e) {
   }
 
   // ---------- v5.5: 검증용 테스트 훅 (?test=1 일 때만 노출 · 일반 실행에는 영향 없음) ----------
+  function nowNow() { return performance.now(); }
   if (/[?&]test=1(?:&|$)/.test(location.search)) {
     window.__qm6Test = {
       resetFilter: function (opts) {
@@ -5078,9 +4811,11 @@ window.addEventListener('unhandledrejection', function (e) {
         state.roll = 0; state.pitch = 0;
         state.accel.hist = []; state.accel.aMps2 = 0; state.accel.rawMps2 = 0;
         state.accel.hold = false; state.accel.riseUntil = 0;
+        state.accel.surgeUntil = 0; state.accel.prevThr = null; state.accel.prevLoad = null;
+        state.accel.thrOn = false; state.accel.hillSince = 0;
         state.tiltLastTs = 0;
       },
-      speed: function (nowMs, kmh) { trackSpeed(kmh, nowMs); },
+      speed: function (nowMs, kmh, d) { trackSpeed(kmh, nowMs, d); },
       step: function (nowMs, rawRoll, rawPitch) { applyFilteredAngles(rawRoll, rawPitch, nowMs); },
       get: function () {
         return {
@@ -5088,6 +4823,7 @@ window.addEventListener('unhandledrejection', function (e) {
           dispRoll: state.roll * (state.invRoll ? -1 : 1),
           dispPitch: state.pitch * (state.invPitch ? -1 : 1),
           aMps2: state.accel.aMps2, hold: state.accel.hold,
+          hillOk: !!(state.accel.hillSince && (nowNow() - state.accel.hillSince) >= ((TILT_PRESETS[state.tiltSens] || TILT_PRESETS.low).hillConfirmMs || 1000)),
           sens: state.tiltSens, invPitch: state.invPitch
         };
       },
